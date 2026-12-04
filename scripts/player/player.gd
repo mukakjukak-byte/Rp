@@ -15,6 +15,7 @@ var model: CharacterModel
 var _air_time := 0.0
 var _land_timer := 0.0
 var _wave_timer := 0.0
+var spawn_point := Vector3.ZERO  # куда вернуть игрока, если он упал под карту
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new()
@@ -31,6 +32,9 @@ func _ready() -> void:
 	add_child(model)
 
 func _physics_process(delta: float) -> void:
+	if global_position.y < -40.0:
+		global_position = spawn_point + Vector3(0, 1.0, 0)
+		velocity = Vector3.ZERO
 	var input := _read_move()
 	var running := Input.is_action_pressed("run") or GameInput.run_toggle or GameInput.touch_move.length() > 0.92
 	var target_speed := (RUN_SPEED if running else WALK_SPEED) * minf(input.length(), 1.0)

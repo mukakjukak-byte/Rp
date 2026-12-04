@@ -20,6 +20,7 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.global_position = spawn
+	player.spawn_point = spawn
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
 	rig.target = player
