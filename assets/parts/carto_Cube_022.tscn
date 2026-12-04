@@ -5,7 +5,7 @@
 [node name="carto_Cube_022" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.864851, 0, 0, 0, -2.44e-07, 0.864851, 0, -0.864851, -2.44e-07, 0.000408173, -0.0504435, -2.4879)
+transform = Transform3D(0.661356, 0, 0, 0, -1.86588e-07, 0.661356, 0, -0.661356, -1.86588e-07, 0.000312805, -0.0385744, -1.90251)
 visibility_range_end = 180.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_vycui")

@@ -1,7 +1,7 @@
 extends Node3D
 ## Точка входа: город (scenes/city/city.tscn), освещение, небо, игрок, камера, интерфейс.
 
-const CITY := "res://scenes/city/city.tscn"
+const CITY := "res://scenes/city/city_baked.scn"   # склеенный город (tools/bake_city.gd)
 
 var player: Player
 var rig: CameraRig
@@ -46,7 +46,7 @@ func _environment() -> void:
 	nt.noise = fn
 	sm.set_shader_parameter("cloud_noise", nt)
 	sky.sky_material = sm
-	sky.radiance_size = Sky.RADIANCE_SIZE_64
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
@@ -55,7 +55,7 @@ func _environment() -> void:
 	env.ambient_light_energy = 0.5
 	env.ambient_light_sky_contribution = 1.0
 	env.ambient_light_color = Color(0.55, 0.65, 0.85)
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 1.0
@@ -95,7 +95,7 @@ func _environment() -> void:
 	sun.shadow_opacity = 0.85
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_split_1 = 0.25
-	sun.directional_shadow_max_distance = 130.0
+	sun.directional_shadow_max_distance = 90.0
 	sun.directional_shadow_fade_start = 0.85
 	add_child(sun)
 

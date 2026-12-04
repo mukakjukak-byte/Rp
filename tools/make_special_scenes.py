@@ -202,6 +202,19 @@ def kiosk(sc):
     collider_box(sc, "Shape", (3.2, 2.8, 2.4), (0, 1.4, 0))
 simple("Kiosk", kiosk, "scenes/city/special/kiosk.tscn")
 
+# ---------------- скамейка (вместо тяжёлой модели на 6000 треугольников): сидящий смотрит в -X
+def bench(sc):
+    wood = mat(sc, col(0.80, 0.45, 0.22))
+    metal = mat(sc, col(0.22, 0.22, 0.25), 0.5)
+    box(sc, "Seat", (0.5, 0.07, 1.8), (0, 0.45, 0), wood)
+    box(sc, "Back", (0.06, 0.38, 1.8), (0.26, 0.78, 0), wood)
+    for i, z in enumerate((-0.75, 0.75)):
+        box(sc, f"Leg{i}", (0.5, 0.42, 0.07), (0, 0.21, z), metal, shadow=False)
+        box(sc, f"Arm{i}", (0.07, 0.6, 0.07), (0.26, 0.6, z), metal, shadow=False)
+    sc.node("Body", "StaticBody3D")
+    collider_box(sc, "Shape", (0.6, 0.8, 1.8), (0.05, 0.4, 0))
+simple("Bench", bench, "scenes/city/special/bench.tscn")
+
 # ---------------- зонтик на пляже
 def umbrella(sc):
     pole = mat(sc, col(0.9, 0.9, 0.9))

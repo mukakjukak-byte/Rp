@@ -6,7 +6,10 @@ func _init():
 func _snap(name: String) -> void:
 	for i in 3: await process_frame
 	root.get_viewport().get_texture().get_image().save_png(out + "/" + name + ".png")
-	print("shot ", name)
+	print("shot %s  draw calls: %d  objects: %d  prims: %d" % [name,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 func _go():
 	var args := OS.get_cmdline_user_args()
 	out = args[0]
@@ -28,16 +31,17 @@ func _go():
 	cam.fov = 60
 	cam.current = true
 	var views := {
-		"10_overview": [Vector3(-90, 210, 560), Vector3(200, 0, 190)],
-		"11_plaza": [Vector3(228, 4, 186), Vector3(228, 26, 120)],
-		"12_avenue": [Vector3(20, 4, 186), Vector3(170, 8, 186)],
-		"13_mainstreet": [Vector3(186, 4, 368), Vector3(186, 12, 200)],
-		"14_downtown": [Vector3(150, 3, 270), Vector3(130, 32, 230)],
-		"15_beach": [Vector3(362, 4, 140), Vector3(392, 1, 186)],
-		"16_pier": [Vector3(450, 9, 220), Vector3(370, 6, 180)],
-		"17_residential": [Vector3(14, 9, 14), Vector3(60, 3, 60)],
-		"18_park": [Vector3(104, 5, 104), Vector3(144, 6, 60)],
-		"19_port": [Vector3(270, 14, 365), Vector3(312, 2, 312)],
+		"10_overview": [Vector3(-60, 150, 420), Vector3(160, 0, 160)],
+		"11_plaza": [Vector3(162, 2.5, 155), Vector3(162, 16, 125)],
+		"12_avenue": [Vector3(14, 2.5, 162), Vector3(150, 4, 162)],
+		"13_mainstreet": [Vector3(162, 2.5, 318), Vector3(162, 5, 200)],
+		"14_downtown": [Vector3(60, 2.5, 210), Vector3(200, 16, 190)],
+		"15_beach": [Vector3(314, 3, 120), Vector3(340, 1, 162)],
+		"16_pier": [Vector3(400, 8, 190), Vector3(326, 5, 160)],
+		"17_residential": [Vector3(18, 2.5, 66), Vector3(110, 3, 66)],
+		"18_park": [Vector3(117, 3, 63), Vector3(138, 7, 42)],
+		"19_port": [Vector3(250, 14, 318), Vector3(290, 2, 270)],
+		"20_fountain": [Vector3(146, 4, 150), Vector3(137, 0.5, 139)],
 	}
 	for k in views:
 		cam.look_at_from_position(views[k][0], views[k][1])

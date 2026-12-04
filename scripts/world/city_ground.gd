@@ -6,6 +6,8 @@ extends Node3D
 ## '~' берег (песок с пеной), 'w' море. Работает и в редакторе.
 
 const CELL := 12.0
+## Середина пирса по Z: в береговой стене здесь проход шириной 10 м.
+@export var pier_center := 186.0
 const MAP_PATH := "res://assets/maps/city_map.txt"
 const ATLAS := "res://assets/textures/ground_atlas.png"
 const TILE_PX := 320.0
@@ -179,7 +181,7 @@ func _build_collision() -> void:
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, -1))
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, s.y + 1))
 	# у воды: стена с проходом на пирс (пирс в ряду главной улицы)
-	var pier_z := 15 * CELL + 1.0
+	var pier_z := pier_center - 5.0
 	_box(body, Vector3(2, h, pier_z), Vector3(shore + 0.6, h * 0.5, pier_z * 0.5))
 	var rest := s.y - (pier_z + 10.0)
 	_box(body, Vector3(2, h, rest), Vector3(shore + 0.6, h * 0.5, pier_z + 10.0 + rest * 0.5))

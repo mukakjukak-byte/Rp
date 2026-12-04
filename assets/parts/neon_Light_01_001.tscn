@@ -3,13 +3,13 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Light_01_001_0.res" id="1_fj2ss"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_8tudk"]
-height = 8.05653
+height = 6.66007
 radius = 0.15
 
 [node name="neon_Light_01_001" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.566847, 1.0422e-13, 6.39698e-07, 8.51339e-21, 0.566847, -9.23511e-08, -6.39698e-07, 9.23511e-08, 0.566847, 0.415113, 5.13603, 0)
+transform = Transform3D(0.468594, 8.61553e-14, 5.28817e-07, 7.03774e-21, 0.468594, -7.63436e-08, -5.28817e-07, 7.63436e-08, 0.468594, 0.343161, 4.24578, 0)
 visibility_range_end = 220.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_fj2ss")
@@ -17,5 +17,5 @@ mesh = ExtResource("1_fj2ss")
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.02827, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.33003, 0)
 shape = SubResource("CylinderShape3D_8tudk")

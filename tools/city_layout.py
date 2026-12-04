@@ -11,7 +11,7 @@ YAW = {"N": PI, "S": 0.0, "E": PI / 2, "W": -PI / 2}
 items = []
 SPECIAL_SIZE = {"fountain": (9, 4, 9), "pond": (14, 1, 14), "pier": (0, 0, 0), "traffic_light": (0.3, 5, 0.3),
                 "hydrant": (0.5, 1, 0.5), "planter": (4, 1.3, 1.4), "hedge": (6, 1.3, 1), "kiosk": (3.2, 2.8, 2.4),
-                "umbrella": (3, 3, 3), "hill": (1, 1, 1)}
+                "umbrella": (3, 3, 3), "hill": (1, 1, 1), "bench": (0.6, 1, 1.8)}
 for i in range(5): SPECIAL_SIZE[f"billboard_{i}"] = (0.6, 12, 0.6)
 
 def size(key, s=1.0):
@@ -24,13 +24,15 @@ def size(key, s=1.0):
 def add(group, key, x, z, yaw, s=1.0, kind="prop", y=0.0, sv=None):
     items.append(dict(group=group, key=key, x=x, z=z, yaw=yaw, s=s, kind=kind, y=y, sv=sv))
 
+FLIP = {"carto_Cube_017"}   # у ресторана правильная вывеска на «задней» стороне модели
+
 def B(key, face, along, line, s=1.0, group="Buildings"):
     w, h, d = size(key, s)
     if face == "N": x, z = along, line + 0.5 + d / 2
     elif face == "S": x, z = along, line - 0.5 - d / 2
     elif face == "E": x, z = line - 0.5 - d / 2, along
     else: x, z = line + 0.5 + d / 2, along
-    add(group, key, x, z, YAW[face], s, "building")
+    add(group, key, x, z, YAW[face] + (PI if key in FLIP else 0.0), s, "building")
     return d
 
 def FULL(k):
@@ -46,14 +48,24 @@ def ROW(face, line, a, b, keys, s=1.0):
     if total > span + 0.01:
         print(f"!! ряд не помещается: {face} line={line} {a}-{b}: {total:.1f} > {span:.1f}", keys)
     gap = (span - total) / (len(keys) - 1) if len(keys) > 1 else 0
-    if gap > 4.0:
-        print(f"  ряд с большими промежутками ({gap:.1f} м): {face} line={line}", keys)
     pos = a if len(keys) > 1 else a + (span - total) / 2
     depth = 0
-    for k, w in zip(full, ws):
+    for i, (k, w) in enumerate(zip(full, ws)):
         depth = max(depth, B(k, face, pos + w / 2, line, s))
         pos += w + gap
+        if gap > 3.5 and i < len(keys) - 1:
+            GAP_GREEN(face, line, pos - gap / 2, gap)
     return depth + 0.5
+
+def GAP_GREEN(face, line, along, gap):
+    """Промежуток между домами — маленький сквер: дерево и изгородь вдоль тротуара."""
+    inward = {"N": 1, "S": -1, "E": -1, "W": 1}[face]
+    if face in ("N", "S"):
+        TREE(along, line + inward * 3.5, 0.7, int(along) % 2 == 0)
+        if gap > 5.5: SP("hedge", along, line + inward * 1.0, 0, min(gap - 1.5, 6) / 6)
+    else:
+        TREE(line + inward * 3.5, along, 0.7, int(along) % 2 == 0)
+        if gap > 5.5: SP("hedge", line + inward * 1.0, along, 90, min(gap - 1.5, 6) / 6)
 
 def O(key, x, z, yaw_deg=0.0, s=1.0, group="Props", kind="prop", y=0.0):
     add(group, key, x, z, math.radians(yaw_deg), s, kind, y)
@@ -73,15 +85,22 @@ def LAMP(x, z, toward):
     O("neon_Light_01_001", x, z, {"N": 90, "S": -90, "E": 0, "W": 180}[toward], 1.0, "Lamps", "lamp")
 
 def BENCH(x, z, face):
-    O("neon_banca_01_004", x, z, {"N": 90, "S": -90, "E": 180, "W": 0}[face], 1.0, "Props")
+    """Скамейка; face — куда смотрит сидящий."""
+    SP("bench", x, z, {"N": -90, "S": 90, "E": 180, "W": 0}[face], 1.0, "Props")
+
+def BENCH_TO(x, z, tx, tz):
+    """Скамейка, повёрнутая к точке (tx, tz)."""
+    dx, dz = tx - x, tz - z
+    O("special:bench", x, z, math.degrees(math.atan2(dz, -dx)), 1.0, "Props")
 
 def BLOCK(bx, bz):
-    x0 = 24 + "ABCD".index(bx) * 84
-    z0 = 24 + (bz - 1) * 84
-    return x0, z0, x0 + 72, z0 + 72
+    """Квартал 36x36 м между улицами (bx, bz = 0..5 с северо-запада)."""
+    x0 = 24 + bx * 48
+    z0 = 24 + bz * 48
+    return x0, z0, x0 + 36, z0 + 36
 
-CARS = ["Cube_032", "Cube_034", "Cube_035", "Plane", "Cube_032", "Cube_035", "neon_PROPS_INTERIOR_2_1",
-        "Cube_034", "neon_PROPS_INTERIOR_2_1_002", "Cube_039", "neon_Cube_014", "Cube_035"]
+# только лёгкие машины (200–350 треугольников); тяжёлые модели по 4–5 тыс. убраны ради FPS на телефоне
+CARS = ["Cube_032", "Cube_034", "Cube_035", "Plane", "Cube_032", "Cube_035", "Cube_034", "Cube_039", "Cube_035"]
 _car_i = [0]
 def NEXT_CAR():
     _car_i[0] += 1
@@ -100,287 +119,289 @@ def PARKING(x0, z0, x1, z1, rows=2, fill=(1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1)):
             x += 2.9
 
 # ======================================================================
-# A1 — жилой квартал с садами
-x0, z0, x1, z1 = BLOCK("A", 1)
-dn = ROW("N", z0, x0, x1, ["001", "002", "005", "029"])
-ds = ROW("S", z1, x0, x1, ["027", "001", "003", "028", "027"])
-ROW("E", x1, z0 + dn, z1 - ds, ["005", "029", "002"])
-ROW("W", x0, z0 + dn, z1 - ds, ["003", "028", "001"])
-for (x, z) in [(46, 46), (60, 44), (74, 47), (45, 60), (75, 60), (47, 74), (61, 76), (74, 73)]:
-    TREE(x, z, 1.0, (x + z) % 2 == 0)
-SP("hedge", 60, 55, 0); SP("hedge", 60, 65, 0); BENCH(55, 60, "E"); BENCH(65, 60, "W")
-SP("planter", 52, 52, 0); SP("planter", 68, 68, 0)
+# Мои наборы домов. Ширина фасадов при масштабе 0.9: дома 5.5–8.6 м, многоэтажки 6–10 м.
+HOUSES = ["001", "005", "029", "002", "030", "027", "028", "003"]
+APTS = ["007", "009", "006", "008", "026", "004", "023", "025"]
+TALL = ["026", "023", "004", "025"]
+HOTELS = ["016", "024", "031", "014"]
+SHOPS = ["012", "017", "027"]
 
-# B1 — городской парк: часы, аллеи, клумбы
-x0, z0, x1, z1 = BLOCK("B", 1)
-O("neon_Cube_016", 144, 60, 0, 1.0, "Landmarks", "building")
-for zz in (z0 + 2, z1 - 2):
-    for xx in (x0 + 6, x0 + 18, x1 - 18, x1 - 6):
-        SP("hedge", xx, zz, 0)
-for xx in (x0 + 2, x1 - 2):
-    for zz in (z0 + 6, z0 + 18, z1 - 18, z1 - 6):
-        SP("hedge", xx, zz, 90)
-for qx in (x0 + 12, x1 - 12):
-    for qz in (z0 + 12, z1 - 12):
-        for (dx, dz) in [(-6, -6), (6, -5), (-5, 6), (6, 6), (0, 0)]:
-            TREE(qx + dx, qz + dz, 1.0 + ((dx + dz) % 3) * 0.1, (dx * dz) % 2 == 0)
-for (x, z, f) in [(136, 47, "E"), (152, 47, "W"), (136, 73, "E"), (152, 73, "W"), (124, 56, "S"), (124, 64, "N"), (164, 56, "S"), (164, 64, "N")]:
-    BENCH(x, z, f)
-SP("planter", 144, 50, 0); SP("planter", 144, 70, 0); SP("planter", 134, 60, 90); SP("planter", 154, 60, 90)
-SP("kiosk", 128, 50, 180); SP("umbrella", 122, 48); SP("umbrella", 117, 51)
-LAMP(137, 53, "E"); LAMP(151, 67, "W"); LAMP(137, 67, "E"); LAMP(151, 53, "W")
+def FILLROW(face, line, a, b, pool, start=0, gap=0.8):
+    """Ставит дома из моего набора по порядку вдоль стороны квартала так, чтобы не было дыр."""
+    if not pool or b - a < 5:
+        return 0.0
+    full = [FULL(k) for k in pool]
+    span = b - a
+    chosen, total, i = [], 0.0, start
+    while True:
+        k = full[i % len(full)]
+        need = size(k)[0] + (gap if chosen else 0)
+        if total + need <= span:
+            chosen.append(k); total += need; i += 1
+            continue
+        fits = [q for q in full if total + size(q)[0] + (gap if chosen else 0) <= span]
+        if not fits:
+            break
+        q = max(fits, key=lambda q: size(q)[0])
+        total += size(q)[0] + (gap if chosen else 0); chosen.append(q)
+    return ROW(face, line, a, b, chosen) if chosen else 0.0
 
-# C1 — спорт и рынок: спортзал, площадка, парковка
-x0, z0, x1, z1 = BLOCK("C", 1)
-dn = ROW("N", z0, x0, x1, ["019", "017", "012", "027"])
-ds = ROW("S", z1, x0, x1, ["018", "012"])
-ROW("E", x1, z0 + dn, z1 - ds, ["009", "030"])
-ROW("W", x0, z0 + dn, z1 - ds, ["009", "026"])
-O("neon_terrain_textures_1_004", 227, 59, 90, 1.0, "Props", "flat", 0.07)
-O("neon_Cube_209", 216, 59, 90); O("neon_Cube_209", 238, 59, -90)
-O("neon_Cube_001", 221, 70.5, 90); O("neon_Cube_001", 233, 70.5, 90)
-PARKING(206, 42, 250, 48, rows=1)
-TREE(210, 72); TREE(246, 72, 1.0, True)
+def BLK(bx, bz, n, s, e, w, start=0):
+    """Квартал: дома по 4 сторонам. Возвращает внутренний двор (x0, z0, x1, z1)."""
+    x0, z0, x1, z1 = BLOCK(bx, bz)
+    dn = FILLROW("N", z0, x0, x1, n, start)
+    ds = FILLROW("S", z1, x0, x1, s, start + 1)
+    de = FILLROW("E", x1, z0 + dn, z1 - ds, e, start + 2)
+    dw = FILLROW("W", x0, z0 + dn, z1 - ds, w, start + 3)
+    return (x0 + dw + 1.0, z0 + dn + 1.0, x1 - de - 1.0, z1 - ds - 1.0)
 
-# D1 — дома у моря
-x0, z0, x1, z1 = BLOCK("D", 1)
-dn = ROW("N", z0, x0, x1, ["030", "016", "024", "031", "027"])
-ds = ROW("S", z1, x0, x1, ["009", "026", "023", "028"])
-ROW("E", x1, z0 + dn, z1 - ds, ["005", "029", "003"])
-ROW("W", x0, z0 + dn, z1 - ds, ["028", "029", "027"])
-for (x, z) in [(300, 52), (312, 48), (324, 52), (304, 66), (320, 66), (312, 58)]:
-    TREE(x, z, 1.0, x % 2 == 0)
-BENCH(306, 58, "E"); BENCH(318, 58, "W")
+def YARD(r, kind="garden"):
+    """Двор внутри квартала."""
+    ix0, iz0, ix1, iz1 = r
+    cx, cz = (ix0 + ix1) / 2, (iz0 + iz1) / 2
+    w, d = ix1 - ix0, iz1 - iz0
+    if w < 6 or d < 6:
+        return
+    if kind == "parking":
+        PARKING(ix0 + 1, cz - 7.5, ix1 - 1, cz + 7.5, rows=2)
+        TREE(ix0 + 2.5, cz, 0.7); TREE(ix1 - 2.5, cz, 0.7, True)
+        return
+    if kind == "court" and w > 25 and d > 14:
+        O("neon_terrain_textures_1_004", cx, cz, 90, 1.0, "Props", "flat", 0.07)
+        O("neon_Cube_209", cx - 10.5, cz, 90); O("neon_Cube_209", cx + 10.5, cz, -90)
+        return
+    if kind == "market":
+        for i, x in enumerate([cx - 7, cx, cx + 7]):
+            SP("kiosk", x, cz - 3.5, 0)
+            SP("umbrella", x, cz + 3.5); BENCH(x + 2.2, cz + 3.5, "W")
+        return
+    # сад: деревья по углам, клумбы, скамейки, живая изгородь
+    for (fx, fz) in [(0.18, 0.2), (0.82, 0.2), (0.18, 0.8), (0.82, 0.8)]:
+        TREE(ix0 + w * fx, iz0 + d * fz, 0.75 + (fx + fz) * 0.1, fx > 0.5)
+    if w > 14:
+        SP("hedge", cx, cz - 1.5, 0); BENCH(cx - 2, cz + 1.2, "S"); BENCH(cx + 2, cz + 1.2, "S")
+    else:
+        BENCH(cx, cz, "E")
+    if d > 14:
+        SP("planter", cx, iz0 + 2.5, 0); SP("planter", cx, iz1 - 2.5, 0)
 
-# A2 — многоэтажки с парковкой во дворе
-x0, z0, x1, z1 = BLOCK("A", 2)
-dn = ROW("N", z0, x0, x1, ["007", "009", "026", "004"])
-ds = ROW("S", z1, x0, x1, ["007", "025", "006", "030"])
-ROW("E", x1, z0 + dn, z1 - ds, ["008", "028", "029"])
-ROW("W", x0, z0 + dn, z1 - ds, ["003", "006", "005"])
-PARKING(38, 132, 82, 156, rows=2)
-TREE(40, 144); TREE(82, 144, 1.0, True); SP("planter", 50, 144, 0); SP("planter", 72, 144, 0)
-
-# B2 — торговый квартал с рынком внутри
-x0, z0, x1, z1 = BLOCK("B", 2)
-dn = ROW("N", z0, x0, x1, ["017", "012", "023", "026", "027"])
-ds = ROW("S", z1, x0, x1, ["018", "012"])
-ROW("E", x1, z0 + dn, z1 - ds, ["024", "031", "029"])
-ROW("W", x0, z0 + dn, z1 - ds, ["008", "028", "029"])
-for (x, z) in [(132, 136), (144, 136), (156, 136)]:
-    SP("kiosk", x, z, 0)
-for (x, z) in [(132, 148), (144, 148), (156, 148)]:
-    SP("umbrella", x, z); BENCH(x + 2.5, z, "W")
-TREE(126, 142, 0.9); TREE(162, 142, 0.9, True)
-
-# C2 — центральная площадь
-x0, z0, x1, z1 = BLOCK("C", 2)
-dn = ROW("N", z0, x0, x1, ["016", "031", "024", "016", "031"])
-O("neon_Cube_043", 228, 140, 0, 1.0, "Landmarks", "building")
-SP("fountain", 228, 166, 0, 1.4, "Landmarks", "building")
-O("neon_Cylinder_002", 200, 134, 0, 1.0, "Landmarks", "building")
-for z in range(132, 178, 9):
-    TREE(198 if z != 134 else 206, z, 1.0, z % 2 == 0); TREE(258, z, 1.0, z % 2 == 1)
-for (x, z) in [(212, 160), (244, 160), (212, 172), (244, 172)]:
-    SP("planter", x, z, 90)
-for a in range(4):
-    ang = a * PI / 2 + PI / 4
-    BENCH(228 + math.sin(ang) * 10.5, 166 + math.cos(ang) * 10.5, ["S", "E", "N", "W"][a])
-for (x, z) in [(214, 132), (242, 132), (214, 150), (242, 150)]:
-    LAMP(x, z, "N")
-SP("kiosk", 206, 152, 90); SP("kiosk", 250, 152, -90)
-SP("umbrella", 248, 162); SP("umbrella", 248, 170); SP("umbrella", 208, 166)
-
-# D2 — полиция, отель, служебная парковка
-x0, z0, x1, z1 = BLOCK("D", 2)
-dn = ROW("N", z0, x0, x1, ["020", "007", "030", "027"])
-ds = ROW("S", z1, x0, x1, ["011", "009", "006", "027"])
-ROW("E", x1, z0 + dn, z1 - ds, ["005", "029"])
-ROW("W", x0, z0 + dn, z1 - ds, ["008", "028"])
-for x in (291.6, 294.5, 297.4, 300.3, 303.2, 306.1):
-    CAR("Cube_039", x, 135, "S")
-CAR("Cube_037", 318, 140, "E"); CAR("Cube_039", 330, 137, "N")
-O("carto_Cube_047", 288, 142, 0)
-
-# A3 — большой парк с прудом
-x0, z0, x1, z1 = BLOCK("A", 3)
-SP("pond", 46, 238, 0, 1.4, "Landmarks", "building")
-for zz in (z0 + 2, z1 - 2):
-    for xx in (x0 + 6, x0 + 18, x1 - 18, x1 - 6):
-        SP("hedge", xx, zz, 0)
-for xx in (x0 + 2, x1 - 2):
-    for zz in (z0 + 6, z1 - 6):
-        SP("hedge", xx, zz, 90)
-for (x, z) in [(30, 200), (42, 202), (56, 200), (70, 202), (84, 200), (90, 212), (30, 252), (36, 262), (52, 258),
-               (66, 256), (80, 258), (90, 250), (72, 238), (88, 236), (64, 222), (78, 222)]:
-    TREE(x, z, 1.0 + (x % 3) * 0.1, (x + z) % 2 == 0)
-for (x, z, f) in [(60, 238, "W"), (46, 224, "S"), (46, 252, "N"), (32, 238, "E")]:
-    BENCH(x, z, f)
-SP("kiosk", 72, 216, 180); SP("umbrella", 78, 212); SP("umbrella", 66, 212)
-LAMP(36, 220, "E"); LAMP(58, 220, "W"); LAMP(72, 230, "S")
-
-# B3 — деловой центр: банк, отель, небоскрёбы
-x0, z0, x1, z1 = BLOCK("B", 3)
-ROW("N", z0, x0, x1, ["015", "011", "004"])
-ROW("S", z1, x0, x1, ["neon_Cube_034", "neon_Cube_046", "neon_Cube_012", "neon_Cube_015"])
-SP("planter", 144, 228, 0); TREE(130, 228, 0.8); TREE(158, 228, 0.8, True)
-
-# C3 — отели и башни
-x0, z0, x1, z1 = BLOCK("C", 3)
-dn = ROW("N", z0, x0, x1, ["014", "016", "024", "031"])
-ds = ROW("S", z1, x0, x1, ["neon_Cube_095", "neon_Cube_097", "neon_Cube_019", "neon_Cube_032"])
-ROW("E", x1, z0 + dn, z1 - ds, ["neon_Cube_098", "neon_Cube_010"])
-ROW("W", x0, z0 + dn, z1 - ds, ["neon_Cube_002", "neon_Cube_047"])
-TREE(228, 228, 0.9); SP("fountain", 228, 228, 0, 0.6, "Landmarks", "building") if False else None
-
-# D3 — больница
-x0, z0, x1, z1 = BLOCK("D", 3)
-dn = ROW("N", z0, x0, x1, ["013", "024", "031", "027"])
-ds = ROW("S", z1, x0, x1, ["009", "026", "023", "025"])
-ROW("E", x1, z0 + dn, z1 - ds, ["005", "029"])
-ROW("W", x0, z0 + dn, z1 - ds, ["008", "006"])
-PARKING(290, 228, 334, 240, rows=2)
-
-# A4 — заправка, рынок, автосалон во дворе
-x0, z0, x1, z1 = BLOCK("A", 4)
-dn = ROW("N", z0, x0, x1, ["021", "017", "012", "027", "004"])
-ds = ROW("S", z1, x0, x1, ["001", "002", "001", "027"])
-ROW("E", x1, z0 + dn, z1 - ds, ["005", "029", "003"])
-ROW("W", x0, z0 + dn, z1 - ds, ["028", "001", "027"])
-PARKING(38, 302, 82, 322, rows=2, fill=(1,))
-SP("billboard_3", 60, 297, 0, 1.0, "Props", "building")
-for (x, z, k) in [(28, 296, "carto_Cylinder_004"), (29.4, 296.6, "carto_Cylinder_004"), (28.2, 298, "carto_Cylinder_003")]:
-    O(k, x + 8, z - 4)
-
-# B4 — вокзал и стоянка такси
-x0, z0, x1, z1 = BLOCK("B", 4)
-dn = ROW("N", z0, x0, x1, ["017", "010", "012", "016"])
-ds = ROW("S", z1, x0, x1, ["030", "006", "008", "003", "027"])
-ROW("E", x1, z0 + dn, z1 - ds, ["024", "031", "027"])
-ROW("W", x0, z0 + dn, z1 - ds, ["029", "028", "008"])
-for x in (128, 131, 134, 137, 140, 143):
-    CAR("Plane", x, 309, "S")
-SP("kiosk", 156, 312, 0); TREE(122, 318); TREE(160, 320, 1.0, True); SP("planter", 146, 320, 0)
-
-# C4 — жилой квартал
-x0, z0, x1, z1 = BLOCK("C", 4)
-dn = ROW("N", z0, x0, x1, ["001", "002", "005", "029"])
-ds = ROW("S", z1, x0, x1, ["027", "001", "003", "028", "027"])
-ROW("E", x1, z0 + dn, z1 - ds, ["005", "029", "002"])
-ROW("W", x0, z0 + dn, z1 - ds, ["003", "028", "001"])
-for (x, z) in [(212, 300), (226, 296), (240, 300), (212, 324), (244, 324)]:
-    TREE(x, z, 1.0, x % 2 == 0)
-O("neon_terrain_textures_1_004", 228, 312, 90, 0.7, "Props", "flat", 0.07)
-BENCH(220, 304, "S"); BENCH(236, 304, "S")
-
-# D4 — порт: склады из контейнеров
-x0, z0, x1, z1 = BLOCK("D", 4)
-dn = ROW("N", z0, x0, x1, ["012", "017", "027", "001", "027"])
-cont = ["carto_Cube_042", "carto_Cube_043", "carto_Cube_044", "carto_Cube_045"]
-i = 0
-for z in (302, 320):
-    for x in range(282, 346, 4):
-        k = cont[i % 4]; i += 1
-        O(k, x, z, 0)
-        if (x // 4 + z) % 3 != 0:
-            O(cont[(i + 1) % 4], x, z, 0, 1.0, "Props", "stack", 3.77)
-for (x, z) in [(290, 338), (310, 338)]:
-    CAR("Cube_036", x, z, "E")
-for (x, z, k) in [(330, 340, "carto_crate_03"), (331.2, 340.4, "carto_Cube"), (330.4, 341.6, "carto_crate_03"),
-                  (300, 312, "carto_Cylinder_002"), (301.5, 312.4, "carto_Cylinder_005"), (300.6, 313.8, "carto_Cylinder_002")]:
-    O(k, x, z, (x * 13) % 90)
+def PARK_EDGE(x0, z0, x1, z1):
+    """Живая изгородь по краю парка с проходами посередине."""
+    for zz in (z0 + 1.2, z1 - 1.2):
+        for xx in (x0 + 5, x0 + 11, x1 - 11, x1 - 5):
+            SP("hedge", xx, zz, 0)
+    for xx in (x0 + 1.2, x1 - 1.2):
+        for zz in (z0 + 5, z0 + 11, z1 - 11, z1 - 5):
+            SP("hedge", xx, zz, 90)
 
 # ======================================================================
-# Улицы: фонари, деревья, светофоры, гидранты, урны, остановки, машины
-ROADS_X = [12, 96, 180, 264, 348]   # левый край клетки вертикальных дорог
-ROADS_Z = [12, 96, 180, 264, 348]
-MAIN_X, MAIN_Z = 180, 180
-for rz in ROADS_Z:
-    for x in range(30, 348, 21):
-        if any(abs(x - (rx + 6)) < 9 for rx in ROADS_X):
-            continue
-        LAMP(x, rz + 1.0, "S") if (x // 21) % 2 == 0 else LAMP(x, rz + 11.0, "N")
-        if rz == MAIN_Z and (x // 21) % 2 == 1:
-            TREE(x + 10, rz + 1.0, 0.85, True); TREE(x + 10, rz + 11.0, 0.85)
-for rx in ROADS_X[:-1]:
-    for z in range(30, 348, 21):
-        if any(abs(z - (r + 6)) < 9 for r in ROADS_Z):
-            continue
-        LAMP(rx + 1.0, z, "E") if (z // 21) % 2 == 0 else LAMP(rx + 11.0, z, "W")
-        if rx == MAIN_X and (z // 21) % 2 == 1:
-            TREE(rx + 1.0, z + 10, 0.85); TREE(rx + 11.0, z + 10, 0.85, True)
-# светофоры на перекрёстках (на углах по диагонали)
-for rx in ROADS_X[1:-1]:
-    for rz in ROADS_Z[1:-1]:
-        SP("traffic_light", rx + 0.9, rz + 0.9, 0, 1.0, "Props")
-        SP("traffic_light", rx + 11.1, rz + 11.1, 180, 1.0, "Props")
-        SP("traffic_light", rx + 11.1, rz + 0.9, 90, 1.0, "Props")
-        SP("traffic_light", rx + 0.9, rz + 11.1, -90, 1.0, "Props")
-# гидранты, урны, почтовые ящики
+# Ряд 0 (север)
+YARD(BLK(0, 0, HOUSES, ["030", "027", "028", "001"], ["003", "005"], ["029", "002"]))
+YARD(BLK(1, 0, ["028", "001", "030", "027"], ["002", "005", "029", "003"], ["027", "001"], ["005", "028"]))
+# (2,0) городской парк с часовой башней
+x0, z0, x1, z1 = BLOCK(2, 0)
+O("neon_Cube_016", 138, 42, 0, 1.0, "Landmarks", "building")
+PARK_EDGE(x0, z0, x1, z1)
+for (x, z) in [(127, 31), (149, 31), (127, 53), (149, 53), (131, 44), (145, 40), (128, 41), (148, 46)]:
+    TREE(x, z, 0.85 + (x % 3) * 0.1, (x + z) % 2 == 0)
+for (x, z, f) in [(138, 33, "S"), (138, 51, "N"), (130, 42, "E"), (146, 42, "W")]:
+    BENCH(x, z, f)
+SP("planter", 138, 36.5, 0); SP("planter", 138, 47.5, 0)
+LAMP(133, 37, "E"); LAMP(143, 47, "W")
+SP("kiosk", 150, 56, 180); SP("umbrella", 145, 56)
+# (3,0) спортзал, пекарня, ресторан + баскетбольная площадка во дворе
+YARD(BLK(3, 0, ["019", "012", "017"], ["009", "026", "008", "004"], ["012", "027"], ["023", "025"]), "court")
+YARD(BLK(4, 0, ["001", "029", "005", "030"], ["028", "003", "002", "027"], ["005", "029"], ["001"]))
+# (5,0) отели у моря
+YARD(BLK(5, 0, ["016", "024", "031", "014"], ["030", "028", "029", "003"], ["016", "031", "024"], ["027", "029"]))
+
+# Ряд 1
+YARD(BLK(0, 1, ["007", "009", "006", "008"], ["009", "007", "026", "004"], ["006", "008"], ["023", "025"]), "parking")
+YARD(BLK(1, 1, ["026", "023", "025", "004", "026"], ["008", "006", "009", "007"], ["028", "029"], ["030", "003"]))
+# (2,1) торговая улица: пекарни, рестораны, рынок во дворе
+YARD(BLK(2, 1, ["012", "017", "027", "012", "017"], ["019", "012", "017"], ["017", "027"], ["012", "028"]), "market")
+# (3,1) отели у главной площади
+YARD(BLK(3, 1, ["011", "014", "016"], ["031", "024", "016", "031", "024"], ["024", "031"], ["016"]))
+# (4,1) полиция с машинами во дворе
+r = BLK(4, 1, ["020", "008", "006", "027"], ["009", "007", "026", "023"], ["005", "029"], ["003", "028"])
+for i in range(5):
+    CAR("Cube_039", r[0] + 3 + i * 2.9, r[1] + 4, "S")
+TREE(r[0] + 3, r[3] - 3, 0.8); TREE(r[2] - 3, r[3] - 3, 0.8, True); BENCH((r[0] + r[2]) / 2, r[3] - 3, "N")
+YARD(BLK(5, 1, ["011", "016", "031"], ["014", "024", "031"], ["016", "024"], ["027", "029"]))
+
+# Ряд 2
+# (0,2) парк с прудом
+x0, z0, x1, z1 = BLOCK(0, 2)
+SP("pond", 42, 138, 0, 1.15, "Landmarks", "building")
+PARK_EDGE(x0, z0, x1, z1)
+for (x, z) in [(29, 125), (55, 125), (29, 151), (55, 151), (42, 125), (29, 138), (55, 140), (42, 152)]:
+    TREE(x, z, 0.85 + (z % 3) * 0.1, (x + z) % 2 == 1)
+for (x, z, f) in [(42, 129, "S"), (42, 147, "N"), (33, 138, "E"), (51, 138, "W")]:
+    BENCH(x, z, f)
+LAMP(33, 129, "E"); LAMP(51, 147, "W")
+YARD(BLK(1, 2, ["007", "026", "004", "023"], ["009", "006", "008", "025"], ["030", "028"], ["029", "003"]), "court")
+# (2,2)+(3,2) центральная площадь 84x36 м (проспект перекрыт)
+PX0, PZ0, PX1, PZ1 = 120, 120, 204, 156
+O("neon_Cube_043", 162, 132, 0, 0.45, "Landmarks", "building")
+SP("fountain", 137, 139, 0, 1.0, "Landmarks", "building")
+SP("fountain", 187, 139, 0, 1.0, "Landmarks", "building")
+for x in range(126, 200, 12):
+    if abs(x - 162) > 8:
+        TREE(x, 123, 0.8, x % 2 == 0)
+for z in (128, 140, 152):
+    TREE(123, z, 0.8); TREE(201, z, 0.8, True)
+for fx in (137, 187):
+    for a in range(4):
+        ang = a * PI / 2 + PI / 4
+        BENCH_TO(fx + math.sin(ang) * 7.5, 139 + math.cos(ang) * 7.5, fx, 139)
+for (x, z) in [(150, 146), (174, 146), (128, 146), (196, 146)]:
+    SP("planter", x, z, 90)
+for (x, z) in [(150, 126), (174, 126), (150, 152), (174, 152), (128, 132), (196, 132)]:
+    LAMP(x, z, "N")
+SP("kiosk", 128, 153, 0); SP("kiosk", 196, 153, 0)
+SP("umbrella", 133, 153); SP("umbrella", 191, 153)
+SP("billboard_0", 202.5, 154.5, 135, 1.0, "Props")
+# (4,2) банк и офисные башни
+BLK(4, 2, ["015", "neon_Cube_010"], ["neon_Cube_098", "neon_Cube_047"], [], [])
+# (5,2) набережная: рестораны
+YARD(BLK(5, 2, ["017", "012", "027", "017"], ["012", "017", "028", "030"], ["029", "028", "027"], ["003", "005"]))
+
+# Ряд 3 — деловой центр
+YARD(BLK(0, 3, ["009", "007", "006"], ["008", "026", "004", "023", "025"], ["030", "003"], ["028", "005"]))
+r = BLK(1, 3, ["neon_Cube_095", "neon_Cube_015"], ["neon_Cube_012", "neon_Cube_032"], [], [])
+TREE(r[0] + 4, (r[1] + r[3]) / 2, 0.8); TREE(r[2] - 4, (r[1] + r[3]) / 2, 0.8, True)
+BLK(2, 3, ["neon_Cube_034"], ["neon_Cube_019", "neon_Cube_023"], [], [])
+BLK(3, 3, ["neon_Cube_097", "neon_Cube_010"], ["neon_Cube_002", "neon_Cube_032"], [], [])
+# (4,3) больница с парковкой
+YARD(BLK(4, 3, ["013", "024", "031"], ["009", "026", "023", "025", "004"], ["028"], ["029"]), "parking")
+YARD(BLK(5, 3, ["014", "016", "031"], ["011", "024", "016"], ["024", "031"], ["027"]))
+
+# Ряд 4
+# (0,4) заправка, магазины и автосалон во дворе
+r = BLK(0, 4, ["021", "012", "027", "017"], ["001", "002", "030", "005"], ["028"], ["029"])
+PARKING(r[0] + 1, r[1] + 3, r[2] - 1, r[3] - 3, rows=2, fill=(1,))
+SP("billboard_3", (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0, 1.0, "Props")
+YARD(BLK(1, 4, HOUSES, ["027", "005", "001", "029"], ["003", "030"], ["002", "028"], 2))
+# (2,4) вокзал
+r = BLK(2, 4, ["010", "012", "017", "027"], ["007", "009", "006"], ["008", "026"], ["025", "023"])
+YARD(r)
+for i in range(5):
+    CAR("Plane", 125 + i * 2.9, 213.3, "W")   # стоянка такси у вокзала
+YARD(BLK(3, 4, ["026", "004", "023", "025", "026"], ["030", "003", "028", "029"], ["006"], ["008"]), "court")
+# (4,4) супермаркет с парковкой
+YARD(BLK(4, 4, ["018", "027"], ["001", "002", "005", "030"], ["029"], ["028"]), "parking")
+
+# Порт: контейнеры, грузовики
+cont = ["carto_Cube_042", "carto_Cube_043", "carto_Cube_044", "carto_Cube_045"]
+ci = 0
+for (bx, bz) in [(5, 4), (4, 5), (5, 5)]:
+    x0, z0, x1, z1 = BLOCK(bx, bz)
+    for zc in (z0 + 5.5, z0 + 15.5):
+        for x in [x0 + 2 + i * 2.6 for i in range(13)]:
+            k = cont[ci % 4]; ci += 1
+            O(k, x, zc, 0)
+            if (ci * 7) % 3 != 0:
+                O(cont[(ci + 1) % 4], x, zc, 0, 1.0, "Props", "stack", 2.48)
+    CAR("Cube_036", x0 + 10, z0 + 27, "E"); CAR("Cube_037", x0 + 26, z0 + 31, "W")
+    for (dx, dz, k) in [(2, 26, "carto_crate_03"), (3.2, 26.3, "carto_Cube"), (2.4, 27.4, "carto_crate_03"),
+                        (33, 25, "carto_Cylinder_002"), (34.2, 25.4, "carto_Cylinder_005"), (33.5, 26.6, "carto_Cylinder_002")]:
+        O(k, x0 + dx, z0 + dz, (dx * 37) % 90)
+
+# Ряд 5 (юг)
+YARD(BLK(0, 5, ["005", "029", "001", "028"], ["027", "030", "002", "003"], ["001", "005"], ["029", "027"], 1))
+YARD(BLK(1, 5, ["030", "028", "003", "002"], ["001", "029", "005", "027"], ["028"], ["030", "002"], 3))
+# (2,5) южный парк с телебашней
+x0, z0, x1, z1 = BLOCK(2, 5)
+O("neon_Cylinder_002", 138, 282, 0, 1.0, "Landmarks", "building")
+PARK_EDGE(x0, z0, x1, z1)
+for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (132, 282), (144, 276), (138, 292)]:
+    TREE(x, z, 0.9, x % 2 == 0)
+for (x, z, f) in [(138, 272, "S"), (129, 282, "E"), (147, 282, "W")]:
+    BENCH(x, z, f)
+SP("billboard_4", 122.5, 266, 135, 1.0, "Props")
+YARD(BLK(3, 5, ["001", "005", "029", "030"], ["003", "028", "002", "027"], ["029"], ["005", "001"], 5))
+
+# ======================================================================
+# Улицы
+ROADS = [12, 60, 108, 156, 204, 252, 300]   # край клетки дороги (и по X, и по Z)
+MAIN = 156
+def is_road(x, z):
+    cx, cz = int(x // 12), int(z // 12)
+    return 0 <= cz < len(MAP) and 0 <= cx < len(MAP[cz]) and MAP[cz][cx] == "#"
+SEG = [24 + i * 48 for i in range(6)]      # начала кварталов
 k = 0
-for rz in ROADS_Z[1:-1]:
-    for x in range(40, 340, 42):
-        k += 1
-        SP("hydrant", x + 5, rz + 1.2) if k % 2 else O("carto_Cube_041", x + 5, rz + 10.8, 180)
-        O("neon_Can", x - 8, rz + 10.8) if k % 3 == 0 else None
-# остановки на главных улицах
-for (x, z, yaw) in [(60, 191.0, 180), (140, 181.0, 0), (300, 191.0, 180), (236, 181.0, 0)]:
-    O("carto_Cube_022", x, z, yaw)
-for (x, z, yaw) in [(181.0, 60, 90), (191.0, 140, -90), (181.0, 300, 90), (191.0, 250, -90)]:
-    O("carto_Cube_022", x, z, yaw)
-# рекламные щиты на углах кварталов (смотрят на перекрёсток)
-for i, (x, z, yaw) in enumerate([(378, 120, -90), (378, 262, -90), (92, 198, 135), (112, 92, -45), (172, 26, 225)]):
-    SP(f"billboard_{i}", x, z, yaw, 1.0, "Props")
-# машины у тротуаров вдоль всех улиц (полоса у бордюра)
-k = 0
-for rz in ROADS_Z:
-    for x in range(34, 344, 13):
-        k += 1
-        if any(abs(x - (rx + 6)) < 12 for rx in ROADS_X) or k % 3 == 0:
+for rz in ROADS:
+    for sx in SEG:
+        if not is_road(sx + 18, rz + 6):
             continue
-        if k % 2:
-            CAR(NEXT_CAR(), x, rz + 3.3, "W")
-        else:
-            CAR(NEXT_CAR(), x, rz + 8.7, "E")
-for rx in ROADS_X[:-1]:
-    for z in range(34, 344, 13):
+        # фонари: по два с одной стороны, один с другой
+        LAMP(sx + 6, rz + 1.0, "S"); LAMP(sx + 30, rz + 1.0, "S"); LAMP(sx + 18, rz + 11.0, "N")
+        if rz == MAIN:
+            for dx in (12, 24):
+                TREE(sx + dx, rz + 1.0, 0.7, True); TREE(sx + dx - 6, rz + 11.0, 0.7)
+        for dx in range(3, 34, 6):
+            k += 1
+            if k % 3 == 0: continue
+            if k % 2: CAR(NEXT_CAR(), sx + dx + 0.5, rz + 3.3, "W")
+            else: CAR(NEXT_CAR(), sx + dx, rz + 8.7, "E")
         k += 1
-        if any(abs(z - (r + 6)) < 12 for r in ROADS_Z) or k % 3 == 0:
+        SP("hydrant", sx + 12, rz + 11.0) if k % 2 else O("carto_Cube_041", sx + 24, rz + 1.0, 0)
+        if k % 3 == 0: O("neon_Can", sx + 33, rz + 11.0)
+for rx in ROADS[:-1]:
+    for sz in SEG:
+        if not is_road(rx + 6, sz + 18):
             continue
-        if k % 2:
-            CAR(NEXT_CAR(), rx + 3.3, z, "S")
-        else:
-            CAR(NEXT_CAR(), rx + 8.7, z, "N")
-CAR("neon_mainframe_002", 186, 200, "N"); CAR("neon_mainframe_007", 100, 186, "E")
+        LAMP(rx + 1.0, sz + 6, "E"); LAMP(rx + 1.0, sz + 30, "E"); LAMP(rx + 11.0, sz + 18, "W")
+        if rx == MAIN:
+            for dz in (12, 24):
+                TREE(rx + 1.0, sz + dz, 0.7); TREE(rx + 11.0, sz + dz - 6, 0.7, True)
+        for dz in range(3, 34, 6):
+            k += 1
+            if k % 3 == 0: continue
+            if k % 2: CAR(NEXT_CAR(), rx + 3.3, sz + dz, "S")
+            else: CAR(NEXT_CAR(), rx + 8.7, sz + dz + 0.5, "N")
+        k += 1
+        SP("hydrant", rx + 11.0, sz + 12) if k % 2 else O("carto_Cube_041", rx + 1.0, sz + 24, 90)
+# светофоры на перекрёстках
+for rx in ROADS:
+    for rz in ROADS:
+        n = sum(is_road(rx + 6 + dx, rz + 6 + dz) for dx, dz in [(12, 0), (-12, 0), (0, 12), (0, -12)])
+        if n >= 3 and 12 < rx < 300 and 12 < rz < 300:
+            SP("traffic_light", rx + 0.9, rz + 0.9, 0, 1.0, "Props")
+            SP("traffic_light", rx + 11.1, rz + 11.1, 180, 1.0, "Props")
+# остановки на проспекте
+for (x, z, yaw) in [(60 + 30, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 27, 90), (MAIN + 11.0, 216 + 9, -90)]:
+    O("carto_Cube_022", x, z, yaw)
+CAR("neon_mainframe_002", MAIN + 6, 236, "N"); CAR("neon_mainframe_007", 90, MAIN + 6, "E")
+SP("billboard_1", 58.5, 121.5, 135, 1.0, "Props")
+SP("billboard_2", 318, 110, -90, 1.0, "Props")
 
 # ======================================================================
 # Набережная, пляж, пирс
-SHORE = 384
-SP("pier", SHORE - 8, 186, 0, 1.0, "Landmarks", "pier")
-for z in range(18, 372, 16):
-    if abs(z - 186) > 10:
-        LAMP(361, z, "W")
-        BENCH(363, z + 8, "E")
-for z in range(26, 372, 22):
-    if abs(z - 186) > 14:
-        SP("umbrella", 374, z, z * 7 % 360); TREE(368, z + 11, 0.9, z % 2 == 0)
-SP("kiosk", 370, 170, -90); SP("kiosk", 370, 202, -90)
-LAMP(SHORE + 2, 182, "S"); LAMP(SHORE + 2, 190, "N"); LAMP(SHORE + 28, 182, "S"); LAMP(SHORE + 28, 190, "N")
-LAMP(SHORE + 58, 178, "S"); LAMP(SHORE + 58, 194, "N")
+SHORE = 336
+PIER_Z = MAIN + 6
+SP("pier", SHORE - 8, PIER_Z, 0, 1.0, "Landmarks", "pier")
+for z in range(18, 320, 16):
+    if abs(z - PIER_Z) > 10:
+        LAMP(313, z, "W"); BENCH(315, z + 8, "E")
+for z in range(26, 320, 22):
+    if abs(z - PIER_Z) > 14:
+        SP("umbrella", 326, z, z * 7 % 360); TREE(320, z + 11, 0.9, z % 2 == 0)
+SP("kiosk", 322, PIER_Z - 16, -90); SP("kiosk", 322, PIER_Z + 16, -90)
+LAMP(SHORE + 2, PIER_Z - 4, "S"); LAMP(SHORE + 2, PIER_Z + 4, "N"); LAMP(SHORE + 28, PIER_Z - 4, "S"); LAMP(SHORE + 28, PIER_Z + 4, "N")
+LAMP(SHORE + 58, PIER_Z - 8, "S"); LAMP(SHORE + 58, PIER_Z + 8, "N")
+SPAWN = (162, 152)
 
 # ======================================================================
 # Окрестности: лес и горы
-for t in range(-20, 400, 9):
+for t in range(-20, 345, 15):
     j = (t * 7) % 5
-    TREE(-8 - j, t, 1.2 + j * 0.08, t % 3 == 0)
-    TREE(-20 - j * 2, t + 4, 1.4 + j * 0.06, t % 3 == 1)
-    if t < 356:
-        TREE(t + j, -8 - j, 1.2 + j * 0.07, t % 3 == 1)
-        TREE(t + 4, -20 - j * 2, 1.4, t % 3 == 2)
-        TREE(t - j, 392 + j, 1.2 + j * 0.06, t % 3 == 2)
-        TREE(t + 4, 404 + j * 2, 1.4, t % 3 == 0)
-for (x, z, r, h) in [(-160, -120, 220, 70), (-220, 140, 260, 95), (-150, 420, 240, 80), (60, -220, 260, 90),
-                     (260, -230, 240, 75), (120, 560, 300, 85), (340, 520, 220, 60), (-60, 640, 280, 110), (-380, 250, 300, 130)]:
+    TREE(-10 - j, t, 1.3 + j * 0.08, t % 2 == 0)
+    if t < 306:
+        TREE(t + j, -10 - j, 1.3 + j * 0.07, t % 2 == 1)
+        TREE(t - j, 334 + j, 1.3 + j * 0.06, t % 2 == 0)
+for (x, z, r, h) in [(-260, -180, 180, 55), (-300, 160, 200, 70), (-260, 480, 190, 60), (60, -290, 200, 65),
+                     (260, -270, 170, 50), (120, 580, 210, 60), (300, 550, 170, 45), (-80, 720, 240, 85), (-520, 250, 260, 100)]:
     add("Hills", "special:hill", x, z, 0.0, 1.0, "hill", 0.0, (r, h, r))
 
 # ======================================================================
@@ -431,8 +452,8 @@ for i, k in enumerate(keys):
     lines.append(f'[ext_resource type="PackedScene" path="{path}" id="{i + 2}"]')
 out = [f"[gd_scene load_steps={len(keys) + 2} format=3]", "",
        '[ext_resource type="Script" path="res://scripts/world/city_ground.gd" id="1"]'] + lines + [""]
-out += ['[node name="City" type="Node3D"]', "", '[node name="Ground" type="Node3D" parent="."]', 'script = ExtResource("1")', ""]
-out += ['[node name="Spawn" type="Marker3D" parent="."]', "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 228, 0.2, 177)", ""]
+out += ['[node name="City" type="Node3D"]', "", '[node name="Ground" type="Node3D" parent="."]', 'script = ExtResource("1")', f"pier_center = {PIER_Z:.1f}", ""]
+out += ['[node name="Spawn" type="Marker3D" parent="."]', f"transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {SPAWN[0]}, 0.2, {SPAWN[1]})", ""]
 groups = []
 for it in items:
     if it["group"] not in groups: groups.append(it["group"])
