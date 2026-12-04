@@ -2,7 +2,7 @@ extends SceneTree
 ## Мультяшная вилла (особняк ОПГ): двухэтажный дом с черепичной крышей и колонным портиком, гараж,
 ## кованый забор с открытыми воротами, подъезд с фонтаном, бассейн, пальмы, живая изгородь.
 ## Участок x -17.5..17.5, z -17..17 (фасад +Z, ворота на z = 17). Текстуры — tools/villa/paint.py.
-## godot --headless -s tools/villa/build.gd  -> assets/parts/villa.tscn
+## godot --headless -s tools/villa/build.gd -- villa_1|villa_2|villa_3  -> assets/parts/<имя>.tscn
 
 const FH := 3.6          # этаж
 const BASE := 0.5        # цоколь (дом стоит выше земли)
@@ -12,6 +12,7 @@ const PZ0 := -17.0
 const PZ1 := 17.0
 
 var UV: Dictionary
+var NAME := "villa_1"
 var _st: SurfaceTool
 var _xf := Transform3D.IDENTITY     # для повёрнутых деталей (створки ворот, листья пальм)
 var _rng := RandomNumberGenerator.new()
@@ -24,6 +25,8 @@ func R(name: String, f := Rect2(0, 0, 1, 1)) -> Rect2:
 	return Rect2(r[0] + w * f.position.x, r[1] + h * f.position.y, w * f.size.x, h * f.size.y)
 
 func _init() -> void:
+	if OS.get_cmdline_user_args().size() > 0:
+		NAME = OS.get_cmdline_user_args()[0]
 	UV = JSON.parse_string(FileAccess.get_file_as_string("res://tools/villa/uv.json"))
 	_rng.seed = 3
 	_st = SurfaceTool.new()
@@ -43,12 +46,12 @@ func _init() -> void:
 	_st.index()
 	var mesh := _st.commit()
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load("res://assets/models/city/villa.png")
+	mat.albedo_texture = load("res://assets/models/city/%s.png" % NAME)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	mat.resource_name = "villa"
+	mat.resource_name = NAME
 	mesh.surface_set_material(0, mat)
 	var root := Node3D.new()
-	root.name = "villa"
+	root.name = NAME
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh0"
 	mi.mesh = mesh
@@ -68,7 +71,7 @@ func _init() -> void:
 		cs.owner = root
 	var ps := PackedScene.new()
 	ps.pack(root)
-	print("villa: ", error_string(ResourceSaver.save(ps, "res://assets/parts/villa.tscn")), ", треугольников ", mesh.get_faces().size() / 3, ", коллизий ", _shapes.size())
+	print(NAME, ": ", error_string(ResourceSaver.save(ps, "res://assets/parts/%s.tscn" % NAME)), ", треугольников ", mesh.get_faces().size() / 3, ", коллизий ", _shapes.size())
 	quit()
 
 func _col(c: Vector3, size: Vector3, basis := Basis.IDENTITY) -> void:
@@ -281,9 +284,9 @@ func _fence_run(a: Vector3, b: Vector3) -> void:
 	var nb := int(len / 0.3)
 	for i in nb:
 		var p := a + dir * ((i + 0.5) * len / nb)
-		_box(p + Vector3(0, 1.45, 0), Vector3(0.05, 1.7, 0.05), {"side": R("sw_iron")})
+		_bar(p + Vector3(0, 0.6, 0), 1.7, 0.05, R("sw_iron"))
 		if i % 2 == 0:
-			_box(p + Vector3(0, 2.38, 0), Vector3(0.1, 0.16, 0.1), {"side": R("sw_gold")})
+			_bar(p + Vector3(0, 2.3, 0), 0.16, 0.1, R("sw_gold"))
 	var np := maxi(1, roundi(len / 4.0))
 	for i in np + 1:
 		var p := a + dir * (i * len / np)
@@ -437,6 +440,14 @@ func _cone(base: Vector3, r: float, h: float, n: int, reg: Rect2) -> void:
 		var tip := base + Vector3(0, h, 0)
 		_tri(tip, p0, p1, Vector2(u0 + reg.size.x * 0.25, reg.position.y), Vector2(u0, reg.end.y), Vector2(u0 + reg.size.x * 0.5, reg.end.y), Vector3.UP)
 		_tri(base, p1, p0, reg.get_center(), reg.get_center(), reg.get_center(), Vector3.DOWN)
+
+## Пруток: 4 боковые грани без крышек (их не видно), низ в p.
+func _bar(p: Vector3, h: float, t: float, r: Rect2) -> void:
+	var e := t / 2
+	for k in 4:
+		var a := Vector3(cos(PI / 2 * k + PI / 4), 0, sin(PI / 2 * k + PI / 4)) * e * sqrt(2.0)
+		var b := Vector3(cos(PI / 2 * (k + 1) + PI / 4), 0, sin(PI / 2 * (k + 1) + PI / 4)) * e * sqrt(2.0)
+		_q(p + b + Vector3(0, h, 0), p + a + Vector3(0, h, 0), p + a, p + b, r, (a + b).normalized())
 
 ## Коробка; faces: front/back/left/right/top/bottom, иначе side.
 func _box(c: Vector3, size: Vector3, faces: Dictionary) -> void:

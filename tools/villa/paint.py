@@ -1,19 +1,29 @@
 """Текстуры мультяшной виллы (особняк ОПГ): стены с окнами и ставнями, парадная дверь, гараж, фронтон с короной,
 черепица, газон, плитка, вода бассейна, живая изгородь, пальма. Рисуется в 2x и уменьшается. Обводка чёрная.
-python3 tools/villa/paint.py -> assets/models/city/villa.png + tools/villa/uv.json"""
-import json, math, random
+python3 tools/villa/paint.py villa_1|villa_2|villa_3 -> assets/models/city/<имя>.png + tools/villa/uv.json"""
+import json, math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2
 A = 2048
 INK = (14, 14, 18)
-WALL_T, WALL_B = (255, 248, 232), (246, 230, 202)
-WALL_D = (236, 214, 178)
+# цвета ОПГ: у каждой виллы своя крыша, ставни и стены
+THEMES = {
+    "villa_1": dict(wall=((255, 248, 232), (246, 230, 202), (236, 214, 178)), shut=((46, 128, 112), (30, 92, 82)),
+                    roof=((222, 106, 62), (238, 128, 80), (184, 76, 44))),          # терракота и зелёные ставни
+    "villa_2": dict(wall=((252, 252, 250), (232, 234, 240), (214, 218, 228)), shut=((150, 34, 54), (104, 20, 36)),
+                    roof=((70, 78, 100), (96, 104, 128), (50, 56, 76))),            # графит и бордовые ставни
+    "villa_3": dict(wall=((255, 240, 232), (248, 218, 206), (236, 196, 182)), shut=((36, 66, 150), (22, 42, 104)),
+                    roof=((56, 118, 200), (84, 146, 226), (36, 86, 160))),          # синяя крыша, розовые стены
+}
+NAME = sys.argv[1] if len(sys.argv) > 1 else "villa_1"
+TH = THEMES[NAME]
+WALL_T, WALL_B, WALL_D = TH["wall"]
 TRIM = (255, 255, 250)
-SHUT = (46, 128, 112)          # ставни
-SHUT_D = (30, 92, 82)
-ROOF = (222, 106, 62)
-ROOF_D = (184, 76, 44)
+SHUT, SHUT_D = TH["shut"]
+ROOF, ROOF_L, ROOF_D = TH["roof"]
+ROOF_LN = tuple(int(v * 0.78) for v in ROOF_D)
+WALL_LN = tuple(int(v * 0.9) for v in WALL_D)
 STONE = (232, 206, 164)
 GOLD = (252, 200, 56)
 GOLD_D = (208, 146, 30)
@@ -75,7 +85,7 @@ def stucco(box, spots=6):
     for _ in range(spots):
         x, y = random.randint(x0, x1 - P(0.6)), random.randint(y0, y1 - P(0.3))
         r = random.randint(P(0.15), P(0.4))
-        d.ellipse([x, y, x + r, y + r * 0.6], fill=(250, 238, 214))
+        d.ellipse([x, y, x + r, y + r * 0.6], fill=tuple(min(255, (a + b) // 2 + 4) for a, b in zip(WALL_T, WALL_B)))
 
 def glass(box, lit=False):
     if lit:
@@ -208,7 +218,7 @@ def bay(name, x, y, ground, lit):
     for sx in (ox, ox + w - P(0.18)):
         d.rectangle([sx, oy, sx + P(0.18), oy + h - (P(0.5) if ground else 0)], fill=WALL_D)
         for yy in range(oy, oy + h - (P(0.5) if ground else 0), P(0.36)):
-            d.line([(sx, yy), (sx + P(0.18), yy)], fill=(214, 190, 150), width=S)
+            d.line([(sx, yy), (sx + P(0.18), yy)], fill=WALL_LN, width=S)
 
 bay("bay_g0", 0, 0, True, False)
 bay("bay_g1", 514, 0, True, True)
@@ -268,7 +278,7 @@ d.rectangle([ox, oy, ox + w, oy + h], fill=WALL_T)
 tri = [(ox + P(0.35), oy + h - P(0.12)), (ox + w - P(0.35), oy + h - P(0.12)), (ox + w / 2, oy + P(0.28))]
 d.polygon(tri, fill=WALL_B, outline=INK, width=3 * S)
 inner = [(ox + P(1.1), oy + h - P(0.32)), (ox + w - P(1.1), oy + h - P(0.32)), (ox + w / 2, oy + P(0.68))]
-d.polygon(inner, fill=WALL_T, outline=(214, 190, 150), width=2 * S)
+d.polygon(inner, fill=WALL_T, outline=WALL_LN, width=2 * S)
 crown(ox + w / 2, oy + h - P(0.82), P(0.5))
 for sx in (-1, 1):                                    # золотые листья по бокам
     for k in range(3):
@@ -281,11 +291,11 @@ d.rectangle([ox, oy, ox + w, oy + h], fill=ROOF)
 rh = h // 8
 for r in range(8):
     y = oy + r * rh
-    vgrad((ox, y, ox + w, y + rh), (238, 128, 80), ROOF_D)
+    vgrad((ox, y, ox + w, y + rh), ROOF_L, ROOF_D)
     off = (rh // 2) if r % 2 else 0
     for x in range(ox - off, ox + w - rh // 2, rh):     # края черепиц (полукруги)
-        d.arc([x, y + rh * 0.35, x + rh, y + rh * 1.35], 180, 360, fill=(170, 64, 36), width=2 * S)
-    d.line([(ox, y + rh - S), (ox + w, y + rh - S)], fill=(150, 56, 32), width=2 * S)
+        d.arc([x, y + rh * 0.35, x + rh, y + rh * 1.35], 180, 360, fill=ROOF_LN, width=2 * S)
+    d.line([(ox, y + rh - S), (ox + w, y + rh - S)], fill=ROOF_LN, width=2 * S)
 ox, oy, w, h = region("stone", 266, 1030, 150, 150, 150)               # песчаник 1 м
 y = oy
 for r in range(3):
@@ -371,6 +381,6 @@ for i, (k, c) in enumerate(SW.items()):
     ox, oy, w, h = region("sw_" + k, i * 40, 1400, 32, 32, 100)
     d.rectangle([ox, oy, ox + w, oy + h], fill=c)
 
-img.resize((A, A), Image.LANCZOS).save("assets/models/city/villa.png")
+img.resize((A, A), Image.LANCZOS).save("assets/models/city/%s.png" % NAME)
 json.dump(UV, open("tools/villa/uv.json", "w"), indent=1)
 print("ok", len(UV))

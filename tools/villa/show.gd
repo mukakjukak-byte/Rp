@@ -10,7 +10,7 @@ func _go():
 	var holder := Node3D.new()
 	root.add_child(holder)
 	holder.transform = Transform3D(Basis(Vector3.UP, PI / 2), ORIGIN)
-	var m: Node3D = load("res://assets/parts/villa.tscn").instantiate()
+	var m: Node3D = load("res://assets/parts/%s.tscn" % (OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else "villa_1")).instantiate()
 	holder.add_child(m)
 	Toon.convert_tree(holder)
 	for p in w.find_children("*", "CharacterBody3D", true, false):

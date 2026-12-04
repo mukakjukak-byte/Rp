@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c02nfngx0v0et"
-path="res://.godot/imported/villa.png-ea7811b73355ca4c5fb4ffd693f12172.ctex"
+uid="uid://2y8lgtxlegi1"
+path="res://.godot/imported/villa_3.png-66cbc3a8e8879c25e2a83bab888e551f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/city/villa.png"
-dest_files=["res://.godot/imported/villa.png-ea7811b73355ca4c5fb4ffd693f12172.ctex"]
+source_file="res://assets/models/city/villa_3.png"
+dest_files=["res://.godot/imported/villa_3.png-66cbc3a8e8879c25e2a83bab888e551f.ctex"]
 
 [params]
 

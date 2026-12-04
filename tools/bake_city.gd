@@ -11,7 +11,7 @@ const SMALL_VIS := 140.0   # мелочь (машины, фонари, урны)
 const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
-const HQ := ["police_station", "hospital"]   # tools/hq: остаются отдельными сценами
+const HQ := ["police_station", "hospital", "villa_1", "villa_2", "villa_3"]   # tools/hq: остаются отдельными сценами
 const SMALL_GROUPS := ["Props", "Vehicles", "Lamps"]
 ## Лёгкие предметы, которые не склеиваются: в игре они становятся физическими телами (scripts/world/physics_props.gd).
 const DYNAMIC := ["neon_Can", "carto_crate_03", "carto_Cube", "carto_Cylinder_002", "carto_Cylinder_005",
