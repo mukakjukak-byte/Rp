@@ -60,8 +60,49 @@ def blotches(img, n, rmin, rmax, colors, blur=10):
     img.paste(big, (0, 0), big)
     return img
 
+# --- тайлы с рисунка пользователя (tools/ref/textures_sheet.jpg): каменная плитка и кирпич
+import numpy as np
+SHEET = Image.open("tools/ref/textures_sheet.jpg").convert("RGB")
+
+def seamless(img):
+    """Бесшовный повтор: края берутся из сдвинутой на полпериода копии, плавно смешиваются."""
+    a = np.asarray(img).astype(np.float32)
+    h, w = a.shape[:2]
+    r = np.roll(a, (h // 2, w // 2), (0, 1))
+    yy = np.minimum(np.arange(h), h - 1 - np.arange(h)) / (h / 2)
+    xx = np.minimum(np.arange(w), w - 1 - np.arange(w)) / (w / 2)
+    k = np.clip(np.minimum.outer(yy, xx) * 3.0, 0, 1)[..., None]
+    return Image.fromarray((a * k + r * (1 - k)).astype(np.uint8))
+
+def sheet_tile(box, period, target, sat=1.0, con=1.15):
+    """Вырезать тайл из листа, сделать бесшовным, подогнать среднюю яркость к палитре города."""
+    t = SHEET.crop(box).resize((period * 4, period * 4), Image.LANCZOS)
+    t = seamless(t).resize((period, period), Image.LANCZOS)
+    a = np.asarray(t).astype(np.float32)
+    mean = a.reshape(-1, 3).mean(0)
+    a = (a - mean) * con + np.array(target, np.float32)
+    g = a.mean(2, keepdims=True)
+    a = g + (a - g) * sat
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+STONE = sheet_tile((1221, 617, 1332, 717), 80, (186, 182, 178))     # 3 м на повтор
+BRICK = sheet_tile((1341, 495, 1453, 600), 64, (196, 140, 118), 0.75, 0.8)       # 2.4 м на повтор
+
+def pattern(img, tile, box):
+    """Залить прямоугольник повтором tile, выровненным по сетке тайла (стыкуется с соседними)."""
+    x0, y0, x1, y1 = box
+    p = tile.size[0]
+    for gx in range(x0 - x0 % p, x1, p):
+        for gy in range(y0 - y0 % p, y1, p):
+            cx0, cy0 = max(gx, x0), max(gy, y0)
+            cx1, cy1 = min(gx + p, x1), min(gy + p, y1)
+            img.paste(tile.crop((cx0 - gx, cy0 - gy, cx1 - gx, cy1 - gy)), (cx0, cy0))
+
 def sidewalk_strip(d, box):
-    """Тротуарная плитка 1x1 м: у каждой плитки свой оттенок, светлая фаска сверху-слева, тёмный шов."""
+    """Тротуар — каменная плитка с рисунка пользователя."""
+    pattern(d._image, STONE, box)
+
+def _old_sidewalk_strip(d, box):
     x0, y0, x1, y1 = box
     step = m(1.0)
     for gx in range(x0, x1, step):
@@ -176,6 +217,12 @@ def grass_tile():
     return img
 
 def pave_tile():
+    """Мощение площадей — красный кирпич с рисунка пользователя."""
+    img = Image.new("RGB", (T, T))
+    pattern(img, BRICK, (0, 0, T, T))
+    return img
+
+def _old_pave_tile():
     """Мощение площадей: кирпичики 1x0.5 м вразбежку, у каждого свой оттенок, светлая фаска."""
     img = base(PAVE, 2)
     d = ImageDraw.Draw(img)
