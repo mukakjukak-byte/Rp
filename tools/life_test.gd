@@ -19,7 +19,7 @@ func _go():
 	var player: Player = w.get_node("Player")
 	var rig: CameraRig = w.get_node("CameraRig")
 	var props: PhysicsProps = w.get_node("PhysicsProps")
-	for key in ["beachball", "neon_Can", "cone"]:
+	for key in ["beachball", "ball", "neon_Can", "cone", "carto_crate_03", "mega_trashcontainer02_245"]:
 		var rb: RigidBody3D = null
 		for b in props.get_children():
 			if String(b.name).begins_with(key):
@@ -35,11 +35,16 @@ func _go():
 		rig.snap()
 		GameInput.run_toggle = true
 		GameInput.touch_move = Vector2(0, 1)
-		for i in 45: await physics_frame
+		var vmin := 0.0
+		var p0 := player.global_position
+		for i in 45:
+			await physics_frame
+			if i == 25: p0 = player.global_position
+		vmin = Vector2(player.global_position.x - p0.x, player.global_position.z - p0.z).length() / (19.0 / 60.0)
 		GameInput.touch_move = Vector2.ZERO
 		GameInput.run_toggle = false
 		for i in 60: await physics_frame
-		print("%s: сдвинулся на %.2f м, спит=%s" % [key, rb.global_position.distance_to(start), rb.sleeping])
+		print("%s: сдвинулся на %.2f м, макс. высота %.2f, наклон %.0f°, средняя скорость игрока в конце толчка %.1f" % [key, rb.global_position.distance_to(start), rb.global_position.y - start.y, rad_to_deg(rb.global_basis.y.angle_to(Vector3.UP)), vmin])
 		await _snap("push_" + key)
 	# стоим: логируем анимации
 	player.global_position = player.spawn_point

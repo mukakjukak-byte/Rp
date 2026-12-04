@@ -19,7 +19,7 @@ var _dancing := false
 var spawn_point := Vector3.ZERO  # куда вернуть игрока, если он упал под карту
 
 const IDLE_VARIATIONS := ["idle_look", "idle_watch", "idle_stretch", "idle_scratch", "idle_shift", "idle_hips"]
-const PUSH := 0.55               # сила толчка предметов (импульс на 1 м/с скорости)
+const BODY_MASS := 70.0          # масса игрока для толчков предметов, кг
 var _idle_time := 0.0            # сколько стоим без дела
 var _next_variation := 5.0
 var _variation := ""             # играющая сейчас idle-вариация
@@ -30,6 +30,7 @@ var _prev_yaw := 0.0
 var _lean := Vector2.ZERO        # x — наклон вперёд/назад, y — вбок
 var _glance := Vector2.ZERO      # случайный взгляд в сторону, пока стоим
 var _glance_t := 2.0
+var _blob: MeshInstance3D         # контактная тень под ногами
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new()
@@ -44,6 +45,17 @@ func _ready() -> void:
 	model = CharacterModel.new()
 	model.name = "Model"
 	add_child(model)
+	_blob = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.95, 0.95)
+	q.orientation = PlaneMesh.FACE_Y
+	_blob.mesh = q
+	var bm := ShaderMaterial.new()
+	bm.shader = load("res://assets/shaders/blob_shadow.gdshader")
+	_blob.material_override = bm
+	_blob.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_blob.top_level = true
+	add_child(_blob)
 
 func _physics_process(delta: float) -> void:
 	if global_position.y < -40.0:
@@ -93,21 +105,62 @@ func _physics_process(delta: float) -> void:
 	_update_lean(delta, hv)
 	_update_anim(delta, hv.length())
 	_update_look(delta)
+	_update_blob()
+
+## Пятно тени ложится на землю под игроком; чем выше прыжок — тем оно меньше и бледнее.
+func _update_blob() -> void:
+	var from := global_position + Vector3(0, 0.3, 0)
+	var q := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -6.0, 0))
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		_blob.visible = false
+		return
+	var h: float = from.y - 0.3 - hit.position.y
+	var k := clampf(1.0 - h / 3.5, 0.0, 1.0)
+	_blob.visible = k > 0.02
+	var n: Vector3 = hit.normal
+	var b := Basis(Quaternion(Vector3.UP, n)).scaled(Vector3.ONE * lerpf(0.55, 1.0, k))
+	_blob.global_transform = Transform3D(b, hit.position + n * 0.07)
+	(_blob.material_override as ShaderMaterial).set_shader_parameter("strength", 0.62 * k)
 
 ## Толкаем физические предметы, в которые упёрлись (урны, ящики, мячи...).
+## По сохранению импульса: лёгкое отлетает почти со скоростью игрока, тяжёлый бак едет медленно,
+## и игрок, упираясь в него, сам замедляется до его скорости. Мяч от бега — пинок вперёд и вверх.
 func _push_bodies(v: Vector3) -> void:
+	var hv := Vector3(v.x, 0, v.z)
+	var speed := hv.length()
+	if speed < 0.2:
+		return
 	for i in get_slide_collision_count():
 		var c := get_slide_collision(i)
 		var rb := c.get_collider() as RigidBody3D
 		if rb == null:
 			continue
 		var n := -c.get_normal()
-		n.y = maxf(n.y, 0.0)
-		var speed := maxf(Vector3(v.x, 0, v.z).length(), 1.0)
-		var imp := n.normalized() * speed * PUSH * clampf(rb.mass, 1.0, 20.0)
+		n.y = 0.0
+		if n.length() < 0.1:
+			continue          # стоим сверху — не толкаем
+		n = n.normalized()
+		var along := hv.dot(n)
+		if along < 0.1:
+			continue
+		var share := BODY_MASS / (BODY_MASS + rb.mass)          # доля скорости, которую получит предмет
+		var target := along * minf(1.0, share * 1.7)
 		if rb.mass < 1.0:
-			imp += Vector3.UP * speed * 0.18   # мячи подлетают от пинка
-		rb.apply_impulse(imp * get_physics_process_delta_time() * 10.0, c.get_position() - rb.global_position)
+			# мяч: пинок по направлению бега, чуть вверх
+			var kick := hv.normalized() * (speed * 1.35 + 1.0) + Vector3.UP * (1.2 + speed * 0.35)
+			var dv := kick - rb.linear_velocity
+			if dv.dot(kick) > 0.0:
+				rb.apply_central_impulse(dv * rb.mass)
+			continue
+		var cur := rb.linear_velocity.dot(n)
+		if cur >= target:
+			continue
+		# толчок чуть выше центра — высокие лёгкие предметы (урны, конусы) опрокидываются
+		var at := c.get_position() - rb.global_position
+		at.y = maxf(at.y, 0.15)
+		rb.apply_impulse(n * (target - cur) * rb.mass, at)
 
 ## Мультяшная инерция: наклон вперёд при разгоне, назад при торможении, вбок на поворотах.
 func _update_lean(delta: float, hv: Vector3) -> void:

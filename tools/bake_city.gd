@@ -436,6 +436,10 @@ var _tex_entries := 0
 var _sw_entries := 0
 var _non_atlas := {}
 var _amats := {}
+var _toonified := 0
+## Пак «Москва» нарисован с запечённым светом и мягкими градиентами — выбивается из плоского
+## мультяшного стиля остальных; его текстуры упрощаем.
+const PAINTED_PACK := "moscow_"
 
 ## Цвета в общей гамме: чуть сочнее и чище (одна палитра для моделей из разных паков).
 static func _grade(c: Color) -> Color:
@@ -512,10 +516,14 @@ func _add_texture(tex: Texture2D, mul: Color, tint: int) -> Rect2:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGB8)
+	img.clear_mipmaps()
 	var w := img.get_width(); var h := img.get_height()
 	var k := minf(1.0, float(MAX_TEX) / maxf(w, h))
 	w = maxi(8, int(w * k)); h = maxi(8, int(h * k))
 	img.resize(w, h, Image.INTERPOLATE_LANCZOS)
+	if tex.resource_path.get_file().begins_with(PAINTED_PACK):
+		_toonify(img)       # текстура с запечённым светом и градиентами -> плоские мультяшные пятна
+		_toonified += 1
 	for y in h:
 		for x in w:
 			img.set_pixel(x, y, _grade(_recolor(img.get_pixel(x, y) * mul, tint)))
@@ -535,6 +543,37 @@ func _add_texture(tex: Texture2D, mul: Color, tint: int) -> Rect2:
 	_shelf_h = maxi(_shelf_h, chh)
 	_tex_entries += 1
 	return r
+
+## Медианный фильтр 3x3 по яркости два раза + чуть сжатая палитра: шум и мелочи уходят,
+## границы остаются чёткими — как у остальных мультяшных текстур города.
+static func _toonify(img: Image) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	for pass_i in 2:
+		var src := img.get_data()
+		var dst := src.duplicate()
+		var lum := PackedInt32Array()
+		lum.resize(9)
+		var idx := PackedInt32Array()
+		idx.resize(9)
+		for y in range(1, h - 1):
+			for x in range(1, w - 1):
+				var k := 0
+				for dy in range(-1, 2):
+					for dx in range(-1, 2):
+						var i := ((y + dy) * w + x + dx) * 3
+						lum[k] = (src[i] * 3 + src[i + 1] * 6 + src[i + 2]) * 16 + k
+						k += 1
+				lum.sort()
+				var m := lum[4] % 16
+				var j := ((y + m / 3 - 1) * w + x + m % 3 - 1) * 3
+				var o := (y * w + x) * 3
+				dst[o] = src[j]; dst[o + 1] = src[j + 1]; dst[o + 2] = src[j + 2]
+		img.set_data(w, h, false, Image.FORMAT_RGB8, dst)
+	var d := img.get_data()
+	for i in d.size():
+		d[i] = clampi(int(round(d[i] / 18.0) * 18.0), 0, 255)
+	img.set_data(w, h, false, Image.FORMAT_RGB8, d)
 
 func _atlas_mat(double: bool, facade: bool, wind := false) -> Material:
 	var k := "%d%d%s" % [int(double), int(facade), "w" if wind else ""]
@@ -560,4 +599,4 @@ func _building_atlas_mat() -> Material:
 
 func _save_atlas() -> void:
 	_atlas.save_png(ATLAS_PNG)
-	print("атлас: заполнено по высоте %d из %d px, плашек %d" % [_shelf_y + _shelf_h, SW_Y0, _sw_next])
+	print("атлас: заполнено по высоте %d из %d px, плашек %d, упрощено текстур с градиентами: %d" % [_shelf_y + _shelf_h, SW_Y0, _sw_next, _toonified])

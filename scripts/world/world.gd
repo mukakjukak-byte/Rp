@@ -119,14 +119,20 @@ func _environment() -> void:
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 1.0
 	sun.shadow_opacity = 0.85
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_split_1 = 0.25
-	sun.directional_shadow_max_distance = 90.0
+	# ПК: 4 каскада — у персонажа и рядом тени чёткие, вдали — дешёвые
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_split_1 = 0.06
+	sun.directional_shadow_split_2 = 0.18
+	sun.directional_shadow_split_3 = 0.45
+	sun.directional_shadow_blend_splits = true
+	sun.directional_shadow_max_distance = 110.0
 	sun.directional_shadow_fade_start = 0.85
 	if OS.has_feature("mobile"):
 		# на телефоне тени ближе: проход теней — почти половина треугольников кадра
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_blend_splits = false
 		sun.directional_shadow_max_distance = 60.0
-		sun.directional_shadow_split_1 = 0.3
+		sun.directional_shadow_split_1 = 0.22
 	add_child(sun)
 	_sun = sun
 

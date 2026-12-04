@@ -48,7 +48,8 @@ func setup(dynamic_root: Node3D) -> void:
 			if c is MeshInstance3D:
 				var mi := c.duplicate() as MeshInstance3D
 				mi.visibility_range_end = VIS_RANGE
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# тень есть: предмет не «висит» над землёй, а когда катится — видно
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 				rb.add_child(mi)
 			elif c is StaticBody3D:
 				for cs in c.get_children():
