@@ -1,0 +1,193 @@
+@tool
+class_name CityGround
+extends Node3D
+## Земля города по нарисованной карте assets/maps/city_map.txt (клетка 12x12 м).
+## '#' дорога, '.' трава, '=' плитка, 'd' дорожка, 'P' парковка, 's' песок,
+## '~' берег (песок с пеной), 'w' море. Работает и в редакторе.
+
+const CELL := 12.0
+const MAP_PATH := "res://assets/maps/city_map.txt"
+const ATLAS := "res://assets/textures/ground_atlas.png"
+const TILE_PX := 320.0
+const CELL_PX := 336.0
+const PAD_PX := 8.0
+const ATLAS_PX := 2048.0
+const COLS := 6
+const TILE := {".": 22, "=": 23, "s": 24, "~": 25, "d": 26, "P": 27}
+
+var rows: PackedStringArray
+
+func _ready() -> void:
+	for c in get_children():
+		c.queue_free()
+	var f := FileAccess.open(MAP_PATH, FileAccess.READ)
+	if f == null:
+		return
+	rows = f.get_as_text().strip_edges().split("\n")
+	_build_tiles()
+	_build_outer()
+	_build_water()
+	if not Engine.is_editor_hint():
+		_build_collision()
+
+func size() -> Vector2:
+	return Vector2(rows[0].length() * CELL, rows.size() * CELL)
+
+func at(x: int, z: int) -> String:
+	if z < 0 or z >= rows.size() or x < 0 or x >= rows[z].length():
+		return ""
+	return rows[z][x]
+
+func _is_road(x: int, z: int) -> bool:
+	return at(x, z) == "#"
+
+func _degree(x: int, z: int) -> int:
+	var n := 0
+	for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		if _is_road(x + d.x, z + d.y):
+			n += 1
+	return n
+
+func _tile_index(x: int, z: int) -> int:
+	var ch := at(x, z)
+	if ch != "#":
+		return TILE.get(ch, 22)
+	var mask := 0
+	if _is_road(x, z - 1): mask |= 1
+	if _is_road(x + 1, z): mask |= 2
+	if _is_road(x, z + 1): mask |= 4
+	if _is_road(x - 1, z): mask |= 8
+	if mask == 5:
+		var cr := 0
+		if _degree(x, z - 1) >= 3: cr |= 1
+		if _degree(x, z + 1) >= 3: cr |= 4
+		if cr != 0:
+			return {1: 16, 4: 17, 5: 18}[cr]
+	elif mask == 10:
+		var cr := 0
+		if _degree(x + 1, z) >= 3: cr |= 2
+		if _degree(x - 1, z) >= 3: cr |= 8
+		if cr != 0:
+			return {2: 19, 8: 20, 10: 21}[cr]
+	return mask
+
+func _uv_rect(i: int) -> Rect2:
+	var cx := (i % COLS) * CELL_PX + PAD_PX
+	var cy := (i / COLS) * CELL_PX + PAD_PX
+	return Rect2(cx / ATLAS_PX, cy / ATLAS_PX, TILE_PX / ATLAS_PX, TILE_PX / ATLAS_PX)
+
+func _build_tiles() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	for z in rows.size():
+		for x in rows[z].length():
+			var ch := at(x, z)
+			if ch == "w":
+				continue
+			var r := _uv_rect(_tile_index(x, z))
+			var p := Vector3(x * CELL, 0.0, z * CELL)
+			_quad(st, p, p + Vector3(CELL, 0, 0), p + Vector3(CELL, 0, CELL), p + Vector3(0, 0, CELL), r)
+			if ch == "~" and at(x + 1, z) == "w":
+				# обрыв берега к воде
+				var r2 := _uv_rect(24)
+				var a := p + Vector3(CELL, 0, 0)
+				_quad(st, a, a + Vector3(0, 0, CELL), a + Vector3(0, -1.2, CELL), a + Vector3(0, -1.2, 0), r2, Vector3.RIGHT)
+	st.index()
+	var mi := MeshInstance3D.new()
+	mi.name = "Tiles"
+	mi.mesh = st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(ATLAS)
+	mat.albedo_color = Color(0.86, 0.86, 0.86)
+	mat.roughness = 0.95
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, r: Rect2, n := Vector3.UP) -> void:
+	var uv := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var v := [a, b, c, d]
+	st.set_normal(n)
+	for k in [0, 1, 2, 0, 2, 3]:
+		st.set_uv(uv[k])
+		st.add_vertex(v[k])
+
+func _tiled_plane(name: String, rect: Rect2, y: float, tex: String, tile_m: float) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	var pm := PlaneMesh.new()
+	pm.size = rect.size
+	mi.mesh = pm
+	mi.position = Vector3(rect.get_center().x, y, rect.get_center().y)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(tex)
+	mat.uv1_scale = Vector3(rect.size.x / tile_m, rect.size.y / tile_m, 1)
+	mat.albedo_color = Color(0.86, 0.86, 0.86)
+	mat.roughness = 1.0
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _shore_x() -> float:
+	# первая клетка воды в верхнем ряду
+	return float(rows[0].find("w")) * CELL
+
+func _build_outer() -> void:
+	var s := size()
+	var shore := _shore_x()
+	var far := 1500.0
+	_tiled_plane("OuterGrass", Rect2(-far, -far, far + shore - CELL * 2.0, s.y + far * 2.0), -0.03, "res://assets/textures/grass.png", 12.0)
+	_tiled_plane("OuterSand", Rect2(shore - CELL * 2.0, -far, CELL * 2.0, s.y + far * 2.0), -0.02, "res://assets/textures/sand.png", 12.0)
+
+func _build_water() -> void:
+	var shore := _shore_x()
+	var mi := MeshInstance3D.new()
+	mi.name = "Sea"
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(1800, 3200)
+	pm.subdivide_width = 90
+	pm.subdivide_depth = 160
+	mi.mesh = pm
+	mi.position = Vector3(shore + 900.0, -0.45, size().y * 0.5)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/shaders/water.gdshader")
+	var nt := NoiseTexture2D.new()
+	nt.seamless = true
+	nt.width = 256
+	nt.height = 256
+	var fn := FastNoiseLite.new()
+	fn.frequency = 0.02
+	nt.noise = fn
+	mat.set_shader_parameter("wave_noise", nt)
+	mat.set_shader_parameter("shore_x", shore)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+func _build_collision() -> void:
+	var s := size()
+	var shore := _shore_x()
+	var body := StaticBody3D.new()
+	body.name = "GroundBody"
+	add_child(body)
+	_box(body, Vector3(shore + 400.0, 2.0, s.y + 400.0), Vector3(shore * 0.5, -1.0, s.y * 0.5))
+	# невидимые границы карты
+	var h := 30.0
+	_box(body, Vector3(2, h, s.y + 4), Vector3(-1, h * 0.5, s.y * 0.5))
+	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, -1))
+	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, s.y + 1))
+	# у воды: стена с проходом на пирс (пирс в ряду главной улицы)
+	var pier_z := 13 * CELL
+	_box(body, Vector3(2, h, pier_z + 1.0), Vector3(shore + 0.6, h * 0.5, (pier_z + 1.0) * 0.5))
+	var rest := s.y - (pier_z + 11.0)
+	_box(body, Vector3(2, h, rest), Vector3(shore + 0.6, h * 0.5, pier_z + 11.0 + rest * 0.5))
+
+func _box(body: StaticBody3D, sz: Vector3, pos: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = sz
+	cs.shape = b
+	cs.position = pos
+	body.add_child(cs)

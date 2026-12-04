@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cylinder_008_0.res" id="1_y006b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i7jux"]
+size = Vector3(1.18288, 3.35465, 1.13243)
+
+[node name="neon_Cylinder_008" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0527134, 0.00370895, 3.2345e-09, -8.23553e-19, -2.30987e-09, 1.05427, 0.00370895, -0.0527134, -4.59702e-08, -0.0505199, 1.18705, 0.052372)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_y006b")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67732, 0)
+shape = SubResource("BoxShape3D_i7jux")

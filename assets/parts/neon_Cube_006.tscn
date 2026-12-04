@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cube_006_0.res" id="1_gnvct"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_cr2ip"]
+height = 5.2237
+radius = 0.3
+
+[node name="neon_Cube_006" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.79901e-09, 0.00646234, 2.82478e-10, -7.17464e-19, -2.82478e-10, 0.00646234, 0.00646234, -2.79901e-09, -1.21969e-16, 0.0377102, 3.82369, -0.0237007)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_gnvct")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.61185, 0)
+shape = SubResource("CylinderShape3D_cr2ip")

@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/carto_Cylinder_004_0.res" id="1_dnbyh"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_urasp"]
+height = 2.11829
+
+[node name="carto_Cylinder_004" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.42982e-08, -0.719201, -2.02908e-07, 1.59695e-16, -2.02908e-07, 0.719201, -0.719201, -5.42982e-08, -1.5171e-14, 0, -0.0269344, 0.0321083)
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_dnbyh")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05915, 0)
+shape = SubResource("CylinderShape3D_urasp")

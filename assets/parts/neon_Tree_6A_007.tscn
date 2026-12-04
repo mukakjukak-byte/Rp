@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Tree_6A_007_0.res" id="1_2v4u0"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Tree_6A_007_1.res" id="2_3skqw"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_g5enj"]
+height = 7.49675
+radius = 0.3
+
+[node name="neon_Tree_6A_007" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.00243593, 9.74585e-10, 0.00598196, -3.29713e-18, 0.00645892, -1.05229e-09, -0.00598196, -3.96863e-10, -0.00243593, 0.244425, 0.0188503, 0.135021)
+visibility_range_end = 260.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_2v4u0")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.00243593, 9.74585e-10, 0.00598196, -3.29713e-18, 0.00645892, -1.05229e-09, -0.00598196, -3.96863e-10, -0.00243593, 0.244425, 0.0188503, 0.135021)
+visibility_range_end = 260.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("2_3skqw")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.74837, 0)
+shape = SubResource("CylinderShape3D_g5enj")

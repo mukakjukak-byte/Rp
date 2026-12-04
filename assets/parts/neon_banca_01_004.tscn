@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_banca_01_004_0.res" id="1_7tcry"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d43tl"]
+size = Vector3(0.954256, 1.06995, 2.13774)
+
+[node name="neon_banca_01_004" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.691803, -1.10017e-14, -2.14414e-07, 1.39033e-14, 0.691803, -1.35793e-07, -1.64939e-07, 1.04459e-07, 0.899315, -0.0606179, 0.360288, 7.62939e-06)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_7tcry")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.534974, 0)
+shape = SubResource("BoxShape3D_d43tl")

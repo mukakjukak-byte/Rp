@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_terrain_textures_1_004_0.res" id="1_o0rti"]
+
+[node name="neon_terrain_textures_1_004" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(14.4483, -1.1308e-12, -1.66039e-06, -1.72237e-06, -9.48586e-06, -13.9284, -4.78053e-22, 14.8273, -8.91079e-06, 0, 0.0214616, 0)
+cast_shadow = 0
+mesh = ExtResource("1_o0rti")

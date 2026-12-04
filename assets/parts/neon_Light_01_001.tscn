@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Light_01_001_0.res" id="1_fj2ss"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_8tudk"]
+height = 6.98233
+radius = 0.15
+
+[node name="neon_Light_01_001" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.491268, 9.03241e-14, 5.54405e-07, 7.37827e-21, 0.491268, -8.00377e-08, -5.54405e-07, 8.00377e-08, 0.491268, 0.359765, 4.45122, 0)
+visibility_range_end = 200.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_fj2ss")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.49116, 0)
+shape = SubResource("CylinderShape3D_8tudk")

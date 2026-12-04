@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/city/city_pack_9.jpg" id="1_4up2l"]
+
+[resource]
+resource_name = "batiment1.001"
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("1_4up2l")

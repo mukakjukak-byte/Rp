@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cube_014_0.res" id="1_0rlxp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g40r0"]
+size = Vector3(6.36541, 2.57348, 3.02901)
+
+[node name="neon_Cube_014" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-2.05544, 0.0390208, -2.94599e-09, 2.40975e-16, 1.5521e-07, 2.05581, 0.0390208, 2.05544, -1.55182e-07, -0.07584, 0.783056, 0.0174332)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_0rlxp")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28674, 0)
+shape = SubResource("BoxShape3D_g40r0")

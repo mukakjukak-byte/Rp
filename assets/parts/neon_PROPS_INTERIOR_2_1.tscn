@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_PROPS_INTERIOR_2_1_0.res" id="1_lgpo4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leir0"]
+size = Vector3(8.30645, 2.23355, 4.82998)
+
+[node name="neon_PROPS_INTERIOR_2_1" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.000537826, -0.00272155, -0.0150964, -0.0153386, -0.000286755, -0.000494756, -0.000194308, 0.0151033, -0.00272971, 0.263448, 0.763971, 0.127464)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_lgpo4")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11677, 0)
+shape = SubResource("BoxShape3D_leir0")

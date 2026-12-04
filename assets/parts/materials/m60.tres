@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/city/city_pack_11.jpg" id="1_jutfj"]
+
+[resource]
+resource_name = "Material.008"
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("1_jutfj")

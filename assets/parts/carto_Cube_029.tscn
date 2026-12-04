@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/carto_Cube_029_0.res" id="1_pky4v"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u2qbw"]
+size = Vector3(9.21318, 12.307, 6.32146)
+
+[node name="carto_Cube_029" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.27184, 0, 0, 0, -3.58824e-07, 1.27184, 0, -1.27184, -3.58824e-07, 0.0484581, -0.0217864, -1.8952)
+mesh = ExtResource("1_pky4v")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.15348, 0)
+shape = SubResource("BoxShape3D_u2qbw")
