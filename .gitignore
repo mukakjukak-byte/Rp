@@ -3,3 +3,4 @@ build/
 *.keystore
 export_credentials.cfg
 .import/
+apk/
