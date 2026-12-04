@@ -1,7 +1,8 @@
 # Генерирует атлас тайлов земли: assets/textures/ground_atlas.png
 # Тайл = 12x12 м. Индексы описаны в scripts/world/ground_builder.gd
 import random
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 T = 320          # пикселей на тайл (содержимое)
 PAD = 8          # поля против протекания мип-мапов
 C = T + PAD * 2
@@ -192,7 +193,31 @@ def road_tile(mask, cross=0):
     if cross & 4: zebra_h(T - m(3.2))
     if cross & 8: zebra_v(m(0.6))
     if cross & 2: zebra_v(T - m(3.2))
-    # стоп-линии у зебр
+    # стоп-линия и надпись STOP на асфальте перед зеброй (как на листе пользователя),
+    # в правой полосе — для машин, подъезжающих к переходу
+    def stop_mark(side):
+        lane = T // 2 - W                      # ширина полосы в пикселях
+        mark = Image.new("RGBA", (lane, m(3.0)), (0, 0, 0, 0))
+        md = ImageDraw.Draw(mark)
+        md.rectangle([0, 0, lane, m(0.35)], fill=PAINT + (255,))               # стоп-линия
+        font = ImageFont.truetype(FONT, m(1.15))
+        bb = md.textbbox((0, 0), "STOP", font=font)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        tx = Image.new("RGBA", (tw + 4, th + 4), (0, 0, 0, 0))
+        ImageDraw.Draw(tx).text((2 - bb[0], 2 - bb[1]), "STOP", font=font, fill=PAINT + (235,))
+        tx = tx.resize((int(lane * 0.8), m(1.9)))                           # вытянутые буквы, как на дорогах
+        mark.alpha_composite(tx, ((lane - tx.size[0]) // 2, m(0.8)))
+        # side: 1 — зебра сверху, машины едут вверх по правой (восточной) полосе
+        rot = {1: 0, 4: 180, 8: 90, 2: 270}[side]
+        mk = mark.rotate(rot, expand=True)
+        if side == 1: pos = (T // 2, m(3.45))
+        elif side == 4: pos = (W, T - m(3.45) - mk.size[1])
+        elif side == 8: pos = (m(3.45), W)
+        else: pos = (T - m(3.45) - mk.size[0], T // 2)
+        img.paste(mk, pos, mk)
+    for side in (1, 2, 4, 8):
+        if cross & side:
+            stop_mark(side)
     return img
 
 def grass_tile():
