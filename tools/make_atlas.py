@@ -3,13 +3,16 @@
 import random
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-T = 320          # пикселей на тайл (содержимое)
-PAD = 8          # поля против протекания мип-мапов
+T = 640          # пикселей на тайл (содержимое); 53 px на метр
+K = T // 320     # масштаб «пиксельных» размеров (линии, пятна, травинки)
+PAD = 16         # поля против протекания мип-мапов
 C = T + PAD * 2
 COLS = 6
 ROWS = 6
 PX = T / 12.0    # пикселей на метр
 random.seed(7)
+import numpy as np
+_rng = np.random.default_rng(7)
 
 # Палитра земли — в одной гамме с городом (мультяшные, чуть приглушённые цвета)
 ASPH = (74, 80, 102)
@@ -24,14 +27,9 @@ DIRT = (204, 166, 118)
 PAVE = (214, 178, 150)
 
 def noise(img, amt, scale=1):
-    w, h = img.size
-    px = img.load()
-    for y in range(h):
-        for x in range(w):
-            r, g, b = px[x, y][:3]
-            n = random.randint(-amt, amt)
-            px[x, y] = (max(0, min(255, r + n)), max(0, min(255, g + n)), max(0, min(255, b + n)))
-    return img
+    a = np.asarray(img.convert("RGB")).astype(np.int16)
+    n = np.asarray(_rng.integers(-amt, amt + 1, a.shape[:2]), np.int16)[..., None]
+    return Image.fromarray(np.clip(a + n, 0, 255).astype(np.uint8))
 
 def m(v):
     return int(round(v * PX))
@@ -46,6 +44,7 @@ def wrap(d, fn, x, y):
             fn(d, x + dx, y + dy)
 
 def blotches(img, n, rmin, rmax, colors, blur=10):
+    rmin, rmax, blur = rmin * K, rmax * K, blur * K
     """Мягкие крупные пятна (бесшовно) — разнообразие без шума."""
     layer = Image.new("RGBA", (T, T), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -86,8 +85,8 @@ def sheet_tile(box, period, target, sat=1.0, con=1.15):
     a = g + (a - g) * sat
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
-STONE = sheet_tile((1221, 617, 1332, 717), 80, (186, 182, 178))     # 3 м на повтор
-BRICK = sheet_tile((1341, 495, 1453, 600), 64, (196, 140, 118), 0.75, 0.8)       # 2.4 м на повтор
+STONE = sheet_tile((1221, 617, 1332, 717), 160, (186, 182, 178))     # 3 м на повтор
+BRICK = sheet_tile((1341, 495, 1453, 600), 128, (200, 136, 110), 0.85, 0.9)       # 2.4 м на повтор
 
 def pattern(img, tile, box):
     """Залить прямоугольник повтором tile, выровненным по сетке тайла (стыкуется с соседними)."""
@@ -127,9 +126,9 @@ def road_tile(mask, cross=0):
         x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(3))
         pts = [(x, y)]
         for _ in range(4):
-            x += random.randint(-14, 14); y += random.randint(6, 16)
+            x += random.randint(-14, 14) * K; y += random.randint(6, 16) * K
             pts.append((x, y))
-        d.line(pts, fill=(52, 56, 74, 200), width=2)
+        d.line(pts, fill=(52, 56, 74, 200), width=2 * K)
     if random.random() < 0.5:
         x, y = random.randint(m(3), T - m(5)), random.randint(m(3), T - m(5))
         d.rectangle([x, y, x + m(1.6), y + m(1.0)], fill=(64, 70, 90, 255))
@@ -147,12 +146,12 @@ def road_tile(mask, cross=0):
     # бордюр + тень на асфальте
     def curb_h(y, down):
         d.rectangle([0, y - c // 2, T, y + c // 2], fill=CURB)
-        d.line([(0, y + c // 2), (T, y + c // 2)], fill=(120, 118, 124), width=2)
+        d.line([(0, y + c // 2), (T, y + c // 2)], fill=(120, 118, 124), width=2 * K)
         sy = y + c // 2 if down else y - c // 2 - m(0.4)
         d.rectangle([0, sy, T, sy + m(0.4)], fill=(0, 0, 0, 40))
     def curb_v(x, right):
         d.rectangle([x - c // 2, 0, x + c // 2, T], fill=CURB)
-        d.line([(x + c // 2, 0), (x + c // 2, T)], fill=(120, 118, 124), width=2)
+        d.line([(x + c // 2, 0), (x + c // 2, T)], fill=(120, 118, 124), width=2 * K)
         sx = x + c // 2 if right else x - c // 2 - m(0.4)
         d.rectangle([sx, 0, sx + m(0.4), T], fill=(0, 0, 0, 40))
     if not N: curb_h(W, True)
@@ -227,24 +226,45 @@ def grass_tile():
     d = ImageDraw.Draw(img, "RGBA")
     def tuft(d, x, y, col):
         for dx, h in ((-4, 7), (0, 10), (4, 7)):
-            d.line([(x, y), (x + dx, y - h)], fill=col, width=2)
-    for _ in range(170):
+            d.line([(x, y), (x + dx * K, y - h * K)], fill=col, width=2 * K)
+    for _ in range(170 * K * K):
         x, y = random.randint(0, T - 1), random.randint(0, T - 1)
         col = random.choice([(70, 146, 56, 210), (150, 222, 98, 220), (84, 160, 62, 200)])
         wrap(d, lambda d, x, y: tuft(d, x, y, col), x, y)
-    for _ in range(14):  # цветы кучками
+    for _ in range(14 * K * K):  # цветы кучками
         cx, cy = random.randint(0, T), random.randint(0, T)
         col = random.choice([(255, 255, 255, 255), (255, 222, 90, 255), (250, 150, 190, 255)])
         for _ in range(4):
-            x, y = cx + random.randint(-9, 9), cy + random.randint(-9, 9)
-            wrap(d, lambda d, x, y: (d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=col),
-                                       d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(250, 200, 60, 255))), x, y)
+            x, y = cx + random.randint(-9, 9) * K, cy + random.randint(-9, 9) * K
+            wrap(d, lambda d, x, y: (d.ellipse([x - 3 * K, y - 3 * K, x + 3 * K, y + 3 * K], fill=col),
+                                       d.ellipse([x - K, y - K, x + K, y + K], fill=(250, 200, 60, 255))), x, y)
     return img
 
 def pave_tile():
-    """Мощение площадей — красный кирпич с рисунка пользователя."""
-    img = Image.new("RGB", (T, T))
-    pattern(img, BRICK, (0, 0, T, T))
+    """Мощение площадей — кирпич в стиле листа пользователя (цвета взяты с его кирпичной клетки),
+    нарисованный в полном разрешении: кладка вразбежку, светлая фаска сверху, тень снизу, шов."""
+    a = np.asarray(SHEET.crop((1341, 495, 1453, 600))).reshape(-1, 3).astype(np.float32)
+    lum = a.mean(1)
+    pal = a[(lum > np.percentile(lum, 35)) & (lum < np.percentile(lum, 90))]
+    base_c = pal.mean(0)
+    mortar = tuple(int(v) for v in base_c * 0.62)
+    img = Image.new("RGB", (T, T), mortar)
+    d = ImageDraw.Draw(img)
+    bw, bh, gap = T // 16, T // 40, max(2, m(0.035))     # 0.75 x 0.3 м, ровно делится на клетку
+    rows = T // bh
+    for r in range(rows):
+        y = r * bh
+        off = bw // 2 if r % 2 else 0
+        for x in range(-off, T + bw, bw):
+            c = pal[random.randrange(len(pal))] * 0.45 + base_c * 0.55
+            c = (c - c.mean()) * 0.55 + c.mean()                       # спокойнее листа: площадь не должна забивать дома
+            c = tuple(int(np.clip(v * 1.13, 0, 255)) for v in c)
+            x0, y0, x1, y1 = x + gap // 2, y + gap // 2, x + bw - gap // 2, y + bh - gap // 2
+            d.rectangle([x0, y0, x1, y1], fill=c)
+            hl = tuple(min(255, int(v * 1.12)) for v in c)
+            sh = tuple(int(v * 0.86) for v in c)
+            d.rectangle([x0, y0, x1, y0 + K * 2], fill=hl)
+            d.rectangle([x0, y1 - K * 2, x1, y1], fill=sh)
     return img
 
 def _old_pave_tile():
@@ -269,13 +289,13 @@ def sand_tile(shore=False):
     img = base(SAND, 3)
     blotches(img, 10, 30, 70, [(255, 240, 200, 70), (210, 180, 130, 60)], 16)
     d = ImageDraw.Draw(img, "RGBA")
-    for _ in range(26):   # волны песка — короткие дуги
+    for _ in range(26 * K * K):   # волны песка — короткие дуги
         x, y = random.randint(0, T), random.randint(0, T)
-        w = random.randint(18, 40)
-        wrap(d, lambda d, x, y: d.arc([x - w, y - 6, x + w, y + 6], 200, 340, fill=(206, 176, 124, 200), width=2), x, y)
-    for _ in range(10):   # ракушки
+        w = random.randint(18, 40) * K
+        wrap(d, lambda d, x, y: d.arc([x - w, y - 6 * K, x + w, y + 6 * K], 200, 340, fill=(206, 176, 124, 200), width=2 * K), x, y)
+    for _ in range(10 * K * K):   # ракушки
         x, y = random.randint(4, T - 4), random.randint(4, T - 4)
-        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 250, 240, 230))
+        d.ellipse([x - 2 * K, y - 2 * K, x + 2 * K, y + 2 * K], fill=(255, 250, 240, 230))
     if shore:
         # мокрый песок и пена у восточного края (к воде)
         for x in range(m(7), T):
@@ -284,16 +304,16 @@ def sand_tile(shore=False):
         for k in range(3):
             pts = []
             for y in range(0, T + 1, 8):
-                pts.append((T - m(1.2 + k * 1.1) + random.randint(-4, 4), y))
-            d.line(pts, fill=(255, 255, 255, 200 - k * 60), width=4 - k)
+                pts.append((T - m(1.2 + k * 1.1) + random.randint(-4, 4) * K, y))
+            d.line(pts, fill=(255, 255, 255, 200 - k * 60), width=(4 - k) * K)
     return img
 
 def dirt_tile():
     img = base(DIRT, 3)
     blotches(img, 10, 20, 50, [(230, 196, 146, 70), (170, 132, 92, 60)], 12)
     d = ImageDraw.Draw(img, "RGBA")
-    for _ in range(80):
-        x, y, r = random.randint(0, T), random.randint(0, T), random.randint(1, 3)
+    for _ in range(80 * K * K):
+        x, y, r = random.randint(0, T), random.randint(0, T), random.randint(1, 3) * K
         d.ellipse([x - r, y - r, x + r, y + r], fill=(150, 120, 90, 160))
     return img
 
@@ -317,7 +337,7 @@ tiles += [road_tile(5, 1), road_tile(5, 4), road_tile(5, 5), road_tile(10, 2), r
 tiles += [grass_tile(), pave_tile(), sand_tile(), sand_tile(True), dirt_tile(), parking_tile(), seabed_tile()]
 print(len(tiles), "tiles")
 
-atlas = Image.new("RGB", (2048, 2048), (0, 0, 0))
+atlas = Image.new("RGB", (4096, 4096), (0, 0, 0))
 for i, t in enumerate(tiles):
     cx, cy = (i % COLS) * C, (i // COLS) * C
     # поля: растягиваем края

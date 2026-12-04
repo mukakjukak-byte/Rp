@@ -10,10 +10,10 @@ const CELL := 12.0
 @export var pier_center := 186.0
 const MAP_PATH := "res://assets/maps/city_map.txt"
 const ATLAS := "res://assets/textures/ground_atlas.png"
-const TILE_PX := 320.0
-const CELL_PX := 336.0
-const PAD_PX := 8.0
-const ATLAS_PX := 2048.0
+const TILE_PX := 640.0
+const CELL_PX := 672.0
+const PAD_PX := 16.0
+const ATLAS_PX := 4096.0
 const COLS := 6
 const TILE := {".": 22, "=": 23, "s": 24, "~": 25, "d": 26, "P": 27}
 
