@@ -162,14 +162,17 @@ MSHOP = [M("c%03d" % i) for i in (2, 7, 12, 13, 21, 22, 23, 24, 25, 26, 27, 28, 
 MTOWER = [M("c%03d" % i) for i in (1, 3, 5, 6, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20,
                                    32, 33, 35, 36, 37, 38, 39, 40, 41)] + [M("c004"), M("c004v2")]
 # Новые паки (только здания)
-GR_HOUSE = ["gr_Residential_2_001_372", "gr_Residential_4_003_11", "gr_Residential_5_003_12", "gr_Residential_7_001_374",
-            "gr_Residential_9_001_165", "gr_Residential_8_001_488", "gr_Residential_10_001_490", "gr_Residential_6_001_373"]
+# простые дома gr_ с голыми стенами (2, 4, 5, 7, 9) убраны — вместо них мультяшные домики мегапака
+GR_HOUSE = ["gr_Residential_8_001_488", M("dh004"), "gr_Residential_10_001_490", M("dh007"),
+            "gr_Residential_6_001_373", M("dh013"), M("dh002"), M("dh009")]
 IC_HOUSE = ["icity_casa_006", "icity_Icosphere_008", "icity_base_casa_002"]
 IC_CAFE = ["icity_tenda_005", "icity_pizzeria", "icity_tenda_006", "icity_vetro_016", "icity_barber_shop"]
-GR_SHOP = ["gr_Commercial_1_1", "gr_Commercial_3_4", "gr_Commercial_10_9", "gr_Commercial_6_6", "gr_Commercial_11_10",
-           "gr_Commercial_7_7", "gr_Commercial_2_002_3", "gr_Commercial_5_5"]
+# магазины с пустыми фасадами и чёрными провалами (1_1, 3_4, 10_9, 5_5) заменены
+GR_SHOP = ["gr_Commercial_6_6", "icity_tenda_005", "gr_Commercial_7_7", "icity_vetro_016", "gr_Commercial_11_10",
+           "icity_tenda_006", "gr_Commercial_2_002_3", "icity_pizzeria"]
 URBAN = ["urban_Building_%d" % i for i in (4, 2, 6, 3, 5, 7, 9, 8, 1)]
-SAPT = ["simple_Apartment%d" % i for i in (1, 4, 2, 5, 3)]
+# голые панельки simple_Apartment заменены кирпичными домами urban_
+SAPT = ["urban_Building_%d" % i for i in (7, 5, 9, 2, 6, 4)]
 STOWER = ["simple_Skyscraper%d" % i for i in (1, 3, 5, 2, 4)]
 TOWN = ["town_Building%s" % s for s in ("12_4", "3_15", "11_3", "20_13", "15_7", "13_5", "2_12", "18_10", "4_16",
                                          "10_2", "16_8", "5_17", "7_19", "21_14", "1_1", "8_20", "17_9")]
@@ -279,8 +282,8 @@ for (x, z) in [(127, 31), (149, 31), (127, 53), (149, 53), (131, 44), (145, 40),
     TREE(x, z, 0.85 + (x % 3) * 0.1, (x + z) % 2 == 0)
 for (x, z, f) in [(138, 33, "S"), (138, 51, "N"), (130, 42, "E"), (146, 42, "W")]:
     BENCH(x, z, f)
-SP("planter", 138, 36.5, 0); SP("planter", 138, 47.5, 0)
-LAMP(133, 37, "E"); LAMP(143, 47, "W")
+SP("planter", 138, 35.3, 0); SP("planter", 138, 48.7, 0)
+LAMP(131.5, 35.5, "E"); LAMP(144.5, 48.5, "W")
 SP("kiosk", 150, 56, 180); SP("umbrella", 145, 56)
 # (3,0) спортзал, пекарня, ресторан + баскетбольная площадка во дворе
 YARD(BLK(3, 0, ["019", "012", "017"], ["009", "026", "008", "004"], ["012", "027"], ["023", "025"]), "court")
@@ -300,7 +303,7 @@ YARD(BLK(2, 1, ["msk_building_001", "012"], ["msk_building_004"], ["017", "027"]
 YARD(BLK(3, 1, ["011", "014", "016"], ["031", "024", "016", "031", "024"], ["024", "031"], ["016"]))
 # (4,1) полиция с машинами во дворе
 # (4,1) госквартал: полиция, полицейский участок, почта
-r = BLK(4, 1, ["020", "gr_Post_Office_2", "027"], ["icity_police_station", "009", "026"], ["005", "029"], ["003", "028"])
+r = BLK(4, 1, ["020", "025", "027"], ["icity_police_station", "009", "026"], ["005", "029"], ["003", "028"])
 for i in range(5):
     CAR(NEXT_CAR(), r[0] + 3 + i * 2.9, r[1] + 4, "S")
 TREE(r[0] + 3, r[3] - 3, 0.8); TREE(r[2] - 3, r[3] - 3, 0.8, True); BENCH((r[0] + r[2]) / 2, r[3] - 3, "N")
@@ -402,7 +405,7 @@ YARD(BLK(1, 5, P(DH, 6, 5), P(DH, 11, 5), P(DH, 16, 3), P(DH, 1, 3)), "playgroun
 x0, z0, x1, z1 = BLOCK(2, 5)
 SP("tvtower", 138, 282, 0, 1.0, "Landmarks", "building")
 PARK_EDGE(x0, z0, x1, z1)
-for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (126, 282), (144, 276), (138, 292)]:
+for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (126, 282), (146.5, 274), (138, 292)]:
     TREE(x, z, 0.9, x % 2 == 0)
 for (x, z, f) in [(138, 272, "S"), (129, 282, "E"), (147, 282, "W")]:
     BENCH(x, z, f)
