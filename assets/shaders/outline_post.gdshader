@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
-uniform vec4 line_color : source_color = vec4(0.08, 0.06, 0.12, 0.95);
+uniform vec4 line_color : source_color = vec4(0.02, 0.02, 0.025, 1.0);
 uniform float thickness = 1.6;
 uniform float sensitivity = 0.035;
 uniform float fade_start = 70.0;

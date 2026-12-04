@@ -1,27 +1,37 @@
-"""Текстуры мультяшного полицейского управления (большое, с подземной парковкой).
+"""Текстуры мультяшных госзданий (полиция, больница): большое здание с башней и подземной парковкой.
 Фасад собирается из секций (окно на этаж, 3.5 x 3.4 м), поэтому на метр приходится много деталей.
-Рисуется в 2x и уменьшается (сглаживание). python3 tools/police/paint.py
--> assets/models/city/police_station.png + tools/police/uv.json"""
-import json, math, random
+Рисуется в 2x и уменьшается (сглаживание). Обводка — чёрная, как у остального города.
+python3 tools/hq/paint.py police|hospital -> assets/models/city/<имя>.png + tools/hq/uv_<имя>.json"""
+import json, math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 
 S = 2
 A = 2048
-INK = (38, 30, 58)
-CREAM_T, CREAM_B = (251, 233, 196), (240, 214, 172)
-CREAM_D = (230, 200, 156)
-STONE_T, STONE_B = (128, 150, 196), (100, 120, 170)
-BLUE = (46, 96, 196)
-BLUE_L = (84, 140, 228)
-BLUE_D = (30, 62, 140)
-NAVY = (36, 42, 88)
+INK = (14, 14, 18)
 WHITE = (250, 250, 246)
-GLASS_T = (156, 218, 248)
-GLASS_B = (76, 142, 212)
 GOLD = (250, 196, 54)
-RED = (226, 64, 58)
+RED = (226, 52, 52)
 YELLOW = (252, 206, 40)
 FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+THEMES = {
+    "police": dict(out="police_station", title="POLICE DEPARTMENT", sign_text="POLICE", symbol="star",
+        wall=((251, 233, 196), (240, 214, 172), (230, 200, 156), (200, 172, 132)), band=((236, 206, 160), (200, 168, 124)),
+        brow=(240, 222, 190), sill=(214, 190, 150), stone=(126, 148, 196), stone_hi=(176, 194, 232), key=(170, 186, 222),
+        acc=(46, 96, 196), acc_l=(84, 140, 228), acc_d=(30, 62, 140), navy=(36, 42, 88), base=(70, 80, 140),
+        sign=((78, 132, 230), (30, 62, 140)), curtain=(232, 96, 96), lamp=((150, 210, 255), (60, 130, 240), (220, 244, 255)),
+        pad=YELLOW, emb=GOLD),
+    "hospital": dict(out="hospital", title="CITY HOSPITAL", sign_text="HOSPITAL", symbol="cross",
+        wall=((253, 253, 251), (232, 240, 242), (220, 232, 236), (186, 204, 210)), band=((222, 236, 238), (176, 198, 204)),
+        brow=(238, 246, 248), sill=(196, 212, 218), stone=(120, 204, 196), stone_hi=(190, 240, 232), key=(186, 236, 228),
+        acc=(28, 160, 150), acc_l=(84, 208, 194), acc_d=(16, 106, 104), navy=(22, 70, 78), base=(46, 120, 124),
+        sign=((240, 84, 80), (176, 30, 40)), curtain=(250, 196, 86), lamp=((255, 170, 170), (230, 50, 60), (255, 232, 232)),
+        pad=RED, emb=RED),
+}
+TH = THEMES[sys.argv[1] if len(sys.argv) > 1 else "police"]
+CREAM_T, CREAM_B, CREAM_D, CREAM_L = TH["wall"]
+BLUE, BLUE_L, BLUE_D, NAVY = TH["acc"], TH["acc_l"], TH["acc_d"], TH["navy"]
+GLASS_T = (156, 218, 248)
+GLASS_B = (76, 142, 212)
 random.seed(11)
 
 img = Image.new("RGB", (A * S, A * S), (236, 222, 196))
@@ -85,7 +95,7 @@ def window(cx, top, w, h, lit=False, blinds=0.0, curtains=False, frame=WHITE, mu
         cw = (g[2] - g[0]) * 0.22
         for sx in (0, 1):
             xa = g[0] if sx == 0 else g[2] - cw
-            d.polygon([(xa, g[1]), (xa + cw, g[1]), (xa + cw * (0.55 if sx == 0 else 1.0), g[3]), (xa + (0 if sx == 0 else cw * 0.45), g[3])], fill=(232, 96, 96), outline=INK, width=S)
+            d.polygon([(xa, g[1]), (xa + cw, g[1]), (xa + cw * (0.55 if sx == 0 else 1.0), g[3]), (xa + (0 if sx == 0 else cw * 0.45), g[3])], fill=TH["curtain"], outline=INK, width=S)
     if blinds > 0:
         by = g[1] + int((g[3] - g[1]) * blinds)
         d.rectangle([g[0], g[1], g[2], by], fill=(238, 234, 218))
@@ -99,7 +109,7 @@ def window(cx, top, w, h, lit=False, blinds=0.0, curtains=False, frame=WHITE, mu
         d.rectangle([g[0], my - P(0.04), g[2], my + P(0.04)], fill=frame, outline=INK, width=S)
     d.rectangle(g, outline=INK, width=2 * S)
     # тень под подоконником (сам подоконник — объёмный)
-    d.rectangle([x0 - P(0.1), y1 + P(0.02), x1 + P(0.1), y1 + P(0.1)], fill=(214, 190, 150))
+    d.rectangle([x0 - P(0.1), y1 + P(0.02), x1 + P(0.1), y1 + P(0.1)], fill=TH["sill"])
 
 def cream(box, bricks=3):
     x0, y0, x1, y1 = box
@@ -110,7 +120,7 @@ def cream(box, bricks=3):
             for c in range(random.randint(1, 3)):
                 x = bx + c * P(0.36) + (P(0.18) if r % 2 else 0)
                 y = by + r * P(0.17)
-                d.rounded_rectangle([x, y, x + P(0.32), y + P(0.13)], radius=2 * S, fill=CREAM_D, outline=(200, 172, 132), width=S)
+                d.rounded_rectangle([x, y, x + P(0.32), y + P(0.13)], radius=2 * S, fill=CREAM_D, outline=CREAM_L, width=S)
 
 def stone(box, row=0.45):
     """Руст: синевато-серые блоки с обводкой и светлой фаской."""
@@ -125,10 +135,10 @@ def stone(box, row=0.45):
         x = x0 - off
         while x < x1:
             k = random.randint(-8, 8)
-            c = tuple(max(0, min(255, v + k)) for v in (118 + 8, 140 + 8, 190 + 6))
+            c = tuple(max(0, min(255, v + k)) for v in TH["stone"])
             xa, xb = max(x0, x), min(x1, x + bw)
             d.rectangle([xa, ya, xb, y], fill=c, outline=INK, width=int(1.6 * S))
-            d.line([(xa + S * 2, ya + S * 3), (xb - S * 3, ya + S * 3)], fill=(176, 194, 232), width=2 * S)
+            d.line([(xa + S * 2, ya + S * 3), (xb - S * 3, ya + S * 3)], fill=TH["stone_hi"], width=2 * S)
             x += bw
         y -= rh
         r += 1
@@ -150,6 +160,20 @@ def star(cx, cy, r, fill, ri=0.45, outline=True):
         pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
     d.polygon(pts, fill=fill, outline=INK if outline else None, width=int(2.2 * S) if outline else 0)
 
+def cross(cx, cy, r, fill=None):
+    a, b = r, r * 0.36
+    pts = [(cx - b, cy - a), (cx + b, cy - a), (cx + b, cy - b), (cx + a, cy - b), (cx + a, cy + b), (cx + b, cy + b),
+           (cx + b, cy + a), (cx - b, cy + a), (cx - b, cy + b), (cx - a, cy + b), (cx - a, cy - b), (cx - b, cy - b)]
+    d.polygon(pts, fill=fill or RED, outline=INK, width=int(2.2 * S))
+
+def emblem(cx, cy, r, on_sign=False):
+    if TH["symbol"] == "star":
+        star(cx, cy, r, GOLD, 0.48)
+        if not on_sign:
+            star(cx, cy, r * 0.36, (255, 232, 140), 0.48, outline=False)
+    else:
+        cross(cx, cy, r * 0.9, WHITE if on_sign else RED)
+
 def text(box, s, size, fill, stroke=INK, sw=4, font=FONT):
     x0, y0, x1, y1 = box
     size = size * S
@@ -169,26 +193,26 @@ def bay_ground(name, x, y, variant):
     stone((ox, oy, ox + w, oy + h))
     checker(ox, oy, ox + w, P(0.2))                                   # лента сверху секции (под 2 этажом)
     # цоколь
-    vgrad((ox, oy + h - P(0.28), ox + w, oy + h), (70, 80, 140), NAVY)
+    vgrad((ox, oy + h - P(0.28), ox + w, oy + h), TH["base"], NAVY)
     d.line([(ox, oy + h - P(0.28)), (ox + w, oy + h - P(0.28))], fill=INK, width=3 * S)
     top = oy + h - P(0.7) - P(2.0)
     window(ox + w // 2, top, 2.3, 2.0, lit=(variant == 2), blinds=0.3 if variant == 1 else 0.0)
     # замковый камень над окном
     cx = ox + w // 2
     d.polygon([(cx - P(0.2), top - P(0.1)), (cx + P(0.2), top - P(0.1)), (cx + P(0.14), top - P(0.42)), (cx - P(0.14), top - P(0.42))],
-              fill=(170, 186, 222), outline=INK, width=2 * S)
+              fill=TH["key"], outline=INK, width=2 * S)
 
 def bay_up(name, x, y, variant):
     ox, oy, w, h = region(name, x, y, int(BW * 150), int(FH * 150), 150)
     cream((ox, oy, ox + w, oy + h), bricks=2)
     # тонкий поясок-тяга сверху секции (линия перекрытия)
-    d.rectangle([ox, oy, ox + w, oy + P(0.12)], fill=(236, 206, 160))
-    d.line([(ox, oy + P(0.12)), (ox + w, oy + P(0.12))], fill=(200, 168, 124), width=S * 2)
+    d.rectangle([ox, oy, ox + w, oy + P(0.12)], fill=TH["band"][0])
+    d.line([(ox, oy + P(0.12)), (ox + w, oy + P(0.12))], fill=TH["band"][1], width=S * 2)
     top = oy + h - P(0.9) - P(1.85)
     window(ox + w // 2, top, 1.7, 1.85, lit=(variant == 2), blinds=0.45 if variant == 1 else 0.0, curtains=(variant == 2))
     # карниз-бровка над окном
     cx = ox + w // 2
-    ink_rect([cx - P(1.05), top - P(0.32), cx + P(1.05), top - P(0.14)], (240, 222, 190), 2, 3)
+    ink_rect([cx - P(1.05), top - P(0.32), cx + P(1.05), top - P(0.14)], TH["brow"], 2, 3)
 
 bay_ground("bay_g0", 0, 0, 0)
 bay_ground("bay_g1", 530, 0, 1)
@@ -199,7 +223,7 @@ bay_up("bay_u2", 530, 515, 2)
 # ===================== центральная башня: низ (вход) 9 x 3.4 м, 110 px/м
 ox, oy, w, h = region("tower_ground", 1058, 515, 990, 374, 110)
 stone((ox, oy, ox + w, oy + h))
-vgrad((ox, oy + h - P(0.28), ox + w, oy + h), (70, 80, 140), NAVY)
+vgrad((ox, oy + h - P(0.28), ox + w, oy + h), TH["base"], NAVY)
 # большой стеклянный вход: витраж + двери
 gx0, gx1 = ox + P(1.2), ox + w - P(1.2)
 gy0, gy1 = oy + P(0.45), oy + h - P(0.28)
@@ -227,28 +251,27 @@ d.line([(ox, oy + h - P(0.25)), (ox + w, oy + h - P(0.25))], fill=BLUE_D, width=
 ox, oy, w, h = region("tower_top", 0, 1030, 990, 253, 110)
 vgrad((ox, oy, ox + w, oy + h), CREAM_T, CREAM_B)
 checker(ox, oy + h - P(0.4), ox + w, P(0.2))
-text((ox + P(0.3), oy + P(0.15), ox + w - P(0.3), oy + h - P(0.5)), "POLICE DEPARTMENT", 0.95 * 110, BLUE, INK, 4)
+text((ox + P(0.3), oy + P(0.15), ox + w - P(0.3), oy + h - P(0.5)), TH["title"], 0.95 * 110, BLUE, INK, 4)
 # ===================== вывеска над входом 8 x 1.1 м
 ox, oy, w, h = region("sign", 1235, 1030, 800, 110, 100)
-vgrad((ox, oy, ox + w, oy + h), (78, 132, 230), BLUE_D)
+vgrad((ox, oy, ox + w, oy + h), *TH["sign"])
 d.rounded_rectangle([ox + P(0.07), oy + P(0.07), ox + w - P(0.07), oy + h - P(0.07)], radius=P(0.12), outline=WHITE, width=3 * S)
-text((ox + P(1.0), oy, ox + w - P(1.0), oy + h), "POLICE", 0.78 * 100, WHITE, INK, 4)
+text((ox + P(1.0), oy, ox + w - P(1.0), oy + h), TH["sign_text"], 0.78 * 100, WHITE, INK, 4)
 for sx in (0.55, 7.45):
-    star(ox + P(sx), oy + h / 2, P(0.3), GOLD)
+    emblem(ox + P(sx), oy + h / 2, P(0.3), True)
 # ===================== значок на башне 4.8 x 1.8 м
 ox, oy, w, h = region("badge", 1235, 1150, 480, 180, 100)
 vgrad((ox, oy, ox + w, oy + h), CREAM_T, CREAM_B)
 cx, cy = ox + w / 2, oy + h / 2 + P(0.05)
-d.ellipse([cx - P(0.75), cy - P(0.75), cx + P(0.75), cy + P(0.75)], fill=BLUE, outline=INK, width=3 * S)
-star(cx, cy, P(0.66), GOLD, 0.48)
-star(cx, cy, P(0.24), (255, 232, 140), 0.48, outline=False)
+d.ellipse([cx - P(0.75), cy - P(0.75), cx + P(0.75), cy + P(0.75)], fill=BLUE if TH["symbol"] == "star" else WHITE, outline=INK, width=3 * S)
+emblem(cx, cy, P(0.66))
 for sx in (-1, 1):
     for k in range(4):
         ex = cx + sx * P(1.0 + k * 0.33); ey = cy + P(0.18 - k * 0.08)
-        d.ellipse([ex - P(0.18), ey - P(0.1), ex + P(0.18), ey + P(0.1)], fill=GOLD, outline=INK, width=2 * S)
+        d.ellipse([ex - P(0.18), ey - P(0.1), ex + P(0.18), ey + P(0.1)], fill=GOLD if TH["symbol"] == "star" else BLUE_L, outline=INK, width=2 * S)
 ox, oy, w, h = region("flag", 1725, 1150, 132, 77, 110)
-d.rectangle([ox, oy, ox + w, oy + h], fill=BLUE)
-star(ox + w / 2, oy + h / 2, P(0.22), GOLD)
+d.rectangle([ox, oy, ox + w, oy + h], fill=BLUE if TH["symbol"] == "star" else WHITE)
+emblem(ox + w / 2, oy + h / 2, P(0.22))
 # ===================== парковка: глубина за воротами 5 x 2.6 м, шапка 5 x 1 м, знак P
 ox, oy, w, h = region("park_inside", 0, 1300, 500, 260, 100)
 d.rectangle([ox, oy, ox + w, oy + h], fill=(52, 56, 74))
@@ -323,22 +346,24 @@ for _ in range(40):
 ox, oy, w, h = region("helipad", 692, 1600, 384, 384, 50)
 d.rectangle([ox, oy, ox + w, oy + h], fill=(86, 92, 112))
 cx, cy = ox + w / 2, oy + h / 2
-d.ellipse([cx - w * 0.44, cy - h * 0.44, cx + w * 0.44, cy + h * 0.44], outline=YELLOW, width=10 * S)
+d.ellipse([cx - w * 0.44, cy - h * 0.44, cx + w * 0.44, cy + h * 0.44], outline=TH["pad"], width=10 * S)
 for a in range(0, 360, 30):                       # огоньки по кругу
     x, y = cx + math.cos(math.radians(a)) * w * 0.47, cy + math.sin(math.radians(a)) * h * 0.47
     d.ellipse([x - 6 * S, y - 6 * S, x + 6 * S, y + 6 * S], fill=(120, 230, 140), outline=INK, width=S)
+if TH["symbol"] == "cross":
+    cross(cx, cy, w * 0.34, RED)
 text((cx - w * 0.3, cy - h * 0.3, cx + w * 0.3, cy + h * 0.3), "H", 300 * 0.62, WHITE, INK, 0)
-d.rectangle([ox, oy, ox + w, oy + h], outline=YELLOW, width=6 * S)
+d.rectangle([ox, oy, ox + w, oy + h], outline=TH["pad"], width=6 * S)
 ox, oy, w, h = region("lamp", 1300, 1600, 64, 96, 100)
-vgrad((ox, oy, ox + w, oy + h), (150, 210, 255), (60, 130, 240))
-d.rectangle([ox + 6 * S, oy + 6 * S, ox + 18 * S, oy + h - 6 * S], fill=(220, 244, 255))
-SW = {"navy": NAVY, "blue": BLUE, "blue_l": BLUE_L, "white": WHITE, "cream": (240, 222, 186), "roof": (150, 156, 176),
+vgrad((ox, oy, ox + w, oy + h), TH["lamp"][0], TH["lamp"][1])
+d.rectangle([ox + 6 * S, oy + 6 * S, ox + 18 * S, oy + h - 6 * S], fill=TH["lamp"][2])
+SW = {"navy": NAVY, "blue": BLUE, "blue_l": BLUE_L, "white": WHITE, "cream": CREAM_B, "roof": (150, 156, 176),
       "metal": (196, 200, 212), "gold": GOLD, "red": RED, "grey": (120, 126, 146), "stone": (196, 186, 170),
       "dark": (40, 42, 56), "yellow": YELLOW, "green": (110, 200, 90), "asph": (80, 86, 108)}
 for i, (k, c) in enumerate(SW.items()):
     ox, oy, w, h = region("sw_" + k, 1100 + (i % 6) * 40, 1760 + (i // 6) * 40, 32, 32, 100)
     d.rectangle([ox, oy, ox + w, oy + h], fill=c)
 
-img.resize((A, A), Image.LANCZOS).save("assets/models/city/police_station.png")
-json.dump(UV, open("tools/police/uv.json", "w"), indent=1)
+img.resize((A, A), Image.LANCZOS).save("assets/models/city/%s.png" % TH["out"])
+json.dump(UV, open("tools/hq/uv_%s.json" % TH["out"], "w"), indent=1)
 print("ok", len(UV))

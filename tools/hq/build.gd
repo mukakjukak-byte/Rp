@@ -1,7 +1,7 @@
 extends SceneTree
-## Мультяшное полицейское управление: 3 этажа, башня с витражом, портик, вертолётная площадка,
-## спуск в подземную парковку. Текстуры — tools/police/paint.py. Фасад — +Z, низ — y = 0.
-## godot --headless -s tools/police/build.gd  -> assets/parts/police_station.tscn
+## Мультяшное госздание (полиция, больница): 3 этажа, башня с витражом, портик, вертолётная площадка,
+## спуск в подземную парковку. Текстуры — tools/hq/paint.py. Фасад — +Z, низ — y = 0.
+## godot --headless -s tools/hq/build.gd -- police_station|hospital  -> assets/parts/<имя>.tscn
 
 const BW := 3.5      # ширина секции фасада
 const FH := 3.4      # высота этажа
@@ -9,6 +9,7 @@ const FLOORS := 3
 const HOLE := Rect2(16.0, -6.0, 5.0, 14.5)      # спуск: x 16..21, z -6..8.5 (здесь в модели нет земли)
 
 var UV: Dictionary
+var NAME := "police_station"
 var _st: SurfaceTool
 var _rng := RandomNumberGenerator.new()
 
@@ -19,7 +20,10 @@ func R(name: String, f := Rect2(0, 0, 1, 1)) -> Rect2:
 	return Rect2(r[0] + w * f.position.x, r[1] + h * f.position.y, w * f.size.x, h * f.size.y)
 
 func _init() -> void:
-	UV = JSON.parse_string(FileAccess.get_file_as_string("res://tools/police/uv.json"))
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		NAME = args[0]
+	UV = JSON.parse_string(FileAccess.get_file_as_string("res://tools/hq/uv_%s.json" % NAME))
 	_rng.seed = 7
 	_st = SurfaceTool.new()
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -89,12 +93,12 @@ func _init() -> void:
 	_st.index()
 	var mesh := _st.commit()
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load("res://assets/models/city/police_station.png")
+	mat.albedo_texture = load("res://assets/models/city/%s.png" % NAME)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	mat.resource_name = "police_station"
+	mat.resource_name = NAME
 	mesh.surface_set_material(0, mat)
 	var root := Node3D.new()
-	root.name = "police_station"
+	root.name = NAME
 	root.set_meta("ground_hole", HOLE)
 	var mi := MeshInstance3D.new()
 	mi.name = "Mesh0"
@@ -124,7 +128,7 @@ func _init() -> void:
 		cs.owner = root
 	var ps := PackedScene.new()
 	ps.pack(root)
-	print("police_station: ", error_string(ResourceSaver.save(ps, "res://assets/parts/police_station.tscn")), ", треугольников ", mesh.get_faces().size() / 3)
+	print(NAME, ": ", error_string(ResourceSaver.save(ps, "res://assets/parts/%s.tscn" % NAME)), ", треугольников ", mesh.get_faces().size() / 3)
 	quit()
 
 ## Фасад из секций: от p0 до p1 (слева направо, если смотреть снаружи), n — наружу, nb — число секций.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Снимки образца участка в игровом мире (свет, тени, обводка как в игре).
-## godot --rendering-driver opengl3 --resolution 1280x800 -s tools/police/show.gd -- <outdir>
+## godot --rendering-driver opengl3 --resolution 1280x800 -s tools/hq/show.gd -- <outdir> police_station|hospital
 const ORIGIN := Vector3(-46, 0, 128)
 func _init(): process_frame.connect(_go, CONNECT_ONE_SHOT)
 func _go():
@@ -10,7 +10,7 @@ func _go():
 	var holder := Node3D.new()
 	root.add_child(holder)
 	holder.transform = Transform3D(Basis(Vector3.UP, PI / 2), ORIGIN)
-	var m: Node3D = load("res://assets/parts/police_station.tscn").instantiate()
+	var m: Node3D = load("res://assets/parts/%s.tscn" % OS.get_cmdline_user_args()[1]).instantiate()
 	m.position.y = 0.05
 	holder.add_child(m)
 	# площадка из плитки вокруг участка (кроме траншеи спуска)
