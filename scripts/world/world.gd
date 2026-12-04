@@ -111,6 +111,10 @@ func _environment() -> void:
 	sun.directional_shadow_split_1 = 0.25
 	sun.directional_shadow_max_distance = 90.0
 	sun.directional_shadow_fade_start = 0.85
+	if OS.has_feature("mobile"):
+		# на телефоне тени ближе: проход теней — почти половина треугольников кадра
+		sun.directional_shadow_max_distance = 60.0
+		sun.directional_shadow_split_1 = 0.3
 	add_child(sun)
 	_sun = sun
 
@@ -119,13 +123,14 @@ func _ui() -> void:
 	add_child(layer)
 	var title := Label.new()
 	title.text = "Мульти Сити РП"
-	title.position = Vector2(16, 10)
+	var inset := TouchControls.safe_insets(get_viewport())   # вырез камеры у телефона
+	title.position = Vector2(16 + inset.x, 10)
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	title.add_theme_constant_override("outline_size", 6)
 	layer.add_child(title)
 	_fps_label = Label.new()
-	_fps_label.position = Vector2(16, 44)
+	_fps_label.position = Vector2(16 + inset.x, 44)
 	_fps_label.add_theme_font_size_override("font_size", 16)
 	_fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_fps_label.add_theme_constant_override("outline_size", 4)
@@ -135,7 +140,8 @@ func _ui() -> void:
 	else:
 		var hint := Label.new()
 		hint.text = "WASD — ходьба, Shift — бег, Пробел — прыжок, G — привет, H — танец, клик — мышь-камера, Esc — отпустить мышь"
-		hint.position = Vector2(16, 690)
+		hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		hint.position = Vector2(16, get_viewport().get_visible_rect().size.y - 30)
 		hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		hint.add_theme_constant_override("outline_size", 4)
 		layer.add_child(hint)

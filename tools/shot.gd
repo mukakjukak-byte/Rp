@@ -16,6 +16,7 @@ func _go():
 	var only_views := args.size() > 1 and args[1] == "views"
 	var t0 := Time.get_ticks_msec()
 	var w = load("res://scenes/world.tscn").instantiate()
+	w.set("_q_warmup", 1e9)   # автокачество выключено: снимки в полном качестве
 	root.add_child(w)
 	print("world built in ", Time.get_ticks_msec() - t0, " ms")
 	for i in 20: await physics_frame

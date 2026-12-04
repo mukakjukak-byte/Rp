@@ -344,8 +344,8 @@ YARD(BLK(1, 4, P(GR_SHOP, 0, 3), P(GR_SHOP, 3, 3), ["icity_pizzeria", "012"], P(
 # (2,4) вокзал
 r = BLK(2, 4, ["010", "012", "017", "027"], ["007", "009", "006"], ["008", "026"], ["025", "023"])
 YARD(r)
-for i in range(5):
-    CAR("Plane", 125 + i * 2.9, 213.3, "W")   # стоянка такси у вокзала
+for i in range(4):
+    CAR("Plane", 126 + i * 6.0, 213.3, "W")   # стоянка такси у вокзала
 YARD(BLK(3, 4, P(TOWN, 10, 3), P(MAPT, 5, 4), P(MSHOP, 10, 2), P(TOWN, 13, 2)), "court")
 # (4,4) супермаркет с парковкой
 YARD(BLK(4, 4, ["018", "027"], ["001", "002", "005", "030"], ["029"], ["028"]), "parking")
@@ -373,7 +373,7 @@ YARD(BLK(1, 5, P(DH, 6, 5), P(DH, 11, 5), P(DH, 16, 3), P(DH, 1, 3)), "playgroun
 x0, z0, x1, z1 = BLOCK(2, 5)
 SP("tvtower", 138, 282, 0, 1.0, "Landmarks", "building")
 PARK_EDGE(x0, z0, x1, z1)
-for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (132, 282), (144, 276), (138, 292)]:
+for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (126, 282), (144, 276), (138, 292)]:
     TREE(x, z, 0.9, x % 2 == 0)
 for (x, z, f) in [(138, 272, "S"), (129, 282, "E"), (147, 282, "W")]:
     BENCH(x, z, f)
@@ -398,7 +398,7 @@ for rz in ROADS:
         LAMP(sx + 6, rz + 1.0, "S"); LAMP(sx + 30, rz + 1.0, "S"); LAMP(sx + 18, rz + 11.0, "N")
         if rz == MAIN:
             for dx in (12, 24):
-                TREE(sx + dx, rz + 1.0, 0.7, True); TREE(sx + dx - 6, rz + 11.0, 0.7)
+                TREE(sx + dx, rz + 1.0, 0.7, True); TREE(sx + dx - 3, rz + 11.0, 0.7)
         for dx in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue   # половина мест у тротуара свободна
@@ -414,7 +414,7 @@ for rx in ROADS[:-1]:
         LAMP(rx + 1.0, sz + 6, "E"); LAMP(rx + 1.0, sz + 30, "E"); LAMP(rx + 11.0, sz + 18, "W")
         if rx == MAIN:
             for dz in (12, 24):
-                TREE(rx + 1.0, sz + dz, 0.7); TREE(rx + 11.0, sz + dz - 6, 0.7, True)
+                TREE(rx + 1.0, sz + dz, 0.7); TREE(rx + 11.0, sz + dz - 3, 0.7, True)
         for dz in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue
@@ -430,7 +430,7 @@ for rx in ROADS:
             SP("traffic_light", rx + 0.9, rz + 0.9, 0, 1.0, "Props")
             SP("traffic_light", rx + 11.1, rz + 11.1, 180, 1.0, "Props")
 # остановки на проспекте
-for (x, z, yaw) in [(60 + 30, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 27, 90), (MAIN + 11.0, 216 + 9, -90)]:
+for (x, z, yaw) in [(60 + 30, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
     O("carto_Cube_022", x, z, yaw)
 CAR("neon_mainframe_002", MAIN + 6, 236, "N"); CAR("neon_mainframe_007", 90, MAIN + 6, "E")
 SP("billboard_1", 58.5, 121.5, 135, 1.0, "Props")

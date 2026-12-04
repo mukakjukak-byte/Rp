@@ -18,16 +18,29 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
+## Отступы безопасной зоны (вырез камеры, закруглённые углы) в координатах интерфейса:
+## x — слева, y — справа.
+static func safe_insets(vp: Viewport) -> Vector2:
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if win.x <= 0.0 or safe.size.x <= 0:
+		return Vector2.ZERO
+	var k := vp.get_visible_rect().size.x / win.x
+	var left := maxf(0.0, safe.position.x) * k
+	var right := maxf(0.0, win.x - float(safe.end.x)) * k
+	return Vector2(minf(left, 120.0), minf(right, 120.0))
+
 func _layout() -> void:
 	var s := get_viewport_rect().size
-	_joy_center = Vector2(190, s.y - 190)
+	var inset := safe_insets(get_viewport())
+	_joy_center = Vector2(190 + inset.x, s.y - 190)
 	if _joy_finger < 0:
 		_joy_pos = _joy_center
 	_buttons = {
-		"jump": {"pos": Vector2(s.x - 140, s.y - 150), "r": 72.0, "label": "Прыжок"},
-		"run": {"pos": Vector2(s.x - 300, s.y - 105), "r": 54.0, "label": "Бег"},
-		"wave": {"pos": Vector2(s.x - 120, s.y - 330), "r": 48.0, "label": "Привет"},
-		"dance": {"pos": Vector2(s.x - 240, s.y - 290), "r": 48.0, "label": "Танец"},
+		"jump": {"pos": Vector2(s.x - 140 - inset.y, s.y - 150), "r": 72.0, "label": "Прыжок"},
+		"run": {"pos": Vector2(s.x - 300 - inset.y, s.y - 105), "r": 54.0, "label": "Бег"},
+		"wave": {"pos": Vector2(s.x - 120 - inset.y, s.y - 330), "r": 48.0, "label": "Привет"},
+		"dance": {"pos": Vector2(s.x - 240 - inset.y, s.y - 290), "r": 48.0, "label": "Танец"},
 	}
 	queue_redraw()
 
