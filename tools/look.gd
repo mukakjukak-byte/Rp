@@ -2,9 +2,9 @@ extends SceneTree
 ## Быстрая проверка картинки: 4 вида в одном листе (для настройки цвета, теней, обводки).
 ## godot --rendering-driver opengl3 --resolution 960x540 -s tools/look.gd -- <out.png>
 const VIEWS := [
-	[Vector3(162, 2.2, 158.5), Vector3(162, 1.0, 152.0)],   # игрок крупно (спавн)
-	[Vector3(162, 3.2, 158), Vector3(162, 2, 132)],
-	[Vector3(146, 4, 150), Vector3(137, 0.5, 139)],
+	[Vector3(162, 2.2, 158.5), Vector3(162, 1.0, 152.0)],
+	[Vector3(296, 1.8, 112), Vector3(280, 2.5, 90)],
+	[Vector3(66, 2.5, 114), Vector3(90, 6, 78)],
 	[Vector3(-60, 150, 420), Vector3(160, 0, 160)],
 ]
 func _init(): process_frame.connect(_go, CONNECT_ONE_SHOT)

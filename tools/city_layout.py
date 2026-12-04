@@ -9,11 +9,12 @@ MAP = open("assets/maps/city_map.txt").read().split()
 PI = math.pi
 YAW = {"N": PI, "S": 0.0, "E": PI / 2, "W": -PI / 2}
 items = []
+PLINTH_H = 0.32   # высота цоколя зданий (= tools/make_special_scenes.py)
 SPECIAL_SIZE = {"fountain": (9, 4, 9), "pond": (14, 1, 14), "pier": (0, 0, 0), "traffic_light": (0.3, 5, 0.3),
                 "hydrant": (0.5, 1, 0.5), "planter": (4, 1.3, 1.4), "hedge": (6, 1.3, 1), "kiosk": (3.2, 2.8, 2.4),
                 "umbrella": (3, 3, 3), "hill": (1, 1, 1), "bench": (0.6, 1, 1.8),
                 "monument": (9, 22, 9), "gazebo": (10.4, 8.5, 10.4), "tvtower": (12, 69, 12),
-                "cone": (0.46, 0.75, 0.46), "ball": (0.44, 0.44, 0.44), "beachball": (0.8, 0.8, 0.8)}
+                "cone": (0.46, 0.75, 0.46), "plinth": (1, 1, 1), "steps": (1, 0.32, 0.7), "ball": (0.44, 0.44, 0.44), "beachball": (0.8, 0.8, 0.8)}
 for i in range(5): SPECIAL_SIZE[f"billboard_{i}"] = (0.6, 12, 0.6)
 
 def size(key, s=1.0):
@@ -37,7 +38,13 @@ def B(key, face, along, line, s=1.0, group="Buildings"):
     elif face == "S": x, z = along, line - 0.5 - d / 2
     elif face == "E": x, z = line - 0.5 - d / 2, along
     else: x, z = line + 0.5 + d / 2, along
-    add(group, key, x, z, YAW[face] + (PI if key in FLIP else 0.0), s, "building")
+    # здание стоит на каменном цоколе, к улице спускается лестница в две ступени
+    add(group, key, x, z, YAW[face] + (PI if key in FLIP else 0.0), s, "building", PLINTH_H)
+    yaw = YAW[face]
+    add("Props", "special:plinth", x, z, yaw, 1.0, "flat", 0.0, (w + 0.2, PLINTH_H, d + 0.2))
+    fx, fz = math.sin(yaw), math.cos(yaw)          # куда смотрит фасад
+    sw = max(1.8, min(w * 0.6, 4.0))
+    add("Props", "special:steps", x + fx * (d / 2 + 0.1), z + fz * (d / 2 + 0.1), yaw, 1.0, "flat", 0.0, (sw, 1.0, 1.0))
     return d
 
 def FULL(k):
@@ -440,7 +447,7 @@ for rx in ROADS:
             SP("traffic_light", rx + 0.9, rz + 0.9, 0, 1.0, "Props")
             SP("traffic_light", rx + 11.1, rz + 11.1, 180, 1.0, "Props")
 # остановки на проспекте
-for (x, z, yaw) in [(60 + 30, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
+for (x, z, yaw) in [(92 + 0, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
     O("carto_Cube_022", x, z, yaw)
 CAR("neon_mainframe_002", MAIN + 6, 236, "N"); CAR("neon_mainframe_007", 90, MAIN + 6, "E")
 SP("billboard_1", 58.5, 121.5, 135, 1.0, "Props")
@@ -510,6 +517,20 @@ for it in items:
         f = footprint(b)
         if f[0] + 0.2 < it["x"] < f[2] - 0.2 and f[1] + 0.2 < it["z"] < f[3] - 0.2:
             print("ВНУТРИ ЗДАНИЯ:", it["key"], round(it["x"], 1), round(it["z"], 1), "в", b["key"]); problems += 1; break
+# лестницы не должны упираться в деревья, фонари, скамейки, машины и т.п.
+def steps_rect(it):
+    sw = it["sv"][0]
+    c, sn = math.cos(it["yaw"]), math.sin(it["yaw"])
+    pts = [(it["x"] + c * lx + sn * lz, it["z"] - sn * lx + c * lz) for lx in (-sw / 2, sw / 2) for lz in (0.0, 0.75)]
+    return (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+for st in [it for it in items if it["key"] == "special:steps"]:
+    r = steps_rect(st)
+    for it in items:
+        if it["kind"] in ("building", "hill", "pier", "flat"): continue
+        w, h, d = size(it["key"], it["s"])
+        rad = 0.35 if it["kind"] in ("tree", "lamp") else max(min(w, d) / 2, 0.3)
+        if r[0] - rad < it["x"] < r[2] + rad and r[1] - rad < it["z"] < r[3] + rad:
+            print("ЛЕСТНИЦА ЗАДЕВАЕТ:", it["key"], round(it["x"], 1), round(it["z"], 1)); problems += 1
 from collections import Counter
 print("объектов:", len(items), Counter(it["group"] for it in items), "проблем:", problems)
 

@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
+albedo_color = Color(0.74, 0.71, 0.67, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.86, 0.83, 0.78, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_2"]
+size = Vector3(1, 0.16, 0.7)
+material = SubResource("StandardMaterial3D_0")
+
+[sub_resource type="BoxMesh" id="BoxMesh_3"]
+size = Vector3(1, 0.16, 0.35)
+material = SubResource("StandardMaterial3D_1")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(1, 0.06, 0.7696752561957543)
+
+[node name="Steps" type="Node3D"]
+
+[node name="Step1" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_2")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.08, 0.35)
+
+[node name="Step2" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_3")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.24, 0.175)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Ramp" type="CollisionShape3D" parent="Body"]
+shape = SubResource("BoxShape3D_4")
+transform = Transform3D(1, 0, 0, 0, 0.909474, -0.415760, 0, 0.415760, 0.909474, 0, 0.1300, 0.35)

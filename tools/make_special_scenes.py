@@ -341,3 +341,30 @@ def beachball(sc):
     sc.node("Shape", "CollisionShape3D", "Body", shape=sh, transform=xf(0, 0.4, 0))
 simple("BeachBall", beachball, "scenes/city/special/beachball.tscn")
 print("physics props ok")
+
+# ---------------- цоколь здания и лестница ко входу (масштабируются в city_layout через sv)
+PLINTH_H = 0.32
+def plinth(sc):
+    m = mat(sc, col(0.80, 0.77, 0.72))
+    box(sc, "Slab", (1, 1, 1), (0, 0.5, 0), m)
+    sc.node("Body", "StaticBody3D")
+    collider_box(sc, "Shape", (1, 1, 1), (0, 0.5, 0))
+simple("Plinth", plinth, "scenes/city/special/plinth.tscn")
+
+def steps(sc):
+    # ширина 1 м по X (растягивается), спуск вперёд по +Z от края цоколя (z = 0)
+    lo = mat(sc, col(0.74, 0.71, 0.67))
+    hi = mat(sc, col(0.86, 0.83, 0.78))
+    box(sc, "Step1", (1, 0.16, 0.7), (0, 0.08, 0.35), lo)
+    box(sc, "Step2", (1, 0.16, 0.35), (0, 0.24, 0.175), hi)
+    sc.node("Body", "StaticBody3D")
+    # невидимый пандус: игрок поднимается плавно, а не упирается в ступень
+    a = math.atan2(PLINTH_H, 0.7)
+    L = math.hypot(PLINTH_H, 0.7)
+    c, s = math.cos(a), math.sin(a)
+    sh = sc.sub("BoxShape3D", size=v3(1, 0.06, L))
+    # поворот вокруг X: вниз к +Z
+    sc.node("Ramp", "CollisionShape3D", "Body", shape=sh,
+            transform=f"Transform3D(1, 0, 0, 0, {c:.6f}, {-s:.6f}, 0, {s:.6f}, {c:.6f}, 0, {PLINTH_H / 2 - 0.03:.4f}, 0.35)")
+simple("Steps", steps, "scenes/city/special/steps.tscn")
+print("plinth/steps ok")

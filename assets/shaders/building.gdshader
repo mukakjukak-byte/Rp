@@ -8,12 +8,13 @@
 shader_type spatial;
 render_mode cull_disabled;
 #include "res://assets/shaders/toon_light.gdshaderinc"
+#include "res://assets/shaders/cartoon_facade.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float roughness = 0.9;
 uniform bool use_atlas = false;
-global uniform sampler2D city_atlas;
+global uniform sampler2D city_atlas : filter_linear_mipmap_anisotropic;
 
 const float SPACING = 2.6;   // шаг окон по горизонтали
 const float WIN_W = 0.55;    // половина ширины окна
@@ -98,6 +99,7 @@ void fragment() {
 		if (h > 0.94 && mull < 0.5) glow = vec3(1.0, 0.85, 0.55) * 0.35 * (1.0 - far);
 		col = mix(near, base * 0.95, far);
 	}
+	if (COLOR.r < 0.15) col = cartoon_facade(col, wpos, normalize(wnorm));   // небоскрёбам — свои панели
 	// мягкое затемнение у земли — здания «стоят» на тротуаре
 	col *= mix(0.8, 1.0, smoothstep(0.0, 1.4, wpos.y));
 	ALBEDO = col;

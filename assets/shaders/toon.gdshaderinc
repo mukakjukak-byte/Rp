@@ -7,7 +7,7 @@ uniform sampler2D emission_tex : source_color, hint_default_white;
 uniform bool use_emission_tex = false;
 // склеенный город: все цвета и текстуры зданий в одном атласе (tools/bake_city.gd)
 uniform bool use_atlas = false;
-global uniform sampler2D city_atlas;
+global uniform sampler2D city_atlas : filter_linear_mipmap_anisotropic;
 // перекраска домов мегапака: белые стены -> wall_tint, красная отделка -> trim_tint
 uniform vec3 wall_tint : source_color = vec3(1.0);
 uniform vec3 trim_tint : source_color = vec3(1.0);
@@ -15,6 +15,7 @@ uniform bool recolor = false;
 // фасад здания: тень у земли, светлее к крыше, лёгкое «зерно» штукатурки
 uniform bool facade = false;
 varying vec3 wpos;
+varying vec3 wnrm;
 
 float facade_hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float facade_noise(vec2 p) {
@@ -27,6 +28,7 @@ uniform bool wind = false;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	if (wind) {
 		float h = max(wpos.y - 1.0, 0.0);
 		float k = h * h * 0.0026;
@@ -43,6 +45,7 @@ void vertex() {
 }
 
 #include "res://assets/shaders/toon_light.gdshaderinc"
+#include "res://assets/shaders/cartoon_facade.gdshaderinc"
 
 void fragment() {
 	cloud_k = cloud_at(VERTEX, INV_VIEW_MATRIX, TIME);
@@ -61,6 +64,7 @@ void fragment() {
 		col *= 1.0 + 0.07 * smoothstep(3.0, 30.0, wpos.y);           // верх светлее
 		float n = facade_noise(vec2(wpos.x + wpos.z, wpos.y) * 1.7) * 0.6 + facade_noise(vec2(wpos.x - wpos.z, wpos.y) * 7.0) * 0.4;
 		col *= 0.95 + 0.1 * n;                                        // штукатурка
+		col = cartoon_facade(col, wpos, wnrm);
 	}
 	ALBEDO = col;
 	ROUGHNESS = 1.0;

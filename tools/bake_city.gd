@@ -440,6 +440,11 @@ var _toonified := 0
 ## Пак «Москва» нарисован с запечённым светом и мягкими градиентами — выбивается из плоского
 ## мультяшного стиля остальных; его текстуры упрощаем.
 const PAINTED_PACK := "moscow_"
+## Тушь по границам пятен: цвет линии и порог перепада яркости (сумма 3R+6G+B, макс. 2550).
+const INK_LINE := Color8(38, 30, 58)
+const INK_THRESHOLD := 380
+## Палитры-«плашки» и шумные текстуры без чётких пятен — без туши.
+const NO_INK := ["megacity_0", "grcity_7", "simple_0", "city_pack_", "urban_0"]
 
 ## Цвета в общей гамме: чуть сочнее и чище (одна палитра для моделей из разных паков).
 static func _grade(c: Color) -> Color:
@@ -527,6 +532,9 @@ func _add_texture(tex: Texture2D, mul: Color, tint: int) -> Rect2:
 	for y in h:
 		for x in w:
 			img.set_pixel(x, y, _grade(_recolor(img.get_pixel(x, y) * mul, tint)))
+	var fname := tex.resource_path.get_file()
+	if not NO_INK.any(func(pre): return fname.begins_with(pre)):
+		_ink(img)
 	var cw := w + PAD * 2; var chh := h + PAD * 2
 	if _shelf_x + cw > ATLAS_W:
 		_shelf_x = 0; _shelf_y += _shelf_h; _shelf_h = 0
@@ -543,6 +551,39 @@ func _add_texture(tex: Texture2D, mul: Color, tint: int) -> Rect2:
 	_shelf_h = maxi(_shelf_h, chh)
 	_tex_entries += 1
 	return r
+
+## «Тушь»: по границам цветовых пятен текстуры (окна, двери, карнизы, вывески) рисуется
+## тёмная линия — внутри текстур тот же мультяшный контур, что и по силуэтам (outline_post).
+## Линия ложится на более тёмную сторону границы, поэтому формы не «толстеют».
+static func _ink(img: Image) -> void:
+	var w := img.get_width()
+	var h := img.get_height()
+	var src := img.get_data()
+	var dst := src.duplicate()
+	var lum := PackedInt32Array()
+	lum.resize(w * h)
+	for i in w * h:
+		lum[i] = src[i * 3] * 3 + src[i * 3 + 1] * 6 + src[i * 3 + 2]
+	var k := INK_LINE
+	for y in range(2, h - 2):
+		for x in range(2, w - 2):
+			var i := y * w + x
+			var l := lum[i]
+			var edge := 0
+			for dj in [-1, 1, -w, w]:
+				# сосед светлее — мы тёмная сторона границы; и через пиксель тоже светлее:
+				# граница настоящего пятна, а не мелкий узор (шторы, шум, полоски)
+				var dl: int = mini(lum[i + dj] - l, lum[i + dj * 2] - l)
+				if dl > edge:
+					edge = dl
+			if edge < INK_THRESHOLD:
+				continue
+			var a := clampf(float(edge - INK_THRESHOLD) / 600.0 + 0.55, 0.0, 1.0)
+			var o := i * 3
+			dst[o] = int(lerpf(src[o], k.r8, a))
+			dst[o + 1] = int(lerpf(src[o + 1], k.g8, a))
+			dst[o + 2] = int(lerpf(src[o + 2], k.b8, a))
+	img.set_data(w, h, false, Image.FORMAT_RGB8, dst)
 
 ## Медианный фильтр 3x3 по яркости два раза + чуть сжатая палитра: шум и мелочи уходят,
 ## границы остаются чёткими — как у остальных мультяшных текстур города.

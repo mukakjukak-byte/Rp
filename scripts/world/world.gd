@@ -184,7 +184,7 @@ func _process(_d: float) -> void:
 		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "")
 	_auto_quality(_d)
 
-## Каждые 3 с: если средний FPS < 40 — ступень ниже (сглаживание, разрешение 3D, тени; контуры остаются).
+## Каждые 3 с: если средний FPS < 40 — ступень ниже (дальность теней, сглаживание, тени, и лишь потом разрешение 3D).
 func _auto_quality(d: float) -> void:
 	if _q_warmup > 0.0:
 		_q_warmup -= d
@@ -201,19 +201,18 @@ func _auto_quality(d: float) -> void:
 	_q_level += 1
 	var vp := get_viewport()
 	match _q_level:
+		# картинку не «мылим»: сначала убираем дорогое (тени, сглаживание), разрешение — в последнюю очередь
 		1:
-			vp.msaa_3d = Viewport.MSAA_DISABLED
-			vp.scaling_3d_scale = 0.85
-		2:
-			vp.scaling_3d_scale = 0.72
 			if _sun:
-				_sun.directional_shadow_max_distance = 45.0
+				_sun.directional_shadow_max_distance = 40.0
+		2:
+			vp.msaa_3d = Viewport.MSAA_DISABLED
 		3:
 			if _sun:
 				_sun.shadow_enabled = false
 		4:
-			# контуры — часть стиля, их не выключаем: только снижаем разрешение 3D
-			vp.scaling_3d_scale = 0.6
+			# контуры — часть стиля, их не выключаем
+			vp.scaling_3d_scale = 0.85
 
 
 ## Мультяшные контуры поверх всего (полноэкранный проход, работает с любой камерой).
