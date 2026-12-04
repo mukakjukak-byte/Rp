@@ -26,6 +26,17 @@ func _ready() -> void:
 	for gi in city.get_node("Hills").find_children("*", "GeometryInstance3D", true, false):
 		(gi as GeometryInstance3D).material_override = hill_mat
 	_add_outlines()
+	# физические предметы: урны, ящики, бочки, конусы, мячи
+	var props := PhysicsProps.new()
+	props.name = "PhysicsProps"
+	add_child(props)
+	if city.has_node("Dynamic"):
+		props.setup(city.get_node("Dynamic"))
+	# птицы над городом, чайки над морем, фонтаны
+	var life := CityLife.new()
+	life.name = "CityLife"
+	add_child(life)
+	life.setup(city)
 	var spawn := Vector3(186, 0.2, 148)
 	var marker := city.get_node_or_null("Spawn") as Node3D
 	if marker:
@@ -35,6 +46,7 @@ func _ready() -> void:
 	add_child(player)
 	player.global_position = spawn
 	player.spawn_point = spawn
+	props.player = player
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
 	rig.target = player

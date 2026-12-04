@@ -12,7 +12,8 @@ items = []
 SPECIAL_SIZE = {"fountain": (9, 4, 9), "pond": (14, 1, 14), "pier": (0, 0, 0), "traffic_light": (0.3, 5, 0.3),
                 "hydrant": (0.5, 1, 0.5), "planter": (4, 1.3, 1.4), "hedge": (6, 1.3, 1), "kiosk": (3.2, 2.8, 2.4),
                 "umbrella": (3, 3, 3), "hill": (1, 1, 1), "bench": (0.6, 1, 1.8),
-                "monument": (9, 22, 9), "gazebo": (10.4, 8.5, 10.4), "tvtower": (12, 69, 12)}
+                "monument": (9, 22, 9), "gazebo": (10.4, 8.5, 10.4), "tvtower": (12, 69, 12),
+                "cone": (0.46, 0.75, 0.46), "ball": (0.44, 0.44, 0.44), "beachball": (0.8, 0.8, 0.8)}
 for i in range(5): SPECIAL_SIZE[f"billboard_{i}"] = (0.6, 12, 0.6)
 
 def size(key, s=1.0):
@@ -199,10 +200,13 @@ def YARD(r, kind="garden"):
     if kind == "parking":
         PARKING(ix0 + 1, cz - 7.5, ix1 - 1, cz + 7.5, rows=2)
         TREE(ix0 + 2.5, cz, 0.7); TREE(ix1 - 2.5, cz, 0.7, True)
+        for dx in (-1.2, 0.0, 1.2):   # конусы на проезде парковки (их можно сбить)
+            SP("cone", cx + dx, cz)
         return
     if kind == "court" and w > 25 and d > 14:
         O("neon_terrain_textures_1_004", cx, cz, 90, 1.0, "Props", "flat", 0.07)
         O("neon_Cube_209", cx - 10.5, cz, 90); O("neon_Cube_209", cx + 10.5, cz, -90)
+        SP("ball", cx + 0.5, cz + 0.3)   # мяч в центре поля
         return
     if kind == "market":
         for i, x in enumerate([cx - 7, cx, cx + 7]):
@@ -215,6 +219,7 @@ def YARD(r, kind="garden"):
         BENCH(ix0 + 2, cz, "E"); BENCH(ix1 - 2, cz, "W")
         TREE(ix0 + 2.5, iz0 + 2.5, 0.75); TREE(ix1 - 2.5, iz1 - 2.5, 0.75, True)
         O("mega_trashcontainer01_242", ix1 - 1.5, iz0 + 1.5, 0)
+        SP("ball", cx + 0.5, cz + 0.4)
         return
     if kind == "picnic" and w > 10 and d > 10:
         O("mega_picnictable01_254", cx - 3, cz, 0); O("mega_picnictable01_254", cx + 3, cz, 0)
@@ -448,6 +453,8 @@ for z in range(26, 320, 22):
     if abs(z - PIER_Z) > 14:
         SP("umbrella", 326, z, z * 7 % 360); TREE(320, z + 11, 0.9, z % 2 == 0)
 SP("kiosk", 322, PIER_Z - 16, -90); SP("kiosk", 322, PIER_Z + 16, -90)
+for z in (60, 110, 215, 268):   # пляжные мячи
+    SP("beachball", 329 + (z % 3), z)
 LAMP(SHORE + 2, PIER_Z - 4, "S"); LAMP(SHORE + 2, PIER_Z + 4, "N"); LAMP(SHORE + 28, PIER_Z - 4, "S"); LAMP(SHORE + 28, PIER_Z + 4, "N")
 LAMP(SHORE + 58, PIER_Z - 8, "S"); LAMP(SHORE + 58, PIER_Z + 8, "N")
 SPAWN = (162, 152)

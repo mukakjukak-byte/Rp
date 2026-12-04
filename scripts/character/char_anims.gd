@@ -104,14 +104,15 @@ func _build(name: String, length: float, keys: int, loop: bool, f: Callable, fin
 	for k in B:
 		var t := anim.add_track(Animation.TYPE_ROTATION_3D)
 		anim.track_set_path(t, skel_path + ":" + B[k])
-		anim.track_set_interpolation_type(t, Animation.INTERPOLATION_CUBIC if loop else Animation.INTERPOLATION_LINEAR)
+		anim.track_set_interpolation_type(t, Animation.INTERPOLATION_CUBIC if loop or keys > 2 else Animation.INTERPOLATION_LINEAR)
 		tracks[k] = t
 	var hip_pos := anim.add_track(Animation.TYPE_POSITION_3D)
 	anim.track_set_path(hip_pos, skel_path + ":" + B["hip"])
-	anim.track_set_interpolation_type(hip_pos, Animation.INTERPOLATION_CUBIC if loop else Animation.INTERPOLATION_LINEAR)
+	anim.track_set_interpolation_type(hip_pos, Animation.INTERPOLATION_CUBIC if loop or keys > 2 else Animation.INTERPOLATION_LINEAR)
 	var n := keys if not loop else keys + 1
 	for s in n:
-		var ph := float(s) / float(keys) if keys > 0 else 0.0
+		# в цикле последний ключ совпадает с первым; в разовой анимации фаза идёт ровно 0..1
+		var ph := float(s) / float(keys) if loop else (float(s) / float(keys - 1) if keys > 1 else 0.0)
 		var pose: Dictionary = _merge(base_pose(), f.call(ph))
 		var time := ph * length if loop else ph * length
 		for k in B:
@@ -171,21 +172,40 @@ static func _walk_pose(ph: float, thigh: float, knee: float, knee_base: float, a
 		out + out * 0.5 * absf(s)))
 	return d
 
+## Огибающая разовой анимации: 0 в начале и в конце, 1 в середине (плавный вход/выход из idle).
+static func _env(ph: float, edge := 0.22) -> float:
+	return smoothstep(0.0, edge, ph) * smoothstep(1.0, 1.0 - edge, ph)
+
+## Плавный переход 0→1 на отрезке фазы [a, b].
+static func _seg(ph: float, a: float, b: float) -> float:
+	return smoothstep(a, b, ph)
+
+## Поза idle в фазе p (радианы) — основа, поверх которой играются idle-вариации.
+static func _idle_pose(p: float) -> Dictionary:
+	return _merge({
+		"_hip": Vector3(0.018 * sin(p * 0.5 + 0.3), -0.008 + 0.008 * cos(p), 0),
+		"hip": Vector3(0, 0, 2.5 * sin(p * 0.5)),
+		"waist": Vector3(0, 0, -1.5 * sin(p * 0.5)),
+		"spine1": Vector3(2.0 * sin(p), 0, -1.0 * sin(p * 0.5)),
+		"spine2": Vector3(2.0 * sin(p), 0, 0),
+		"head": Vector3(-2.0 * sin(p), 6.0 * sin(p * 0.5), 3.0 * sin(p * 0.5 + 1.0)),
+		"l_thigh": Vector3(0, 0, 3 - 2.5 * sin(p * 0.5)), "r_thigh": Vector3(0, 0, -3 - 2.5 * sin(p * 0.5)),
+		"l_calf": Vector3(3 + 3 * maxf(0.0, sin(p * 0.5)), 0, 0), "r_calf": Vector3(3 + 3 * maxf(0.0, -sin(p * 0.5)), 0, 0),
+	}, _arms(3.0 * sin(p), 3.0 * sin(p + 0.5), 16 + 3 * sin(p), 16 + 3 * sin(p), 1.5 + 1.5 * sin(p)))
+
+## Смешать позу b поверх a с весом w (углы и смещение таза).
+static func _mix(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
+	var r := a.duplicate()
+	for k in b:
+		var base: Vector3 = a.get(k, base_pose().get(k, Vector3.ZERO))
+		r[k] = base.lerp(b[k], w)
+	return r
+
 func build_library() -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
-	lib.add_animation("idle", _build("idle", 2.4, 12, true, func(ph):
-		var p: float = ph * TAU
-		# дыхание + перенос веса с ноги на ногу, голова чуть покачивается
-		return _merge({
-			"_hip": Vector3(0.018 * sin(p * 0.5 + 0.3), -0.008 + 0.008 * cos(p), 0),
-			"hip": Vector3(0, 0, 2.5 * sin(p * 0.5)),
-			"waist": Vector3(0, 0, -1.5 * sin(p * 0.5)),
-			"spine1": Vector3(2.0 * sin(p), 0, -1.0 * sin(p * 0.5)),
-			"spine2": Vector3(2.0 * sin(p), 0, 0),
-			"head": Vector3(-2.0 * sin(p), 6.0 * sin(p * 0.5), 3.0 * sin(p * 0.5 + 1.0)),
-			"l_thigh": Vector3(0, 0, 3 - 2.5 * sin(p * 0.5)), "r_thigh": Vector3(0, 0, -3 - 2.5 * sin(p * 0.5)),
-			"l_calf": Vector3(3 + 3 * maxf(0.0, sin(p * 0.5)), 0, 0), "r_calf": Vector3(3 + 3 * maxf(0.0, -sin(p * 0.5)), 0, 0),
-		}, _arms(3.0 * sin(p), 3.0 * sin(p + 0.5), 16 + 3 * sin(p), 16 + 3 * sin(p), 1.5 + 1.5 * sin(p)))))
+	# дыхание + перенос веса с ноги на ногу, голова чуть покачивается
+	lib.add_animation("idle", _build("idle", 2.4, 12, true, func(ph): return _idle_pose(ph * TAU)))
+	_add_idle_variations(lib)
 	lib.add_animation("walk", _build("walk", 1.0, 16, true, func(ph):
 		return _walk_pose(ph, 28.0, 45.0, 5.0, 32.0, 18.0, 4.0, 0.045, 7.0, 4.0, 4.0, 12.0)))
 	lib.add_animation("run", _build("run", 0.64, 16, true, func(ph):
@@ -255,3 +275,82 @@ func build_library() -> AnimationLibrary:
 			"l_foot": Vector3(-10, 0, 0), "r_foot": Vector3(-10, 0, 0),
 		}, _arms(-40 - 30 * s, -40 + 30 * s, 70 + 30 * cos(2.0 * p), 70 - 30 * cos(2.0 * p), 35 + 25 * maxf(0.0, cos(2.0 * p))))))
 	return lib
+
+# ------------------------------------------------------------------ «живое» стояние
+# Разовые анимации, которые персонаж играет сам, если долго стоит без дела.
+# Все начинаются и заканчиваются позой idle (фаза 0), поэтому переходы мягкие.
+
+func _add_idle_variations(lib: AnimationLibrary) -> void:
+	# осматривается: голова влево, пауза, вправо, пауза, обратно; корпус чуть следом
+	lib.add_animation("idle_look", _build("idle_look", 4.2, 28, false, func(ph):
+		var yaw := 55.0 * (_seg(ph, 0.08, 0.28) - _seg(ph, 0.42, 0.62)) - 45.0 * (_seg(ph, 0.42, 0.62) - _seg(ph, 0.78, 0.95))
+		var tilt := 6.0 * sin(ph * TAU)
+		var pose := _idle_pose(ph * TAU * 1.75)
+		return _merge(pose, {
+			"head": Vector3(-3.0 + 3.0 * sin(ph * TAU * 2.0), yaw * 0.75, tilt),
+			"neck": Vector3(0, yaw * 0.25, 0),
+			"spine2": Vector3(2.0, yaw * 0.15, 0),
+			"spine1": Vector3(1.0, yaw * 0.08, 0),
+		})))
+	# смотрит на часы на левой руке
+	lib.add_animation("idle_watch", _build("idle_watch", 3.4, 24, false, func(ph):
+		var w := _env(ph, 0.25)
+		var pose := _idle_pose(ph * TAU * 1.4)
+		return _mix(pose, {
+			# ось локтя у рига наклонная: сгиб = равные pitch и yaw (подобрано tools/pose_try.gd)
+			"l_arm": Vector3(-30, -55, -40), "l_fore": Vector3(-70, -70, 0),
+			"l_clav": Vector3(0, 0, 6),
+			"head": Vector3(26, 22, 6), "neck": Vector3(6, 6, 0),
+			"spine2": Vector3(4, 6, 0),
+			"r_arm": Vector3(4, 0, ARM_DOWN - 2), "r_fore": Vector3(0, 18, 0),
+		}, w)))
+	# потягивается: руки вверх, прогиб назад, на носочки
+	lib.add_animation("idle_stretch", _build("idle_stretch", 3.6, 26, false, func(ph):
+		var w := _env(ph, 0.3)
+		var shake := 2.5 * sin(ph * TAU * 6.0) * w
+		var pose := _idle_pose(ph * TAU)
+		return _mix(pose, {
+			"_hip": Vector3(0, 0.035, 0),
+			"l_arm": Vector3(-10, 0, 118 + shake), "r_arm": Vector3(-10, 0, -118 - shake),
+			"l_fore": Vector3(0, -25, 0), "r_fore": Vector3(0, 25, 0),
+			"l_clav": Vector3(0, 0, 14), "r_clav": Vector3(0, 0, -14),
+			"spine1": Vector3(-7, 0, 0), "spine2": Vector3(-9, 0, 0), "head": Vector3(-16, 0, 0),
+			"l_foot": Vector3(-22, 0, 0), "r_foot": Vector3(-22, 0, 0),
+		}, w)))
+	# чешет затылок правой рукой, голова наклонена
+	lib.add_animation("idle_scratch", _build("idle_scratch", 2.8, 28, false, func(ph):
+		var w := _env(ph, 0.28)
+		var sc := 10.0 * sin(ph * TAU * 7.0) * _seg(ph, 0.3, 0.4) * (1.0 - _seg(ph, 0.65, 0.75))
+		var pose := _idle_pose(ph * TAU)
+		return _mix(pose, {
+			"r_arm": Vector3(-40, 0, -90), "r_fore": Vector3(-100 + sc, 100 - sc, 0),
+			"r_clav": Vector3(0, 0, -10),
+			"head": Vector3(12, -10, -16), "neck": Vector3(4, 0, -4),
+			"spine2": Vector3(2, 0, -3),
+			"l_arm": Vector3(4, 0, -ARM_DOWN + 2), "l_fore": Vector3(0, -18, 0),
+		}, w)))
+	# разминает шею (круг головой) и переносит вес
+	lib.add_animation("idle_shift", _build("idle_shift", 3.0, 26, false, func(ph):
+		var w := _env(ph, 0.2)
+		var a: float = ph * TAU
+		var pose := _idle_pose(a)
+		return _mix(pose, {
+			"_hip": Vector3(0.05, -0.01, 0),
+			"hip": Vector3(0, 0, 6), "waist": Vector3(0, 0, -4),
+			"head": Vector3(14 * sin(a), 10 * cos(a), 14 * cos(a)),
+			"neck": Vector3(4 * sin(a), 0, 4 * cos(a)),
+			"l_thigh": Vector3(0, 0, 8), "r_thigh": Vector3(-6, 0, -1), "r_calf": Vector3(14, 0, 0),
+			"l_clav": Vector3(0, 0, 4 * sin(a * 2.0)), "r_clav": Vector3(0, 0, -4 * sin(a * 2.0)),
+		}, w)))
+	# руки в боки, оглядывается по сторонам с лёгким покачиванием
+	lib.add_animation("idle_hips", _build("idle_hips", 3.8, 28, false, func(ph):
+		var w := _env(ph, 0.2)
+		var a: float = ph * TAU
+		var pose := _idle_pose(a)
+		return _mix(pose, {
+			"l_arm": Vector3(15, 0, -10), "l_fore": Vector3(0, -115, 0),
+			"r_arm": Vector3(15, 0, 10), "r_fore": Vector3(0, 115, 0),
+			"spine2": Vector3(-3, 6 * sin(a), 0), "head": Vector3(-4, 18 * sin(a), 3 * sin(a * 2.0)),
+			"hip": Vector3(0, 0, 3 * sin(a)), "_hip": Vector3(0.02 * sin(a), 0, 0),
+		}, w)))
+

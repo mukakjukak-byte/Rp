@@ -5,6 +5,7 @@ func _init():
 	process_frame.connect(_go, CONNECT_ONE_SHOT)
 
 func _go():
+	create_timer(600.0).timeout.connect(quit)   # не зависать при ошибке скрипта
 	var args := OS.get_cmdline_user_args()
 	var names: PackedStringArray = args[1].split(",")
 	var phases := int(args[2]) if args.size() > 2 else 4

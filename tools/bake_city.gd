@@ -11,7 +11,10 @@ const SMALL_VIS := 140.0   # мелочь (машины, фонари, урны)
 const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
-const SMALL_GROUPS := ["Props", "Vehicles", "Lamps"]   # мелочь: без теней и не видна издалека
+const SMALL_GROUPS := ["Props", "Vehicles", "Lamps"]
+## Лёгкие предметы, которые не склеиваются: в игре они становятся физическими телами (scripts/world/physics_props.gd).
+const DYNAMIC := ["neon_Can", "carto_crate_03", "carto_Cube", "carto_Cylinder_002", "carto_Cylinder_005",
+	"mega_trashcontainer01_242", "mega_trashcontainer02_245", "cone", "ball", "beachball"]   # мелочь: без теней и не видна издалека
 const TOON_SHADER := preload("res://assets/shaders/toon.gdshader")
 const TOON_DOUBLE := preload("res://assets/shaders/toon_double.gdshader")
 ## Атлас: все текстуры и цвета склеенного города в одной картинке -> несколько общих материалов.
@@ -46,11 +49,25 @@ func _go() -> void:
 	var gmeta := {}     # ключ -> [material, shadow, small, chunk]
 	var bodies := {}    # chunk -> StaticBody3D
 	var n_inst := 0
+	var dyn := Node3D.new()
+	dyn.name = "Dynamic"
+	out.add_child(dyn)
+	var fx := Node3D.new()
+	fx.name = "FX"
+	out.add_child(fx)
 	for g in src.get_children():
 		if g.name in KEEP:
 			continue
 		for inst in g.get_children():
 			n_inst += 1
+			if inst.scene_file_path.get_file().get_basename() in DYNAMIC:
+				dyn.add_child(inst.duplicate())
+				continue
+			if inst.scene_file_path.get_file().get_basename() == "fountain":
+				var mk := Marker3D.new()   # точка для струи воды (scripts/world/city_life.gd)
+				mk.name = "Fountain%d" % fx.get_child_count()
+				mk.transform = (inst as Node3D).transform
+				fx.add_child(mk)
 			var is_bld: bool = g.name == "Buildings" and inst.scene_file_path.contains("/carto_Cube_0") \
 				and not inst.scene_file_path.get_file().get_basename() in NO_WINDOWS
 			var is_tower: bool = g.name == "Buildings" and inst.scene_file_path.get_file().begins_with("neon_Cube")
@@ -66,7 +83,7 @@ func _go() -> void:
 					tint = absi(int(hp.x * 7.0) * 31 + int(hp.z * 7.0) * 17) % PALETTE.size()
 				for mi in inst.find_children("*", "MeshInstance3D", true, false):
 					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS, tint,
-						g.name == "Buildings" or g.name == "Landmarks")
+						g.name == "Buildings" or g.name == "Landmarks", g.name == "Trees")
 			for cs in inst.find_children("*", "CollisionShape3D", true, false):
 				var c := cs as CollisionShape3D
 				var p: Vector3 = c.global_position
@@ -107,6 +124,7 @@ func _go() -> void:
 	var ps := PackedScene.new()
 	ps.pack(out)
 	var err := ResourceSaver.save(ps, OUT, ResourceSaver.FLAG_COMPRESS)
+	print("физических предметов: %d" % dyn.get_child_count())
 	print("объектов: %d -> кусков сетки: %d (материалов в атласе: %d текстур, %d цветов; вне атласа %d), тел коллизии: %d, сохранено: %s" % [
 		n_inst, n, _tex_entries, _sw_entries, _non_atlas.size(), bodies.size(), error_string(err)])
 	quit()
@@ -136,7 +154,7 @@ func _tint(mat: Material, idx: int, facade := false) -> Material:
 		_tinted[k] = m
 	return _tinted[k]
 
-func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small: bool, tint := -1, facade := false) -> void:
+func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small: bool, tint := -1, facade := false, wind := false) -> void:
 	if mi.mesh == null or not mi.is_visible_in_tree():
 		return
 	var xf: Transform3D = mi.global_transform
@@ -158,7 +176,7 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 		var amesh: Mesh = mesh
 		var asurf := s
 		if _atlas_remap(src, arr, tint):
-			mat = _atlas_mat((src as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED, facade)
+			mat = _atlas_mat((src as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED, facade, wind)
 			for ai in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 				arr[ai] = null   # лишние каналы (их формат не переносится) городу не нужны
 			var tmp := ArrayMesh.new()
@@ -518,13 +536,14 @@ func _add_texture(tex: Texture2D, mul: Color, tint: int) -> Rect2:
 	_tex_entries += 1
 	return r
 
-func _atlas_mat(double: bool, facade: bool) -> Material:
-	var k := "%d%d" % [int(double), int(facade)]
+func _atlas_mat(double: bool, facade: bool, wind := false) -> Material:
+	var k := "%d%d%s" % [int(double), int(facade), "w" if wind else ""]
 	if not _amats.has(k):
 		var m := ShaderMaterial.new()
 		m.shader = TOON_DOUBLE if double else TOON_SHADER
 		m.set_shader_parameter("use_atlas", true)
 		m.set_shader_parameter("facade", facade)
+		m.set_shader_parameter("wind", wind)   # деревья качаются на ветру
 		m.resource_name = "atlas_" + k
 		_amats[k] = m
 	return _amats[k]

@@ -22,8 +22,24 @@ float facade_noise(vec2 p) {
 	return mix(mix(facade_hash(i), facade_hash(i + vec2(1, 0)), f.x), mix(facade_hash(i + vec2(0, 1)), facade_hash(i + vec2(1, 1)), f.x), f.y);
 }
 
+// ветер для деревьев: верхушка качается сильнее, порывы бегут по городу волной
+uniform bool wind = false;
+
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (wind) {
+		float h = max(wpos.y - 1.0, 0.0);
+		float k = h * h * 0.0026;
+		float ph = wpos.x * 0.06 + wpos.z * 0.045;
+		float gust = 0.65 + 0.35 * sin(TIME * 0.35 + wpos.x * 0.01);
+		vec2 off = vec2(sin(TIME * 1.25 + ph) + 0.35 * sin(TIME * 2.7 + ph * 1.7),
+			0.6 * cos(TIME * 1.05 + ph * 0.8)) * k * gust;
+		// мелкая дрожь листвы в кроне
+		float leaf = smoothstep(3.0, 5.0, h) * 0.035 * sin(TIME * 6.5 + wpos.x * 2.3 + wpos.y * 1.7 + wpos.z * 1.9);
+		vec3 d = vec3(off.x + leaf, leaf * 0.6, off.y - leaf * 0.5);
+		VERTEX += (inverse(MODEL_MATRIX) * vec4(d, 0.0)).xyz;
+		wpos += d;
+	}
 }
 
 #include "res://assets/shaders/toon_light.gdshaderinc"

@@ -302,3 +302,42 @@ def tvtower(sc):
     collider_cyl(sc, "C2", 2.6, 48, (0, 24, 0))
 simple("TVTower", tvtower, "scenes/city/special/tvtower.tscn")
 print("extras ok")
+
+# ======================= физические предметы (их можно толкать) =======================
+# ---------------- дорожный конус 0.45x0.75 м
+def traffic_cone(sc):
+    org = mat(sc, col(1.0, 0.45, 0.08), 0.6); wh = mat(sc, col(0.97, 0.97, 0.95), 0.5)
+    box(sc, "Base", (0.46, 0.05, 0.46), (0, 0.025, 0), org)
+    cone(sc, "Cone", 0.19, 0.72, (0, 0.41, 0), org)
+    cyl(sc, "Stripe", 0.12, 0.1, (0, 0.45, 0), wh, segs=16)
+    sc.node("Body", "StaticBody3D")
+    collider_cyl(sc, "Shape", 0.2, 0.75, (0, 0.375, 0))
+simple("TrafficCone", traffic_cone, "scenes/city/special/cone.tscn")
+
+# ---------------- футбольный мяч
+def soccer(sc):
+    wh = mat(sc, col(0.97, 0.97, 0.97), 0.5)
+    ball(sc, "Ball", 0.22, (0, 0.22, 0), wh)
+    blk = mat(sc, col(0.12, 0.12, 0.14), 0.5)
+    for i in range(4):
+        a = i * math.pi / 2
+        ball(sc, "Spot%d" % i, 0.07, (math.cos(a) * 0.165, 0.22 + 0.05 * (i % 2), math.sin(a) * 0.165), blk)
+    ball(sc, "SpotTop", 0.07, (0, 0.39, 0), blk)
+    sc.node("Body", "StaticBody3D")
+    sh = sc.sub("SphereShape3D", radius=0.22)
+    sc.node("Shape", "CollisionShape3D", "Body", shape=sh, transform=xf(0, 0.22, 0))
+simple("SoccerBall", soccer, "scenes/city/special/ball.tscn")
+
+# ---------------- пляжный мяч (полосатый, большой и лёгкий)
+def beachball(sc):
+    cols = [col(0.95, 0.2, 0.2), col(0.98, 0.85, 0.15), col(0.2, 0.55, 0.95), col(0.97, 0.97, 0.97)]
+    ms = [mat(sc, c, 0.4) for c in cols]
+    ball(sc, "Ball", 0.4, (0, 0.4, 0), ms[3])
+    for i in range(3):
+        a = i * math.pi * 2 / 3
+        ball(sc, "Seg%d" % i, 0.16, (math.cos(a) * 0.27, 0.4, math.sin(a) * 0.27), ms[i])
+    sc.node("Body", "StaticBody3D")
+    sh = sc.sub("SphereShape3D", radius=0.4)
+    sc.node("Shape", "CollisionShape3D", "Body", shape=sh, transform=xf(0, 0.4, 0))
+simple("BeachBall", beachball, "scenes/city/special/beachball.tscn")
+print("physics props ok")

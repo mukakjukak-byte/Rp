@@ -1,4 +1,4 @@
-[gd_scene load_steps=199 format=3]
+[gd_scene load_steps=202 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/city_ground.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/parts/cars_Artura.tscn" id="2"]
@@ -160,44 +160,47 @@
 [ext_resource type="PackedScene" path="res://assets/parts/simple_Skyscraper3.tscn" id="158"]
 [ext_resource type="PackedScene" path="res://assets/parts/simple_Skyscraper4.tscn" id="159"]
 [ext_resource type="PackedScene" path="res://assets/parts/simple_Skyscraper5.tscn" id="160"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/bench.tscn" id="161"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_0.tscn" id="162"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_1.tscn" id="163"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_2.tscn" id="164"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_3.tscn" id="165"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_4.tscn" id="166"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/fountain.tscn" id="167"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/gazebo.tscn" id="168"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/hedge.tscn" id="169"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/hill.tscn" id="170"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/hydrant.tscn" id="171"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/kiosk.tscn" id="172"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/monument.tscn" id="173"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/pier.tscn" id="174"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/planter.tscn" id="175"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/pond.tscn" id="176"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/traffic_light.tscn" id="177"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/tvtower.tscn" id="178"]
-[ext_resource type="PackedScene" path="res://scenes/city/special/umbrella.tscn" id="179"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building11_3.tscn" id="180"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building12_4.tscn" id="181"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building13_5.tscn" id="182"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building15_7.tscn" id="183"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building16_8.tscn" id="184"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building18_10.tscn" id="185"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building1_1.tscn" id="186"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building20_13.tscn" id="187"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building2_12.tscn" id="188"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building3_15.tscn" id="189"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building5_17.tscn" id="190"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building7_19.tscn" id="191"]
-[ext_resource type="PackedScene" path="res://assets/parts/town_Building8_20.tscn" id="192"]
-[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_2.tscn" id="193"]
-[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_4.tscn" id="194"]
-[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_5.tscn" id="195"]
-[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_6.tscn" id="196"]
-[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_7.tscn" id="197"]
-[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_9.tscn" id="198"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/ball.tscn" id="161"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/beachball.tscn" id="162"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/bench.tscn" id="163"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_0.tscn" id="164"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_1.tscn" id="165"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_2.tscn" id="166"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_3.tscn" id="167"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/billboard_4.tscn" id="168"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/cone.tscn" id="169"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/fountain.tscn" id="170"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/gazebo.tscn" id="171"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/hedge.tscn" id="172"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/hill.tscn" id="173"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/hydrant.tscn" id="174"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/kiosk.tscn" id="175"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/monument.tscn" id="176"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/pier.tscn" id="177"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/planter.tscn" id="178"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/pond.tscn" id="179"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/traffic_light.tscn" id="180"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/tvtower.tscn" id="181"]
+[ext_resource type="PackedScene" path="res://scenes/city/special/umbrella.tscn" id="182"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building11_3.tscn" id="183"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building12_4.tscn" id="184"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building13_5.tscn" id="185"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building15_7.tscn" id="186"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building16_8.tscn" id="187"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building18_10.tscn" id="188"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building1_1.tscn" id="189"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building20_13.tscn" id="190"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building2_12.tscn" id="191"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building3_15.tscn" id="192"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building5_17.tscn" id="193"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building7_19.tscn" id="194"]
+[ext_resource type="PackedScene" path="res://assets/parts/town_Building8_20.tscn" id="195"]
+[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_2.tscn" id="196"]
+[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_4.tscn" id="197"]
+[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_5.tscn" id="198"]
+[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_6.tscn" id="199"]
+[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_7.tscn" id="200"]
+[ext_resource type="PackedScene" path="res://assets/parts/urban_Building_9.tscn" id="201"]
 
 [node name="City" type="Node3D"]
 
@@ -264,10 +267,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="mega_trashcontainer02_245_1" parent="Props" instance=ExtResource("142")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 45.34, 0.00, 46.30)
 
-[node name="bench_1" parent="Props" instance=ExtResource("161")]
+[node name="bench_1" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 33.62, 0.00, 43.30)
 
-[node name="bench_2" parent="Props" instance=ExtResource("161")]
+[node name="bench_2" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 50.05, 0.00, 43.30)
 
 [node name="Tree_6A_007_1" parent="Trees" instance=ExtResource("147")]
@@ -278,6 +281,9 @@ transform = Transform3D(-0.63818, 0, -0.39399, 0, 0.75000, 0, 0.39399, 0, -0.638
 
 [node name="mega_trashcontainer01_242_1" parent="Props" instance=ExtResource("141")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 50.55, 0.00, 36.67)
+
+[node name="ball_1" parent="Props" instance=ExtResource("161")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 42.34, 0.00, 43.70)
 
 [node name="gr_Residential_2_001_372_1" parent="Buildings" instance=ExtResource("70")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 75.30, 0.00, 28.14)
@@ -321,10 +327,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="mega_trashcontainer02_245_2" parent="Props" instance=ExtResource("142")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 92.34, 0.00, 45.18)
 
-[node name="bench_3" parent="Props" instance=ExtResource("161")]
+[node name="bench_3" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 84.46, 0.00, 42.18)
 
-[node name="bench_4" parent="Props" instance=ExtResource("161")]
+[node name="bench_4" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 93.21, 0.00, 42.18)
 
 [node name="Tree_6A_007_2" parent="Trees" instance=ExtResource("147")]
@@ -336,55 +342,58 @@ transform = Transform3D(0.70232, 0, -0.26315, 0, 0.75000, 0, 0.26315, 0, 0.70232
 [node name="mega_trashcontainer01_242_2" parent="Props" instance=ExtResource("141")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 93.71, 0.00, 37.07)
 
-[node name="gazebo_1" parent="Landmarks" instance=ExtResource("168")]
+[node name="ball_2" parent="Props" instance=ExtResource("161")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 89.34, 0.00, 42.58)
+
+[node name="gazebo_1" parent="Landmarks" instance=ExtResource("171")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 138.00, 0.00, 42.00)
 
-[node name="hedge_1" parent="Props" instance=ExtResource("169")]
+[node name="hedge_1" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 125.00, 0.00, 25.20)
 
-[node name="hedge_2" parent="Props" instance=ExtResource("169")]
+[node name="hedge_2" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 131.00, 0.00, 25.20)
 
-[node name="hedge_3" parent="Props" instance=ExtResource("169")]
+[node name="hedge_3" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 145.00, 0.00, 25.20)
 
-[node name="hedge_4" parent="Props" instance=ExtResource("169")]
+[node name="hedge_4" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 151.00, 0.00, 25.20)
 
-[node name="hedge_5" parent="Props" instance=ExtResource("169")]
+[node name="hedge_5" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 125.00, 0.00, 58.80)
 
-[node name="hedge_6" parent="Props" instance=ExtResource("169")]
+[node name="hedge_6" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 131.00, 0.00, 58.80)
 
-[node name="hedge_7" parent="Props" instance=ExtResource("169")]
+[node name="hedge_7" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 145.00, 0.00, 58.80)
 
-[node name="hedge_8" parent="Props" instance=ExtResource("169")]
+[node name="hedge_8" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 151.00, 0.00, 58.80)
 
-[node name="hedge_9" parent="Props" instance=ExtResource("169")]
+[node name="hedge_9" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 29.00)
 
-[node name="hedge_10" parent="Props" instance=ExtResource("169")]
+[node name="hedge_10" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 35.00)
 
-[node name="hedge_11" parent="Props" instance=ExtResource("169")]
+[node name="hedge_11" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 49.00)
 
-[node name="hedge_12" parent="Props" instance=ExtResource("169")]
+[node name="hedge_12" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 55.00)
 
-[node name="hedge_13" parent="Props" instance=ExtResource("169")]
+[node name="hedge_13" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 29.00)
 
-[node name="hedge_14" parent="Props" instance=ExtResource("169")]
+[node name="hedge_14" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 35.00)
 
-[node name="hedge_15" parent="Props" instance=ExtResource("169")]
+[node name="hedge_15" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 49.00)
 
-[node name="hedge_16" parent="Props" instance=ExtResource("169")]
+[node name="hedge_16" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 55.00)
 
 [node name="Tree_6A_010_4" parent="Trees" instance=ExtResource("148")]
@@ -411,22 +420,22 @@ transform = Transform3D(-0.88060, 0, 0.57187, 0, 1.05000, 0, -0.57187, 0, -0.880
 [node name="Tree_6A_010_8" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.70599, 0, -0.63567, 0, 0.95000, 0, 0.63567, 0, -0.70599, 148.00, 0.00, 46.00)
 
-[node name="bench_5" parent="Props" instance=ExtResource("161")]
+[node name="bench_5" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 138.00, 0.00, 33.00)
 
-[node name="bench_6" parent="Props" instance=ExtResource("161")]
+[node name="bench_6" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 138.00, 0.00, 51.00)
 
-[node name="bench_7" parent="Props" instance=ExtResource("161")]
+[node name="bench_7" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 130.00, 0.00, 42.00)
 
-[node name="bench_8" parent="Props" instance=ExtResource("161")]
+[node name="bench_8" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 146.00, 0.00, 42.00)
 
-[node name="planter_1" parent="Props" instance=ExtResource("175")]
+[node name="planter_1" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 138.00, 0.00, 36.50)
 
-[node name="planter_2" parent="Props" instance=ExtResource("175")]
+[node name="planter_2" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 138.00, 0.00, 47.50)
 
 [node name="Light_01_001_1" parent="Lamps" instance=ExtResource("146")]
@@ -435,10 +444,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="Light_01_001_2" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 143.00, 0.00, 47.00)
 
-[node name="kiosk_1" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_1" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 150.00, 0.00, 56.00)
 
-[node name="umbrella_1" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_1" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 145.00, 0.00, 56.00)
 
 [node name="Cube_019_1" parent="Buildings" instance=ExtResource("32")]
@@ -480,7 +489,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="Tree_6A_007_6" parent="Trees" instance=ExtResource("147")]
 transform = Transform3D(0.65864, 0, -0.23706, 0, 0.70000, 0, 0.23706, 0, 0.65864, 171.50, 0.00, 43.16)
 
-[node name="hedge_17" parent="Props" instance=ExtResource("169")]
+[node name="hedge_17" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 169.00, 0.00, 43.16)
 
 [node name="Cube_023_1" parent="Buildings" instance=ExtResource("36")]
@@ -498,46 +507,46 @@ transform = Transform3D(0.18620, 0, -0.82730, 0, 0.84800, 0, 0.82730, 0, 0.18620
 [node name="Tree_6A_010_10" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.81449, 0, 0.41030, 0, 0.91200, 0, -0.41030, 0, -0.81449, 193.79, 0.00, 49.36)
 
-[node name="hedge_18" parent="Props" instance=ExtResource("169")]
+[node name="hedge_18" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 185.81, 0.00, 41.83)
 
-[node name="bench_9" parent="Props" instance=ExtResource("161")]
+[node name="bench_9" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 183.81, 0.00, 44.53)
 
-[node name="bench_10" parent="Props" instance=ExtResource("161")]
+[node name="bench_10" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 187.81, 0.00, 44.53)
 
-[node name="planter_3" parent="Props" instance=ExtResource("175")]
+[node name="planter_3" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 185.81, 0.00, 35.76)
 
-[node name="planter_4" parent="Props" instance=ExtResource("175")]
+[node name="planter_4" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 185.81, 0.00, 50.89)
 
-[node name="urban_Building_4_1" parent="Buildings" instance=ExtResource("194")]
+[node name="urban_Building_4_1" parent="Buildings" instance=ExtResource("197")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 221.69, 0.00, 28.64)
 
-[node name="urban_Building_2_1" parent="Buildings" instance=ExtResource("193")]
+[node name="urban_Building_2_1" parent="Buildings" instance=ExtResource("196")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 234.00, 0.00, 28.89)
 
-[node name="urban_Building_6_1" parent="Buildings" instance=ExtResource("196")]
+[node name="urban_Building_6_1" parent="Buildings" instance=ExtResource("199")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 246.31, 0.00, 28.64)
 
-[node name="urban_Building_5_1" parent="Buildings" instance=ExtResource("195")]
+[node name="urban_Building_5_1" parent="Buildings" instance=ExtResource("198")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 221.69, 0.00, 55.36)
 
 [node name="Tree_6A_007_9" parent="Trees" instance=ExtResource("147")]
 transform = Transform3D(-0.18023, 0, -0.67640, 0, 0.70000, 0, 0.67640, 0, -0.18023, 233.34, 0.00, 56.50)
 
-[node name="hedge_19" parent="Props" instance=ExtResource("169")]
+[node name="hedge_19" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 233.34, 0.00, 59.00)
 
-[node name="urban_Building_7_1" parent="Buildings" instance=ExtResource("197")]
+[node name="urban_Building_7_1" parent="Buildings" instance=ExtResource("200")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 245.66, 0.00, 54.11)
 
-[node name="urban_Building_9_1" parent="Buildings" instance=ExtResource("198")]
+[node name="urban_Building_9_1" parent="Buildings" instance=ExtResource("201")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 247.26, 0.00, 40.99)
 
-[node name="urban_Building_4_2" parent="Buildings" instance=ExtResource("194")]
+[node name="urban_Building_4_2" parent="Buildings" instance=ExtResource("197")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 220.65, 0.00, 41.00)
 
 [node name="mega_playground_slide_251_3" parent="Props" instance=ExtResource("138")]
@@ -552,10 +561,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="mega_trashcontainer02_245_3" parent="Props" instance=ExtResource("142")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 237.41, 0.00, 44.00)
 
-[node name="bench_11" parent="Props" instance=ExtResource("161")]
+[node name="bench_11" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 227.79, 0.00, 41.00)
 
-[node name="bench_12" parent="Props" instance=ExtResource("161")]
+[node name="bench_12" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 240.02, 0.00, 41.00)
 
 [node name="Tree_6A_007_10" parent="Trees" instance=ExtResource("147")]
@@ -566,6 +575,9 @@ transform = Transform3D(0.74998, 0, -0.00589, 0, 0.75000, 0, 0.00589, 0, 0.74998
 
 [node name="mega_trashcontainer01_242_3" parent="Props" instance=ExtResource("141")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 240.52, 0.00, 35.78)
+
+[node name="ball_3" parent="Props" instance=ExtResource("161")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 234.41, 0.00, 41.40)
 
 [node name="Cube_016_1" parent="Buildings" instance=ExtResource("29")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 267.58, 0.00, 28.08)
@@ -597,7 +609,7 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000
 [node name="Tree_6A_007_11" parent="Trees" instance=ExtResource("147")]
 transform = Transform3D(0.24119, 0, -0.65713, 0, 0.70000, 0, 0.65713, 0, 0.24119, 296.50, 0.00, 43.61)
 
-[node name="hedge_20" parent="Props" instance=ExtResource("169")]
+[node name="hedge_20" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 0.80833, 0, 0.80833, 0, -0.80833, 0, 0.00000, 299.00, 0.00, 43.61)
 
 [node name="Cube_016_2" parent="Buildings" instance=ExtResource("29")]
@@ -624,19 +636,19 @@ transform = Transform3D(-0.46978, 0, -0.70598, 0, 0.84800, 0, 0.70598, 0, -0.469
 [node name="Tree_6A_010_13" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.85421, 0, 0.31949, 0, 0.91200, 0, -0.31949, 0, 0.85421, 287.51, 0.00, 49.34)
 
-[node name="hedge_21" parent="Props" instance=ExtResource("169")]
+[node name="hedge_21" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 280.69, 0.00, 42.42)
 
-[node name="bench_13" parent="Props" instance=ExtResource("161")]
+[node name="bench_13" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 278.69, 0.00, 45.12)
 
-[node name="bench_14" parent="Props" instance=ExtResource("161")]
+[node name="bench_14" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 282.69, 0.00, 45.12)
 
-[node name="planter_5" parent="Props" instance=ExtResource("175")]
+[node name="planter_5" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 280.69, 0.00, 37.39)
 
-[node name="planter_6" parent="Props" instance=ExtResource("175")]
+[node name="planter_6" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 280.69, 0.00, 50.45)
 
 [node name="mega_a001_23_1" parent="Buildings" instance=ExtResource("85")]
@@ -683,6 +695,15 @@ transform = Transform3D(-0.69988, 0, -0.01301, 0, 0.70000, 0, 0.01301, 0, -0.699
 
 [node name="Tree_6A_010_14" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.52447, 0, 0.46361, 0, 0.70000, 0, -0.46361, 0, -0.52447, 45.29, 0.00, 89.34)
+
+[node name="cone_1" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 39.80, 0.00, 89.34)
+
+[node name="cone_2" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 41.00, 0.00, 89.34)
+
+[node name="cone_3" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 42.20, 0.00, 89.34)
 
 [node name="simple_Apartment1_1" parent="Buildings" instance=ExtResource("151")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 75.00, 0.00, 74.56)
@@ -738,19 +759,19 @@ transform = Transform3D(-0.83114, 0, 0.16826, 0, 0.84800, 0, -0.16826, 0, -0.831
 [node name="Tree_6A_010_17" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.59886, 0, -0.68783, 0, 0.91200, 0, 0.68783, 0, 0.59886, 96.01, 0.00, 98.06)
 
-[node name="hedge_22" parent="Props" instance=ExtResource("169")]
+[node name="hedge_22" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 89.22, 0.00, 90.35)
 
-[node name="bench_15" parent="Props" instance=ExtResource("161")]
+[node name="bench_15" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 87.22, 0.00, 93.05)
 
-[node name="bench_16" parent="Props" instance=ExtResource("161")]
+[node name="bench_16" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 91.22, 0.00, 93.05)
 
-[node name="planter_7" parent="Props" instance=ExtResource("175")]
+[node name="planter_7" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 89.22, 0.00, 84.00)
 
-[node name="planter_8" parent="Props" instance=ExtResource("175")]
+[node name="planter_8" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 89.22, 0.00, 99.70)
 
 [node name="msk_building_001_1" parent="Buildings" instance=ExtResource("143")]
@@ -771,31 +792,31 @@ transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.000
 [node name="Cube_028_2" parent="Buildings" instance=ExtResource("41")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 122.83, 0.00, 92.73)
 
-[node name="kiosk_2" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_2" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 130.62, 0.00, 89.23)
 
-[node name="umbrella_2" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_2" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 130.62, 0.00, 96.23)
 
-[node name="bench_17" parent="Props" instance=ExtResource("161")]
+[node name="bench_17" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.82, 0.00, 96.23)
 
-[node name="kiosk_3" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_3" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 137.62, 0.00, 89.23)
 
-[node name="umbrella_3" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_3" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 137.62, 0.00, 96.23)
 
-[node name="bench_18" parent="Props" instance=ExtResource("161")]
+[node name="bench_18" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 139.82, 0.00, 96.23)
 
-[node name="kiosk_4" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_4" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 144.62, 0.00, 89.23)
 
-[node name="umbrella_4" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_4" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 144.62, 0.00, 96.23)
 
-[node name="bench_19" parent="Props" instance=ExtResource("161")]
+[node name="bench_19" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 146.82, 0.00, 96.23)
 
 [node name="Cube_011_1" parent="Buildings" instance=ExtResource("24")]
@@ -846,13 +867,13 @@ transform = Transform3D(-0.83466, 0, 0.14981, 0, 0.84800, 0, -0.14981, 0, -0.834
 [node name="Tree_6A_010_20" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.04637, 0, -0.91082, 0, 0.91200, 0, 0.91082, 0, -0.04637, 192.49, 0.00, 96.80)
 
-[node name="hedge_23" parent="Props" instance=ExtResource("169")]
+[node name="hedge_23" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 186.31, 0.00, 91.49)
 
-[node name="bench_20" parent="Props" instance=ExtResource("161")]
+[node name="bench_20" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 184.31, 0.00, 94.19)
 
-[node name="bench_21" parent="Props" instance=ExtResource("161")]
+[node name="bench_21" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 188.31, 0.00, 94.19)
 
 [node name="Cube_020_1" parent="Buildings" instance=ExtResource("33")]
@@ -918,7 +939,7 @@ transform = Transform3D(0.77420, 0, -0.20152, 0, 0.80000, 0, 0.20152, 0, 0.77420
 [node name="Tree_6A_010_21" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.00963, 0, -0.79994, 0, 0.80000, 0, 0.79994, 0, 0.00963, 242.59, 0.00, 92.26)
 
-[node name="bench_22" parent="Props" instance=ExtResource("161")]
+[node name="bench_22" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 233.87, 0.00, 92.26)
 
 [node name="Cube_011_2" parent="Buildings" instance=ExtResource("24")]
@@ -963,64 +984,64 @@ transform = Transform3D(0.80268, 0, 0.27353, 0, 0.84800, 0, -0.27353, 0, 0.80268
 [node name="Tree_6A_010_23" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.87199, 0, 0.26718, 0, 0.91200, 0, -0.26718, 0, -0.87199, 287.51, 0.00, 95.02)
 
-[node name="hedge_24" parent="Props" instance=ExtResource("169")]
+[node name="hedge_24" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 280.69, 0.00, 90.38)
 
-[node name="bench_23" parent="Props" instance=ExtResource("161")]
+[node name="bench_23" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 278.69, 0.00, 93.08)
 
-[node name="bench_24" parent="Props" instance=ExtResource("161")]
+[node name="bench_24" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 282.69, 0.00, 93.08)
 
-[node name="pond_1" parent="Landmarks" instance=ExtResource("176")]
+[node name="pond_1" parent="Landmarks" instance=ExtResource("179")]
 transform = Transform3D(1.15000, 0, 0.00000, 0, 1.15000, 0, -0.00000, 0, 1.15000, 42.00, 0.00, 138.00)
 
-[node name="hedge_25" parent="Props" instance=ExtResource("169")]
+[node name="hedge_25" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 29.00, 0.00, 121.20)
 
-[node name="hedge_26" parent="Props" instance=ExtResource("169")]
+[node name="hedge_26" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 35.00, 0.00, 121.20)
 
-[node name="hedge_27" parent="Props" instance=ExtResource("169")]
+[node name="hedge_27" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 49.00, 0.00, 121.20)
 
-[node name="hedge_28" parent="Props" instance=ExtResource("169")]
+[node name="hedge_28" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 55.00, 0.00, 121.20)
 
-[node name="hedge_29" parent="Props" instance=ExtResource("169")]
+[node name="hedge_29" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 29.00, 0.00, 154.80)
 
-[node name="hedge_30" parent="Props" instance=ExtResource("169")]
+[node name="hedge_30" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 35.00, 0.00, 154.80)
 
-[node name="hedge_31" parent="Props" instance=ExtResource("169")]
+[node name="hedge_31" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 49.00, 0.00, 154.80)
 
-[node name="hedge_32" parent="Props" instance=ExtResource("169")]
+[node name="hedge_32" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 55.00, 0.00, 154.80)
 
-[node name="hedge_33" parent="Props" instance=ExtResource("169")]
+[node name="hedge_33" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 25.20, 0.00, 125.00)
 
-[node name="hedge_34" parent="Props" instance=ExtResource("169")]
+[node name="hedge_34" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 25.20, 0.00, 131.00)
 
-[node name="hedge_35" parent="Props" instance=ExtResource("169")]
+[node name="hedge_35" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 25.20, 0.00, 145.00)
 
-[node name="hedge_36" parent="Props" instance=ExtResource("169")]
+[node name="hedge_36" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 25.20, 0.00, 151.00)
 
-[node name="hedge_37" parent="Props" instance=ExtResource("169")]
+[node name="hedge_37" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 58.80, 0.00, 125.00)
 
-[node name="hedge_38" parent="Props" instance=ExtResource("169")]
+[node name="hedge_38" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 58.80, 0.00, 131.00)
 
-[node name="hedge_39" parent="Props" instance=ExtResource("169")]
+[node name="hedge_39" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 58.80, 0.00, 145.00)
 
-[node name="hedge_40" parent="Props" instance=ExtResource("169")]
+[node name="hedge_40" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 58.80, 0.00, 151.00)
 
 [node name="Tree_6A_007_26" parent="Trees" instance=ExtResource("147")]
@@ -1047,16 +1068,16 @@ transform = Transform3D(0.95162, 0, -0.44375, 0, 1.05000, 0, 0.44375, 0, 0.95162
 [node name="Tree_6A_007_30" parent="Trees" instance=ExtResource("147")]
 transform = Transform3D(1.01881, 0, -0.25402, 0, 1.05000, 0, 0.25402, 0, 1.01881, 42.00, 0.00, 152.00)
 
-[node name="bench_25" parent="Props" instance=ExtResource("161")]
+[node name="bench_25" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 42.00, 0.00, 129.00)
 
-[node name="bench_26" parent="Props" instance=ExtResource("161")]
+[node name="bench_26" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 42.00, 0.00, 147.00)
 
-[node name="bench_27" parent="Props" instance=ExtResource("161")]
+[node name="bench_27" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 33.00, 0.00, 138.00)
 
-[node name="bench_28" parent="Props" instance=ExtResource("161")]
+[node name="bench_28" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 51.00, 0.00, 138.00)
 
 [node name="Light_01_001_3" parent="Lamps" instance=ExtResource("146")]
@@ -1071,7 +1092,7 @@ transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.000
 [node name="Tree_6A_010_27" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.16472, 0, -0.68034, 0, 0.70000, 0, 0.68034, 0, -0.16472, 86.97, 0.00, 123.50)
 
-[node name="hedge_41" parent="Props" instance=ExtResource("169")]
+[node name="hedge_41" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 86.97, 0.00, 121.00)
 
 [node name="mega_a014_36_1" parent="Buildings" instance=ExtResource("94")]
@@ -1104,10 +1125,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="mega_trashcontainer02_245_4" parent="Props" instance=ExtResource("142")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 94.63, 0.00, 143.50)
 
-[node name="bench_29" parent="Props" instance=ExtResource("161")]
+[node name="bench_29" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 84.90, 0.00, 140.50)
 
-[node name="bench_30" parent="Props" instance=ExtResource("161")]
+[node name="bench_30" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 97.36, 0.00, 140.50)
 
 [node name="Tree_6A_007_31" parent="Trees" instance=ExtResource("147")]
@@ -1119,13 +1140,16 @@ transform = Transform3D(-0.55003, 0, 0.50987, 0, 0.75000, 0, -0.50987, 0, -0.550
 [node name="mega_trashcontainer01_242_4" parent="Props" instance=ExtResource("141")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 97.86, 0.00, 135.16)
 
-[node name="monument_1" parent="Landmarks" instance=ExtResource("173")]
+[node name="ball_4" parent="Props" instance=ExtResource("161")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 91.63, 0.00, 140.91)
+
+[node name="monument_1" parent="Landmarks" instance=ExtResource("176")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 162.00, 0.00, 132.00)
 
-[node name="fountain_1" parent="Landmarks" instance=ExtResource("167")]
+[node name="fountain_1" parent="Landmarks" instance=ExtResource("170")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 137.00, 0.00, 139.00)
 
-[node name="fountain_2" parent="Landmarks" instance=ExtResource("167")]
+[node name="fountain_2" parent="Landmarks" instance=ExtResource("170")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 187.00, 0.00, 139.00)
 
 [node name="Tree_6A_010_29" parent="Trees" instance=ExtResource("148")]
@@ -1164,40 +1188,40 @@ transform = Transform3D(-0.17996, 0, 0.77950, 0, 0.80000, 0, -0.77950, 0, -0.179
 [node name="Tree_6A_010_37" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.26045, 0, 0.75641, 0, 0.80000, 0, -0.75641, 0, -0.26045, 201.00, 0.00, 152.00)
 
-[node name="bench_31" parent="Props" instance=ExtResource("161")]
+[node name="bench_31" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, 0.70711, 142.30, 0.00, 144.30)
 
-[node name="bench_32" parent="Props" instance=ExtResource("161")]
+[node name="bench_32" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, 0.70711, 142.30, 0.00, 133.70)
 
-[node name="bench_33" parent="Props" instance=ExtResource("161")]
+[node name="bench_33" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, 131.70, 0.00, 133.70)
 
-[node name="bench_34" parent="Props" instance=ExtResource("161")]
+[node name="bench_34" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, -0.70711, 131.70, 0.00, 144.30)
 
-[node name="bench_35" parent="Props" instance=ExtResource("161")]
+[node name="bench_35" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, 0.70711, 192.30, 0.00, 144.30)
 
-[node name="bench_36" parent="Props" instance=ExtResource("161")]
+[node name="bench_36" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, 0.70711, 192.30, 0.00, 133.70)
 
-[node name="bench_37" parent="Props" instance=ExtResource("161")]
+[node name="bench_37" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, 181.70, 0.00, 133.70)
 
-[node name="bench_38" parent="Props" instance=ExtResource("161")]
+[node name="bench_38" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-0.70711, 0, -0.70711, 0, 1.00000, 0, 0.70711, 0, -0.70711, 181.70, 0.00, 144.30)
 
-[node name="planter_9" parent="Props" instance=ExtResource("175")]
+[node name="planter_9" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 150.00, 0.00, 146.00)
 
-[node name="planter_10" parent="Props" instance=ExtResource("175")]
+[node name="planter_10" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 174.00, 0.00, 146.00)
 
-[node name="planter_11" parent="Props" instance=ExtResource("175")]
+[node name="planter_11" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 128.00, 0.00, 146.00)
 
-[node name="planter_12" parent="Props" instance=ExtResource("175")]
+[node name="planter_12" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 196.00, 0.00, 146.00)
 
 [node name="Light_01_001_5" parent="Lamps" instance=ExtResource("146")]
@@ -1218,19 +1242,19 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000
 [node name="Light_01_001_10" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 196.00, 0.00, 132.00)
 
-[node name="kiosk_5" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_5" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 128.00, 0.00, 153.00)
 
-[node name="kiosk_6" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_6" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 196.00, 0.00, 153.00)
 
-[node name="umbrella_5" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_5" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 133.00, 0.00, 153.00)
 
-[node name="umbrella_6" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_6" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 191.00, 0.00, 153.00)
 
-[node name="billboard_0_1" parent="Props" instance=ExtResource("162")]
+[node name="billboard_0_1" parent="Props" instance=ExtResource("164")]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, 202.50, 0.00, 154.50)
 
 [node name="Cube_015_1" parent="Buildings" instance=ExtResource("28")]
@@ -1260,10 +1284,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="simple_Skyscraper2_3" parent="Buildings" instance=ExtResource("157")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 249.31, 0.00, 152.81)
 
-[node name="town_Building1_1_1" parent="Buildings" instance=ExtResource("186")]
+[node name="town_Building1_1_1" parent="Buildings" instance=ExtResource("189")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 246.97, 0.00, 142.84)
 
-[node name="town_Building7_19_1" parent="Buildings" instance=ExtResource("191")]
+[node name="town_Building7_19_1" parent="Buildings" instance=ExtResource("194")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 220.02, 0.00, 142.84)
 
 [node name="icity_tenda_005_1" parent="Buildings" instance=ExtResource("82")]
@@ -1308,40 +1332,40 @@ transform = Transform3D(-0.83772, 0, -0.13165, 0, 0.84800, 0, 0.13165, 0, -0.837
 [node name="Tree_6A_010_39" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.58286, 0, 0.70144, 0, 0.91200, 0, -0.70144, 0, 0.58286, 290.28, 0.00, 140.90)
 
-[node name="hedge_42" parent="Props" instance=ExtResource("169")]
+[node name="hedge_42" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 282.42, 0.00, 136.50)
 
-[node name="bench_39" parent="Props" instance=ExtResource("161")]
+[node name="bench_39" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 280.42, 0.00, 139.20)
 
-[node name="bench_40" parent="Props" instance=ExtResource("161")]
+[node name="bench_40" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 284.42, 0.00, 139.20)
 
-[node name="town_Building12_4_1" parent="Buildings" instance=ExtResource("181")]
+[node name="town_Building12_4_1" parent="Buildings" instance=ExtResource("184")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 28.86, 0.00, 175.28)
 
-[node name="town_Building3_15_1" parent="Buildings" instance=ExtResource("189")]
+[node name="town_Building3_15_1" parent="Buildings" instance=ExtResource("192")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 40.09, 0.00, 172.54)
 
-[node name="town_Building11_3_1" parent="Buildings" instance=ExtResource("180")]
+[node name="town_Building11_3_1" parent="Buildings" instance=ExtResource("183")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 53.23, 0.00, 173.81)
 
-[node name="town_Building15_7_1" parent="Buildings" instance=ExtResource("183")]
+[node name="town_Building15_7_1" parent="Buildings" instance=ExtResource("186")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 28.38, 0.00, 199.69)
 
 [node name="Tree_6A_010_40" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.22608, 0, -0.66249, 0, 0.70000, 0, 0.66249, 0, -0.22608, 34.75, 0.00, 200.50)
 
-[node name="town_Building13_5_1" parent="Buildings" instance=ExtResource("182")]
+[node name="town_Building13_5_1" parent="Buildings" instance=ExtResource("185")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 41.40, 0.00, 197.91)
 
 [node name="Tree_6A_010_41" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.64401, 0, 0.27433, 0, 0.70000, 0, -0.27433, 0, 0.64401, 48.04, 0.00, 200.50)
 
-[node name="town_Building20_13_1" parent="Buildings" instance=ExtResource("187")]
+[node name="town_Building20_13_1" parent="Buildings" instance=ExtResource("190")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 55.01, 0.00, 199.60)
 
-[node name="town_Building18_10_1" parent="Buildings" instance=ExtResource("185")]
+[node name="town_Building18_10_1" parent="Buildings" instance=ExtResource("188")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 54.72, 0.00, 187.19)
 
 [node name="Tree_6A_007_37" parent="Trees" instance=ExtResource("147")]
@@ -1356,13 +1380,13 @@ transform = Transform3D(0.30097, 0, -0.79279, 0, 0.84800, 0, 0.79279, 0, 0.30097
 [node name="Tree_6A_010_43" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.67441, 0, 0.61393, 0, 0.91200, 0, -0.61393, 0, -0.67441, 44.63, 0.00, 189.67)
 
-[node name="hedge_43" parent="Props" instance=ExtResource("169")]
+[node name="hedge_43" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.97, 0.00, 185.69)
 
-[node name="bench_41" parent="Props" instance=ExtResource("161")]
+[node name="bench_41" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 34.97, 0.00, 188.39)
 
-[node name="bench_42" parent="Props" instance=ExtResource("161")]
+[node name="bench_42" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 38.97, 0.00, 188.39)
 
 [node name="gr_Modern_Office_001_42_1" parent="Buildings" instance=ExtResource("67")]
@@ -1455,10 +1479,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="simple_Skyscraper4_5" parent="Buildings" instance=ExtResource("159")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 201.80, 0.00, 201.30)
 
-[node name="town_Building8_20_1" parent="Buildings" instance=ExtResource("192")]
+[node name="town_Building8_20_1" parent="Buildings" instance=ExtResource("195")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 197.69, 0.00, 186.00)
 
-[node name="town_Building2_12_1" parent="Buildings" instance=ExtResource("188")]
+[node name="town_Building2_12_1" parent="Buildings" instance=ExtResource("191")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 173.56, 0.00, 186.00)
 
 [node name="Cube_013_1" parent="Buildings" instance=ExtResource("26")]
@@ -1544,6 +1568,15 @@ transform = Transform3D(0.52395, 0, -0.46420, 0, 0.70000, 0, 0.46420, 0, 0.52395
 
 [node name="Tree_6A_010_47" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.28539, 0, -0.63918, 0, 0.70000, 0, 0.63918, 0, 0.28539, 243.35, 0.00, 190.01)
+
+[node name="cone_4" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 232.75, 0.00, 190.01)
+
+[node name="cone_5" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 233.95, 0.00, 190.01)
+
+[node name="cone_6" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 235.15, 0.00, 190.01)
 
 [node name="mega_c002_47_1" parent="Buildings" instance=ExtResource("100")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 270.17, 0.00, 172.84)
@@ -1677,7 +1710,7 @@ transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.000
 [node name="cars_Artura_2" parent="Vehicles" instance=ExtResource("2")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 50.05, 0.00, 238.95)
 
-[node name="billboard_3_1" parent="Props" instance=ExtResource("165")]
+[node name="billboard_3_1" parent="Props" instance=ExtResource("167")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 41.95, 0.00, 234.34)
 
 [node name="gr_Commercial_1_1_1" parent="Buildings" instance=ExtResource("62")]
@@ -1758,19 +1791,19 @@ transform = Transform3D(-0.19509, 0, -0.82525, 0, 0.84800, 0, 0.82525, 0, -0.195
 [node name="Tree_6A_010_51" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.52810, 0, 0.74354, 0, 0.91200, 0, -0.74354, 0, -0.52810, 145.73, 0.00, 241.23)
 
-[node name="hedge_44" parent="Props" instance=ExtResource("169")]
+[node name="hedge_44" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 137.77, 0.00, 233.50)
 
-[node name="bench_43" parent="Props" instance=ExtResource("161")]
+[node name="bench_43" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 135.77, 0.00, 236.19)
 
-[node name="bench_44" parent="Props" instance=ExtResource("161")]
+[node name="bench_44" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 139.77, 0.00, 236.19)
 
-[node name="planter_13" parent="Props" instance=ExtResource("175")]
+[node name="planter_13" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 137.77, 0.00, 227.10)
 
-[node name="planter_14" parent="Props" instance=ExtResource("175")]
+[node name="planter_14" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 137.77, 0.00, 242.89)
 
 [node name="Plane_5" parent="Vehicles" instance=ExtResource("58")]
@@ -1785,16 +1818,16 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="Plane_8" parent="Vehicles" instance=ExtResource("58")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 144.00, 0.00, 213.30)
 
-[node name="town_Building16_8_1" parent="Buildings" instance=ExtResource("184")]
+[node name="town_Building16_8_1" parent="Buildings" instance=ExtResource("187")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 173.01, 0.00, 223.28)
 
-[node name="town_Building5_17_1" parent="Buildings" instance=ExtResource("190")]
+[node name="town_Building5_17_1" parent="Buildings" instance=ExtResource("193")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 182.47, 0.00, 218.87)
 
-[node name="town_Building7_19_2" parent="Buildings" instance=ExtResource("191")]
+[node name="town_Building7_19_2" parent="Buildings" instance=ExtResource("194")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 190.98, 0.00, 220.02)
 
-[node name="town_Building7_19_3" parent="Buildings" instance=ExtResource("191")]
+[node name="town_Building7_19_3" parent="Buildings" instance=ExtResource("194")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 199.95, 0.00, 220.02)
 
 [node name="mega_a007_29_2" parent="Buildings" instance=ExtResource("89")]
@@ -1809,7 +1842,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="mega_c027_73_1" parent="Buildings" instance=ExtResource("114")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 198.15, 0.00, 235.43)
 
-[node name="town_Building1_1_2" parent="Buildings" instance=ExtResource("186")]
+[node name="town_Building1_1_2" parent="Buildings" instance=ExtResource("189")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 173.03, 0.00, 235.43)
 
 [node name="Tree_6A_007_48" parent="Trees" instance=ExtResource("147")]
@@ -1824,7 +1857,7 @@ transform = Transform3D(0.58270, 0, -0.61609, 0, 0.84800, 0, 0.61609, 0, 0.58270
 [node name="Tree_6A_010_53" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.04888, 0, -0.91069, 0, 0.91200, 0, 0.91069, 0, -0.04888, 189.42, 0.00, 238.05)
 
-[node name="bench_45" parent="Props" instance=ExtResource("161")]
+[node name="bench_45" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 185.18, 0.00, 235.43)
 
 [node name="Cube_018_1" parent="Buildings" instance=ExtResource("31")]
@@ -1851,7 +1884,7 @@ transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000
 [node name="Tree_6A_007_50" parent="Trees" instance=ExtResource("147")]
 transform = Transform3D(-0.08173, 0, -0.69521, 0, 0.70000, 0, 0.69521, 0, -0.08173, 248.50, 0.00, 235.34)
 
-[node name="hedge_45" parent="Props" instance=ExtResource("169")]
+[node name="hedge_45" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 251.00, 0.00, 235.34)
 
 [node name="Cube_029_11" parent="Buildings" instance=ExtResource("42")]
@@ -1863,7 +1896,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="Tree_6A_007_51" parent="Trees" instance=ExtResource("147")]
 transform = Transform3D(0.00360, 0, -0.69999, 0, 0.70000, 0, 0.69999, 0, 0.00360, 219.50, 0.00, 235.34)
 
-[node name="hedge_46" parent="Props" instance=ExtResource("169")]
+[node name="hedge_46" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 217.00, 0.00, 235.34)
 
 [node name="Cube_028_11" parent="Buildings" instance=ExtResource("41")]
@@ -1907,6 +1940,15 @@ transform = Transform3D(-0.13171, 0, 0.68750, 0, 0.70000, 0, -0.68750, 0, -0.131
 
 [node name="Tree_6A_010_54" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.16407, 0, 0.68050, 0, 0.70000, 0, -0.68050, 0, 0.16407, 243.45, 0.00, 235.34)
+
+[node name="cone_7" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 232.85, 0.00, 235.34)
+
+[node name="cone_8" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 234.05, 0.00, 235.34)
+
+[node name="cone_9" parent="Props" instance=ExtResource("169")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 235.25, 0.00, 235.34)
 
 [node name="Cube_042_1" parent="Props" instance=ExtResource("52")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 266.00, 0.00, 221.50)
@@ -2424,19 +2466,19 @@ transform = Transform3D(-0.44293, 0, 0.72313, 0, 0.84800, 0, -0.72313, 0, -0.442
 [node name="Tree_6A_010_56" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.68741, 0, -0.59934, 0, 0.91200, 0, 0.59934, 0, 0.68741, 49.35, 0.00, 288.44)
 
-[node name="hedge_47" parent="Props" instance=ExtResource("169")]
+[node name="hedge_47" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 41.82, 0.00, 280.18)
 
-[node name="bench_46" parent="Props" instance=ExtResource("161")]
+[node name="bench_46" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 39.82, 0.00, 282.88)
 
-[node name="bench_47" parent="Props" instance=ExtResource("161")]
+[node name="bench_47" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 43.82, 0.00, 282.88)
 
-[node name="planter_15" parent="Props" instance=ExtResource("175")]
+[node name="planter_15" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 41.82, 0.00, 272.91)
 
-[node name="planter_16" parent="Props" instance=ExtResource("175")]
+[node name="planter_16" parent="Props" instance=ExtResource("178")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 41.82, 0.00, 290.45)
 
 [node name="mega_dh007_180_2" parent="Buildings" instance=ExtResource("126")]
@@ -2487,10 +2529,10 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="mega_trashcontainer02_245_5" parent="Props" instance=ExtResource("142")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 94.55, 0.00, 285.31)
 
-[node name="bench_48" parent="Props" instance=ExtResource("161")]
+[node name="bench_48" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 85.17, 0.00, 282.31)
 
-[node name="bench_49" parent="Props" instance=ExtResource("161")]
+[node name="bench_49" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 96.92, 0.00, 282.31)
 
 [node name="Tree_6A_007_56" parent="Trees" instance=ExtResource("147")]
@@ -2502,55 +2544,58 @@ transform = Transform3D(0.03389, 0, -0.74923, 0, 0.75000, 0, 0.74923, 0, 0.03389
 [node name="mega_trashcontainer01_242_5" parent="Props" instance=ExtResource("141")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 97.42, 0.00, 274.06)
 
-[node name="tvtower_1" parent="Landmarks" instance=ExtResource("178")]
+[node name="ball_5" parent="Props" instance=ExtResource("161")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 91.55, 0.00, 282.70)
+
+[node name="tvtower_1" parent="Landmarks" instance=ExtResource("181")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 138.00, 0.00, 282.00)
 
-[node name="hedge_48" parent="Props" instance=ExtResource("169")]
+[node name="hedge_48" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 125.00, 0.00, 265.20)
 
-[node name="hedge_49" parent="Props" instance=ExtResource("169")]
+[node name="hedge_49" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 131.00, 0.00, 265.20)
 
-[node name="hedge_50" parent="Props" instance=ExtResource("169")]
+[node name="hedge_50" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 145.00, 0.00, 265.20)
 
-[node name="hedge_51" parent="Props" instance=ExtResource("169")]
+[node name="hedge_51" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 151.00, 0.00, 265.20)
 
-[node name="hedge_52" parent="Props" instance=ExtResource("169")]
+[node name="hedge_52" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 125.00, 0.00, 298.80)
 
-[node name="hedge_53" parent="Props" instance=ExtResource("169")]
+[node name="hedge_53" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 131.00, 0.00, 298.80)
 
-[node name="hedge_54" parent="Props" instance=ExtResource("169")]
+[node name="hedge_54" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 145.00, 0.00, 298.80)
 
-[node name="hedge_55" parent="Props" instance=ExtResource("169")]
+[node name="hedge_55" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 151.00, 0.00, 298.80)
 
-[node name="hedge_56" parent="Props" instance=ExtResource("169")]
+[node name="hedge_56" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 269.00)
 
-[node name="hedge_57" parent="Props" instance=ExtResource("169")]
+[node name="hedge_57" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 275.00)
 
-[node name="hedge_58" parent="Props" instance=ExtResource("169")]
+[node name="hedge_58" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 289.00)
 
-[node name="hedge_59" parent="Props" instance=ExtResource("169")]
+[node name="hedge_59" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 121.20, 0.00, 295.00)
 
-[node name="hedge_60" parent="Props" instance=ExtResource("169")]
+[node name="hedge_60" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 269.00)
 
-[node name="hedge_61" parent="Props" instance=ExtResource("169")]
+[node name="hedge_61" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 275.00)
 
-[node name="hedge_62" parent="Props" instance=ExtResource("169")]
+[node name="hedge_62" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 289.00)
 
-[node name="hedge_63" parent="Props" instance=ExtResource("169")]
+[node name="hedge_63" parent="Props" instance=ExtResource("172")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 154.80, 0.00, 295.00)
 
 [node name="Tree_6A_007_57" parent="Trees" instance=ExtResource("147")]
@@ -2574,16 +2619,16 @@ transform = Transform3D(0.09408, 0, 0.89507, 0, 0.90000, 0, -0.89507, 0, 0.09408
 [node name="Tree_6A_010_60" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.70921, 0, 0.55410, 0, 0.90000, 0, -0.55410, 0, 0.70921, 138.00, 0.00, 292.00)
 
-[node name="bench_50" parent="Props" instance=ExtResource("161")]
+[node name="bench_50" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 138.00, 0.00, 272.00)
 
-[node name="bench_51" parent="Props" instance=ExtResource("161")]
+[node name="bench_51" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 129.00, 0.00, 282.00)
 
-[node name="bench_52" parent="Props" instance=ExtResource("161")]
+[node name="bench_52" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 147.00, 0.00, 282.00)
 
-[node name="billboard_4_1" parent="Props" instance=ExtResource("166")]
+[node name="billboard_4_1" parent="Props" instance=ExtResource("168")]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, 122.50, 0.00, 266.00)
 
 [node name="gr_Residential_7_001_374_3" parent="Buildings" instance=ExtResource("74")]
@@ -2664,7 +2709,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Mercedes_2" parent="Vehicles" instance=ExtResource("10")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 15.30)
 
-[node name="hydrant_1" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_1" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 23.00)
 
 [node name="Light_01_001_14" parent="Lamps" instance=ExtResource("146")]
@@ -2706,7 +2751,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ferrari_001_3" parent="Vehicles" instance=ExtResource("5")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 15.30)
 
-[node name="hydrant_2" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_2" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 23.00)
 
 [node name="Can_1" parent="Props" instance=ExtResource("145")]
@@ -2751,7 +2796,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Mercedes_001_3" parent="Vehicles" instance=ExtResource("11")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 15.30)
 
-[node name="hydrant_3" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_3" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 23.00)
 
 [node name="Light_01_001_26" parent="Lamps" instance=ExtResource("146")]
@@ -2796,7 +2841,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Artura_001_3" parent="Vehicles" instance=ExtResource("3")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 63.30)
 
-[node name="hydrant_4" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_4" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 71.00)
 
 [node name="Light_01_001_32" parent="Lamps" instance=ExtResource("146")]
@@ -2838,7 +2883,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ford_4" parent="Vehicles" instance=ExtResource("6")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 63.30)
 
-[node name="hydrant_5" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_5" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 71.00)
 
 [node name="Can_3" parent="Props" instance=ExtResource("145")]
@@ -2883,7 +2928,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Artura_4" parent="Vehicles" instance=ExtResource("2")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 63.30)
 
-[node name="hydrant_6" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_6" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 71.00)
 
 [node name="Light_01_001_44" parent="Lamps" instance=ExtResource("146")]
@@ -2928,7 +2973,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ford_001_4" parent="Vehicles" instance=ExtResource("7")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 111.30)
 
-[node name="hydrant_7" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_7" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 119.00)
 
 [node name="Light_01_001_50" parent="Lamps" instance=ExtResource("146")]
@@ -2970,7 +3015,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ferrari_4" parent="Vehicles" instance=ExtResource("4")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 111.30)
 
-[node name="hydrant_8" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_8" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 119.00)
 
 [node name="Can_5" parent="Props" instance=ExtResource("145")]
@@ -3015,7 +3060,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Land_Rover_5" parent="Vehicles" instance=ExtResource("8")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 111.30)
 
-[node name="hydrant_9" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_9" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 119.00)
 
 [node name="Light_01_001_62" parent="Lamps" instance=ExtResource("146")]
@@ -3072,7 +3117,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Sterrato_5" parent="Vehicles" instance=ExtResource("12")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 159.30)
 
-[node name="hydrant_10" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_10" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 167.00)
 
 [node name="Light_01_001_68" parent="Lamps" instance=ExtResource("146")]
@@ -3138,7 +3183,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Land_Rover_001_5" parent="Vehicles" instance=ExtResource("9")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 159.30)
 
-[node name="hydrant_11" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_11" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 167.00)
 
 [node name="Can_7" parent="Props" instance=ExtResource("145")]
@@ -3207,7 +3252,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Mercedes_5" parent="Vehicles" instance=ExtResource("10")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 159.30)
 
-[node name="hydrant_12" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_12" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 167.00)
 
 [node name="Light_01_001_80" parent="Lamps" instance=ExtResource("146")]
@@ -3264,7 +3309,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ferrari_001_6" parent="Vehicles" instance=ExtResource("5")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 207.30)
 
-[node name="hydrant_13" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_13" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 215.00)
 
 [node name="Light_01_001_86" parent="Lamps" instance=ExtResource("146")]
@@ -3306,7 +3351,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Mercedes_001_6" parent="Vehicles" instance=ExtResource("11")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 207.30)
 
-[node name="hydrant_14" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_14" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 215.00)
 
 [node name="Can_9" parent="Props" instance=ExtResource("145")]
@@ -3351,7 +3396,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Artura_001_6" parent="Vehicles" instance=ExtResource("3")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 207.30)
 
-[node name="hydrant_15" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_15" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 215.00)
 
 [node name="Light_01_001_98" parent="Lamps" instance=ExtResource("146")]
@@ -3396,7 +3441,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ford_7" parent="Vehicles" instance=ExtResource("6")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 255.30)
 
-[node name="hydrant_16" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_16" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 263.00)
 
 [node name="Light_01_001_104" parent="Lamps" instance=ExtResource("146")]
@@ -3438,7 +3483,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Artura_7" parent="Vehicles" instance=ExtResource("2")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 255.30)
 
-[node name="hydrant_17" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_17" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 263.00)
 
 [node name="Can_11" parent="Props" instance=ExtResource("145")]
@@ -3483,7 +3528,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ford_001_7" parent="Vehicles" instance=ExtResource("7")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 255.30)
 
-[node name="hydrant_18" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_18" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 263.00)
 
 [node name="Light_01_001_116" parent="Lamps" instance=ExtResource("146")]
@@ -3528,7 +3573,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Ferrari_7" parent="Vehicles" instance=ExtResource("4")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 51.50, 0.00, 303.30)
 
-[node name="hydrant_19" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_19" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 36.00, 0.00, 311.00)
 
 [node name="Light_01_001_122" parent="Lamps" instance=ExtResource("146")]
@@ -3570,7 +3615,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Land_Rover_8" parent="Vehicles" instance=ExtResource("8")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 147.50, 0.00, 303.30)
 
-[node name="hydrant_20" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_20" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 132.00, 0.00, 311.00)
 
 [node name="Can_13" parent="Props" instance=ExtResource("145")]
@@ -3615,7 +3660,7 @@ transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000
 [node name="cars_Sterrato_8" parent="Vehicles" instance=ExtResource("12")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 303.30)
 
-[node name="hydrant_21" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_21" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 228.00, 0.00, 311.00)
 
 [node name="Light_01_001_134" parent="Lamps" instance=ExtResource("146")]
@@ -3660,7 +3705,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Land_Rover_001_8" parent="Vehicles" instance=ExtResource("9")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 15.30, 0.00, 51.00)
 
-[node name="hydrant_22" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_22" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 23.00, 0.00, 36.00)
 
 [node name="Light_01_001_140" parent="Lamps" instance=ExtResource("146")]
@@ -3702,7 +3747,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Mercedes_8" parent="Vehicles" instance=ExtResource("10")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 15.30, 0.00, 147.00)
 
-[node name="hydrant_23" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_23" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 23.00, 0.00, 132.00)
 
 [node name="Light_01_001_146" parent="Lamps" instance=ExtResource("146")]
@@ -3744,7 +3789,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Ferrari_001_9" parent="Vehicles" instance=ExtResource("5")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 15.30, 0.00, 243.00)
 
-[node name="hydrant_24" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_24" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 23.00, 0.00, 228.00)
 
 [node name="Light_01_001_152" parent="Lamps" instance=ExtResource("146")]
@@ -3786,7 +3831,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Mercedes_001_9" parent="Vehicles" instance=ExtResource("11")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 63.30, 0.00, 51.00)
 
-[node name="hydrant_25" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_25" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 71.00, 0.00, 36.00)
 
 [node name="Light_01_001_158" parent="Lamps" instance=ExtResource("146")]
@@ -3828,7 +3873,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Artura_001_9" parent="Vehicles" instance=ExtResource("3")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 63.30, 0.00, 147.00)
 
-[node name="hydrant_26" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_26" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 71.00, 0.00, 132.00)
 
 [node name="Light_01_001_164" parent="Lamps" instance=ExtResource("146")]
@@ -3870,7 +3915,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Ford_10" parent="Vehicles" instance=ExtResource("6")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 63.30, 0.00, 243.00)
 
-[node name="hydrant_27" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_27" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 71.00, 0.00, 228.00)
 
 [node name="Light_01_001_170" parent="Lamps" instance=ExtResource("146")]
@@ -3912,7 +3957,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Artura_10" parent="Vehicles" instance=ExtResource("2")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 111.30, 0.00, 51.00)
 
-[node name="hydrant_28" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_28" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 119.00, 0.00, 36.00)
 
 [node name="Light_01_001_176" parent="Lamps" instance=ExtResource("146")]
@@ -3954,7 +3999,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Ford_001_10" parent="Vehicles" instance=ExtResource("7")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 111.30, 0.00, 147.00)
 
-[node name="hydrant_29" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_29" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 119.00, 0.00, 132.00)
 
 [node name="Light_01_001_182" parent="Lamps" instance=ExtResource("146")]
@@ -3996,7 +4041,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Ferrari_10" parent="Vehicles" instance=ExtResource("4")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 111.30, 0.00, 243.00)
 
-[node name="hydrant_30" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_30" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 119.00, 0.00, 228.00)
 
 [node name="Light_01_001_188" parent="Lamps" instance=ExtResource("146")]
@@ -4050,7 +4095,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Land_Rover_11" parent="Vehicles" instance=ExtResource("8")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 159.30, 0.00, 51.00)
 
-[node name="hydrant_31" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_31" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 167.00, 0.00, 36.00)
 
 [node name="Light_01_001_194" parent="Lamps" instance=ExtResource("146")]
@@ -4116,7 +4161,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Sterrato_11" parent="Vehicles" instance=ExtResource("12")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 159.30, 0.00, 195.00)
 
-[node name="hydrant_32" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_32" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 167.00, 0.00, 180.00)
 
 [node name="Light_01_001_200" parent="Lamps" instance=ExtResource("146")]
@@ -4182,7 +4227,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Land_Rover_001_11" parent="Vehicles" instance=ExtResource("9")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 159.30, 0.00, 291.00)
 
-[node name="hydrant_33" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_33" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 167.00, 0.00, 276.00)
 
 [node name="Light_01_001_206" parent="Lamps" instance=ExtResource("146")]
@@ -4224,7 +4269,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Mercedes_11" parent="Vehicles" instance=ExtResource("10")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 207.30, 0.00, 99.00)
 
-[node name="hydrant_34" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_34" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 215.00, 0.00, 84.00)
 
 [node name="Light_01_001_212" parent="Lamps" instance=ExtResource("146")]
@@ -4266,7 +4311,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Ferrari_001_12" parent="Vehicles" instance=ExtResource("5")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 207.30, 0.00, 195.00)
 
-[node name="hydrant_35" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_35" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 215.00, 0.00, 180.00)
 
 [node name="Light_01_001_218" parent="Lamps" instance=ExtResource("146")]
@@ -4308,7 +4353,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Mercedes_001_12" parent="Vehicles" instance=ExtResource("11")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 207.30, 0.00, 291.00)
 
-[node name="hydrant_36" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_36" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 215.00, 0.00, 276.00)
 
 [node name="Light_01_001_224" parent="Lamps" instance=ExtResource("146")]
@@ -4350,7 +4395,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Artura_001_12" parent="Vehicles" instance=ExtResource("3")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 255.30, 0.00, 99.00)
 
-[node name="hydrant_37" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_37" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 263.00, 0.00, 84.00)
 
 [node name="Light_01_001_230" parent="Lamps" instance=ExtResource("146")]
@@ -4392,7 +4437,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Ford_13" parent="Vehicles" instance=ExtResource("6")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 255.30, 0.00, 195.00)
 
-[node name="hydrant_38" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_38" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 263.00, 0.00, 180.00)
 
 [node name="Light_01_001_236" parent="Lamps" instance=ExtResource("146")]
@@ -4434,157 +4479,157 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="cars_Artura_13" parent="Vehicles" instance=ExtResource("2")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 255.30, 0.00, 291.00)
 
-[node name="hydrant_39" parent="Props" instance=ExtResource("171")]
+[node name="hydrant_39" parent="Props" instance=ExtResource("174")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 263.00, 0.00, 276.00)
 
-[node name="traffic_light_1" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_1" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 60.90, 0.00, 60.90)
 
-[node name="traffic_light_2" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_2" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 71.10, 0.00, 71.10)
 
-[node name="traffic_light_3" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_3" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 60.90, 0.00, 108.90)
 
-[node name="traffic_light_4" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_4" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 71.10, 0.00, 119.10)
 
-[node name="traffic_light_5" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_5" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 60.90, 0.00, 156.90)
 
-[node name="traffic_light_6" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_6" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 71.10, 0.00, 167.10)
 
-[node name="traffic_light_7" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_7" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 60.90, 0.00, 204.90)
 
-[node name="traffic_light_8" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_8" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 71.10, 0.00, 215.10)
 
-[node name="traffic_light_9" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_9" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 60.90, 0.00, 252.90)
 
-[node name="traffic_light_10" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_10" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 71.10, 0.00, 263.10)
 
-[node name="traffic_light_11" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_11" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 108.90, 0.00, 60.90)
 
-[node name="traffic_light_12" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_12" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 119.10, 0.00, 71.10)
 
-[node name="traffic_light_13" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_13" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 108.90, 0.00, 108.90)
 
-[node name="traffic_light_14" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_14" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 119.10, 0.00, 119.10)
 
-[node name="traffic_light_15" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_15" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 108.90, 0.00, 156.90)
 
-[node name="traffic_light_16" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_16" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 119.10, 0.00, 167.10)
 
-[node name="traffic_light_17" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_17" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 108.90, 0.00, 204.90)
 
-[node name="traffic_light_18" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_18" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 119.10, 0.00, 215.10)
 
-[node name="traffic_light_19" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_19" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 108.90, 0.00, 252.90)
 
-[node name="traffic_light_20" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_20" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 119.10, 0.00, 263.10)
 
-[node name="traffic_light_21" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_21" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 156.90, 0.00, 60.90)
 
-[node name="traffic_light_22" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_22" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 167.10, 0.00, 71.10)
 
-[node name="traffic_light_23" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_23" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 156.90, 0.00, 108.90)
 
-[node name="traffic_light_24" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_24" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 167.10, 0.00, 119.10)
 
-[node name="traffic_light_25" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_25" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 156.90, 0.00, 156.90)
 
-[node name="traffic_light_26" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_26" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 167.10, 0.00, 167.10)
 
-[node name="traffic_light_27" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_27" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 156.90, 0.00, 204.90)
 
-[node name="traffic_light_28" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_28" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 167.10, 0.00, 215.10)
 
-[node name="traffic_light_29" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_29" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 156.90, 0.00, 252.90)
 
-[node name="traffic_light_30" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_30" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 167.10, 0.00, 263.10)
 
-[node name="traffic_light_31" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_31" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 204.90, 0.00, 60.90)
 
-[node name="traffic_light_32" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_32" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 215.10, 0.00, 71.10)
 
-[node name="traffic_light_33" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_33" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 204.90, 0.00, 108.90)
 
-[node name="traffic_light_34" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_34" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 215.10, 0.00, 119.10)
 
-[node name="traffic_light_35" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_35" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 204.90, 0.00, 156.90)
 
-[node name="traffic_light_36" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_36" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 215.10, 0.00, 167.10)
 
-[node name="traffic_light_37" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_37" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 204.90, 0.00, 204.90)
 
-[node name="traffic_light_38" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_38" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 215.10, 0.00, 215.10)
 
-[node name="traffic_light_39" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_39" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 204.90, 0.00, 252.90)
 
-[node name="traffic_light_40" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_40" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 215.10, 0.00, 263.10)
 
-[node name="traffic_light_41" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_41" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 252.90, 0.00, 60.90)
 
-[node name="traffic_light_42" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_42" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 263.10, 0.00, 71.10)
 
-[node name="traffic_light_43" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_43" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 252.90, 0.00, 108.90)
 
-[node name="traffic_light_44" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_44" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 263.10, 0.00, 119.10)
 
-[node name="traffic_light_45" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_45" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 252.90, 0.00, 156.90)
 
-[node name="traffic_light_46" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_46" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 263.10, 0.00, 167.10)
 
-[node name="traffic_light_47" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_47" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 252.90, 0.00, 204.90)
 
-[node name="traffic_light_48" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_48" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 263.10, 0.00, 215.10)
 
-[node name="traffic_light_49" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_49" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 252.90, 0.00, 252.90)
 
-[node name="traffic_light_50" parent="Props" instance=ExtResource("177")]
+[node name="traffic_light_50" parent="Props" instance=ExtResource("180")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 263.10, 0.00, 263.10)
 
 [node name="Cube_022_1" parent="Props" instance=ExtResource("35")]
@@ -4605,206 +4650,218 @@ transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.000
 [node name="mainframe_007_1" parent="Vehicles" instance=ExtResource("150")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 90.00, 0.00, 162.00)
 
-[node name="billboard_1_1" parent="Props" instance=ExtResource("163")]
+[node name="billboard_1_1" parent="Props" instance=ExtResource("165")]
 transform = Transform3D(-0.70711, 0, 0.70711, 0, 1.00000, 0, -0.70711, 0, -0.70711, 58.50, 0.00, 121.50)
 
-[node name="billboard_2_1" parent="Props" instance=ExtResource("164")]
+[node name="billboard_2_1" parent="Props" instance=ExtResource("166")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 318.00, 0.00, 110.00)
 
-[node name="pier_1" parent="Landmarks" instance=ExtResource("174")]
+[node name="pier_1" parent="Landmarks" instance=ExtResource("177")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 328.00, 0.00, 162.00)
 
 [node name="Light_01_001_242" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 18.00)
 
-[node name="bench_53" parent="Props" instance=ExtResource("161")]
+[node name="bench_53" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 26.00)
 
 [node name="Light_01_001_243" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 34.00)
 
-[node name="bench_54" parent="Props" instance=ExtResource("161")]
+[node name="bench_54" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 42.00)
 
 [node name="Light_01_001_244" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 50.00)
 
-[node name="bench_55" parent="Props" instance=ExtResource("161")]
+[node name="bench_55" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 58.00)
 
 [node name="Light_01_001_245" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 66.00)
 
-[node name="bench_56" parent="Props" instance=ExtResource("161")]
+[node name="bench_56" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 74.00)
 
 [node name="Light_01_001_246" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 82.00)
 
-[node name="bench_57" parent="Props" instance=ExtResource("161")]
+[node name="bench_57" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 90.00)
 
 [node name="Light_01_001_247" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 98.00)
 
-[node name="bench_58" parent="Props" instance=ExtResource("161")]
+[node name="bench_58" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 106.00)
 
 [node name="Light_01_001_248" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 114.00)
 
-[node name="bench_59" parent="Props" instance=ExtResource("161")]
+[node name="bench_59" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 122.00)
 
 [node name="Light_01_001_249" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 130.00)
 
-[node name="bench_60" parent="Props" instance=ExtResource("161")]
+[node name="bench_60" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 138.00)
 
 [node name="Light_01_001_250" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 146.00)
 
-[node name="bench_61" parent="Props" instance=ExtResource("161")]
+[node name="bench_61" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 154.00)
 
 [node name="Light_01_001_251" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 178.00)
 
-[node name="bench_62" parent="Props" instance=ExtResource("161")]
+[node name="bench_62" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 186.00)
 
 [node name="Light_01_001_252" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 194.00)
 
-[node name="bench_63" parent="Props" instance=ExtResource("161")]
+[node name="bench_63" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 202.00)
 
 [node name="Light_01_001_253" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 210.00)
 
-[node name="bench_64" parent="Props" instance=ExtResource("161")]
+[node name="bench_64" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 218.00)
 
 [node name="Light_01_001_254" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 226.00)
 
-[node name="bench_65" parent="Props" instance=ExtResource("161")]
+[node name="bench_65" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 234.00)
 
 [node name="Light_01_001_255" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 242.00)
 
-[node name="bench_66" parent="Props" instance=ExtResource("161")]
+[node name="bench_66" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 250.00)
 
 [node name="Light_01_001_256" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 258.00)
 
-[node name="bench_67" parent="Props" instance=ExtResource("161")]
+[node name="bench_67" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 266.00)
 
 [node name="Light_01_001_257" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 274.00)
 
-[node name="bench_68" parent="Props" instance=ExtResource("161")]
+[node name="bench_68" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 282.00)
 
 [node name="Light_01_001_258" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 290.00)
 
-[node name="bench_69" parent="Props" instance=ExtResource("161")]
+[node name="bench_69" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 298.00)
 
 [node name="Light_01_001_259" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 313.00, 0.00, 306.00)
 
-[node name="bench_70" parent="Props" instance=ExtResource("161")]
+[node name="bench_70" parent="Props" instance=ExtResource("163")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 315.00, 0.00, 314.00)
 
-[node name="umbrella_7" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_7" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(-0.99939, 0, -0.03490, 0, 1.00000, 0, 0.03490, 0, -0.99939, 326.00, 0.00, 26.00)
 
 [node name="Tree_6A_010_87" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.89329, 0, 0.10968, 0, 0.90000, 0, -0.10968, 0, 0.89329, 320.00, 0.00, 37.00)
 
-[node name="umbrella_8" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_8" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.91355, 0, -0.40674, 0, 1.00000, 0, 0.40674, 0, 0.91355, 326.00, 0.00, 48.00)
 
 [node name="Tree_6A_010_88" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.32253, 0, -0.84022, 0, 0.90000, 0, 0.84022, 0, -0.32253, 320.00, 0.00, 59.00)
 
-[node name="umbrella_9" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_9" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(-0.64279, 0, 0.76604, 0, 1.00000, 0, -0.76604, 0, -0.64279, 326.00, 0.00, 70.00)
 
 [node name="Tree_6A_010_89" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.59045, 0, 0.67924, 0, 0.90000, 0, -0.67924, 0, -0.59045, 320.00, 0.00, 81.00)
 
-[node name="umbrella_10" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_10" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.24192, 0, -0.97030, 0, 1.00000, 0, 0.97030, 0, 0.24192, 326.00, 0.00, 92.00)
 
 [node name="Tree_6A_010_90" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.87693, 0, 0.20246, 0, 0.90000, 0, -0.20246, 0, 0.87693, 320.00, 0.00, 103.00)
 
-[node name="umbrella_11" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_11" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.20791, 0, 0.97815, 0, 1.00000, 0, -0.97815, 0, 0.20791, 326.00, 0.00, 114.00)
 
 [node name="Tree_6A_010_91" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.23294, 0, -0.86933, 0, 0.90000, 0, 0.86933, 0, -0.23294, 320.00, 0.00, 125.00)
 
-[node name="umbrella_12" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_12" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(-0.61566, 0, -0.78801, 0, 1.00000, 0, 0.78801, 0, -0.61566, 326.00, 0.00, 136.00)
 
 [node name="Tree_6A_010_92" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.65822, 0, 0.61380, 0, 0.90000, 0, -0.61380, 0, -0.65822, 320.00, 0.00, 147.00)
 
-[node name="umbrella_13" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_13" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 326.00, 0.00, 180.00)
 
 [node name="Tree_6A_010_93" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.14079, 0, -0.88892, 0, 0.90000, 0, 0.88892, 0, -0.14079, 320.00, 0.00, 191.00)
 
-[node name="umbrella_14" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_14" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.89879, 0, -0.43837, 0, 1.00000, 0, 0.43837, 0, 0.89879, 326.00, 0.00, 202.00)
 
 [node name="Tree_6A_010_94" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.71877, 0, 0.54163, 0, 0.90000, 0, -0.54163, 0, -0.71877, 320.00, 0.00, 213.00)
 
-[node name="umbrella_15" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_15" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(-0.61566, 0, 0.78801, 0, 1.00000, 0, -0.78801, 0, -0.61566, 326.00, 0.00, 224.00)
 
 [node name="Tree_6A_010_95" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.81568, 0, 0.38036, 0, 0.90000, 0, -0.38036, 0, 0.81568, 320.00, 0.00, 235.00)
 
-[node name="umbrella_16" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_16" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.20791, 0, -0.97815, 0, 1.00000, 0, 0.97815, 0, 0.20791, 326.00, 0.00, 246.00)
 
 [node name="Tree_6A_010_96" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.04710, 0, -0.89877, 0, 0.90000, 0, 0.89877, 0, -0.04710, 320.00, 0.00, 257.00)
 
-[node name="umbrella_17" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_17" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.24192, 0, 0.97030, 0, 1.00000, 0, -0.97030, 0, 0.24192, 326.00, 0.00, 268.00)
 
 [node name="Tree_6A_010_97" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.77145, 0, 0.46353, 0, 0.90000, 0, -0.46353, 0, -0.77145, 320.00, 0.00, 279.00)
 
-[node name="umbrella_18" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_18" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(-0.64279, 0, -0.76604, 0, 1.00000, 0, 0.76604, 0, -0.64279, 326.00, 0.00, 290.00)
 
 [node name="Tree_6A_010_98" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.77145, 0, 0.46353, 0, 0.90000, 0, -0.46353, 0, 0.77145, 320.00, 0.00, 301.00)
 
-[node name="umbrella_19" parent="Props" instance=ExtResource("179")]
+[node name="umbrella_19" parent="Props" instance=ExtResource("182")]
 transform = Transform3D(0.91355, 0, 0.40674, 0, 1.00000, 0, -0.40674, 0, 0.91355, 326.00, 0.00, 312.00)
 
 [node name="Tree_6A_010_99" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(0.04710, 0, -0.89877, 0, 0.90000, 0, 0.89877, 0, 0.04710, 320.00, 0.00, 323.00)
 
-[node name="kiosk_7" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_7" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 322.00, 0.00, 146.00)
 
-[node name="kiosk_8" parent="Props" instance=ExtResource("172")]
+[node name="kiosk_8" parent="Props" instance=ExtResource("175")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 322.00, 0.00, 178.00)
+
+[node name="beachball_1" parent="Props" instance=ExtResource("162")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 329.00, 0.00, 60.00)
+
+[node name="beachball_2" parent="Props" instance=ExtResource("162")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 331.00, 0.00, 110.00)
+
+[node name="beachball_3" parent="Props" instance=ExtResource("162")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 331.00, 0.00, 215.00)
+
+[node name="beachball_4" parent="Props" instance=ExtResource("162")]
+transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 330.00, 0.00, 268.00)
 
 [node name="Light_01_001_260" parent="Lamps" instance=ExtResource("146")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, 0.00000, 338.00, 0.00, 158.00)
@@ -5031,29 +5088,29 @@ transform = Transform3D(1.06490, 0, -0.74565, 0, 1.30000, 0, 0.74565, 0, 1.06490
 [node name="Tree_6A_010_134" parent="Trees" instance=ExtResource("148")]
 transform = Transform3D(-0.83562, 0, 0.99586, 0, 1.30000, 0, -0.99586, 0, -0.83562, -10.00, 0.00, 340.00)
 
-[node name="hill_1" parent="Hills" instance=ExtResource("170")]
+[node name="hill_1" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(180.00000, 0, 0.00000, 0, 55.00000, 0, -0.00000, 0, 180.00000, -260.00, 0.00, -180.00)
 
-[node name="hill_2" parent="Hills" instance=ExtResource("170")]
+[node name="hill_2" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(200.00000, 0, 0.00000, 0, 70.00000, 0, -0.00000, 0, 200.00000, -300.00, 0.00, 160.00)
 
-[node name="hill_3" parent="Hills" instance=ExtResource("170")]
+[node name="hill_3" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(190.00000, 0, 0.00000, 0, 60.00000, 0, -0.00000, 0, 190.00000, -260.00, 0.00, 480.00)
 
-[node name="hill_4" parent="Hills" instance=ExtResource("170")]
+[node name="hill_4" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(200.00000, 0, 0.00000, 0, 65.00000, 0, -0.00000, 0, 200.00000, 60.00, 0.00, -290.00)
 
-[node name="hill_5" parent="Hills" instance=ExtResource("170")]
+[node name="hill_5" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(170.00000, 0, 0.00000, 0, 50.00000, 0, -0.00000, 0, 170.00000, 260.00, 0.00, -270.00)
 
-[node name="hill_6" parent="Hills" instance=ExtResource("170")]
+[node name="hill_6" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(210.00000, 0, 0.00000, 0, 60.00000, 0, -0.00000, 0, 210.00000, 120.00, 0.00, 580.00)
 
-[node name="hill_7" parent="Hills" instance=ExtResource("170")]
+[node name="hill_7" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(170.00000, 0, 0.00000, 0, 45.00000, 0, -0.00000, 0, 170.00000, 300.00, 0.00, 550.00)
 
-[node name="hill_8" parent="Hills" instance=ExtResource("170")]
+[node name="hill_8" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(240.00000, 0, 0.00000, 0, 85.00000, 0, -0.00000, 0, 240.00000, -80.00, 0.00, 720.00)
 
-[node name="hill_9" parent="Hills" instance=ExtResource("170")]
+[node name="hill_9" parent="Hills" instance=ExtResource("173")]
 transform = Transform3D(260.00000, 0, 0.00000, 0, 100.00000, 0, -0.00000, 0, 260.00000, -520.00, 0.00, 250.00)

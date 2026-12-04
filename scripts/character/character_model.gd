@@ -13,6 +13,7 @@ static var _scene: PackedScene
 static var _library: AnimationLibrary   # анимации одинаковы для всех копий модели — строим один раз
 
 var anim: AnimationPlayer
+var look: LookModifier      # голова и глаза следят за целью поверх анимации
 var _model: Node3D
 var _current := ""
 
@@ -45,6 +46,9 @@ func _ready() -> void:
 	anim = AnimationPlayer.new()
 	_model.add_child(anim)
 	anim.add_animation_library("", _library)
+	look = LookModifier.new()
+	look.model_root = _model
+	skels[0].add_child(look)
 	play("idle", 0.0)
 
 func set_shirt_color(c: Color) -> void:
@@ -77,6 +81,10 @@ func play(name: String, blend := 0.18, speed := 1.0) -> void:
 
 func current() -> String:
 	return _current
+
+## Длительность анимации (для разовых idle-вариаций).
+func length_of(name: String) -> float:
+	return anim.get_animation(name).length if anim and anim.has_animation(name) else 0.0
 
 func _build_fallback() -> void:
 	var mi := MeshInstance3D.new()
