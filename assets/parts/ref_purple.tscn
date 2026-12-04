@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=4]
+
+[ext_resource type="Texture2D" path="res://assets/models/city/ref_purple.png" id="1_stx1v"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mfh7k"]
+resource_name = "ref_purple"
+albedo_texture = ExtResource("1_stx1v")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_224td"]
+_surfaces = [{
+"aabb": AABB(-3.4185, 0, -3.8, 6.837, 12.285, 7.6),
+"attribute_data": PackedByteArray("E0fJPf/O5Tx0+FM//87lPHT4Uz9rT34/E0fJPf/O5Tx0+FM/a09+PxNHyT1rT34/fzpVP8M3Ij3aSl8/wzciPdpKXz/8Cn0/fzpVP/wKfT/aSl8/wzciPX86VT/DNyI9fzpVP/wKfT/aSl8//Ap9P386VT/DNyI92kpfP8M3Ij3aSl8//Ap9P386VT/DNyI92kpfP/wKfT9/OlU//Ap9PxNHSTxaStg76Xt9P1pK2Dvpe30/pFPzPBNHSTxaStg76Xt9P6RT8zwTR0k8pFPzPBNHSTxaStg76Xt9P1pK2Dvpe30/pFPzPBNHSTxaStg76Xt9P6RT8zwTR0k8pFPzPBNHSTxaStg76Xt9P1pK2Dvpe30/pFPzPBNHSTykU/M8E0dJPFpK2Dvpe30/WkrYO+l7fT+kU/M8E0dJPKRT8zwTR0k8WkrYO+l7fT9aStg76Xt9P6RT8zwTR0k8pFPzPBNHSTxaStg76Xt9P1pK2Dvpe30/pFPzPBNHSTykU/M8g1AAPx6zlDyDUAA/HrOUPINQAD8es5Q8g1AAPx6zlDw="),
+"format": 34359742487,
+"index_count": 66,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgABgAIAAkACgALAAwACgAMAA0ADgAPABAAEQASABMAFAAVABYAFwAYABkAGgAbABwAHQAeAB8AIAAhACIAIAAiACMAJAAlACYAJAAmACcAKAApACoAKAAqACsALAAtAC4ALAAuAC8AMAAxADIAMAAyADMA"),
+"material": SubResource("StandardMaterial3D_mfh7k"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 52,
+"vertex_data": PackedByteArray("gZVHwFyPREEAAGBAgZVHQFyPREEAAGBAgZVHQAAAAAAAAGBAgZVHwFyPREEAAGBAgZVHQAAAAAAAAGBAgZVHwAAAAAAAAGBAgZVHQFyPREEAAGBAgZVHQFyPREEAAGDAgZVHQAAAAAAAAGDAgZVHQAAAAAAAAGBAgZVHwFyPREEAAGDAgZVHwFyPREEAAGBAgZVHwAAAAAAAAGBAgZVHwAAAAAAAAGDAgZVHQFyPREEAAGDAgZVHwFyPREEAAGDAgZVHwAAAAAAAAGDAgZVHQFyPREEAAGDAgZVHwAAAAAAAAGDAgZVHQAAAAAAAAGDAtMhawFyPREEzM3NAtMhaQFyPREEzM3NAtMhaQJDCP0EzM3NAtMhawFyPREEzM3NAtMhaQJDCP0EzM3NAtMhawJDCP0EzM3NAtMhaQFyPREEzM3PAtMhawFyPREEzM3PAtMhawJDCP0EzM3PAtMhaQFyPREEzM3PAtMhawJDCP0EzM3PAtMhaQJDCP0EzM3PAtMhaQFyPREEzM3NAtMhaQFyPREEzM3PAtMhaQJDCP0EzM3PAtMhaQJDCP0EzM3NAtMhawFyPREEzM3PAtMhawFyPREEzM3NAtMhawJDCP0EzM3NAtMhawJDCP0EzM3PAtMhawFyPREEzM3PAtMhaQFyPREEzM3PAtMhaQFyPREEzM3NAtMhawFyPREEzM3NAtMhawJDCP0EzM3NAtMhaQJDCP0EzM3NAtMhaQJDCP0EzM3PAtMhawJDCP0EzM3PAgZVHwFyPREEAAGDAgZVHQFyPREEAAGDAgZVHQFyPREEAAGBAgZVHwFyPREEAAGBA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA////f/9//7////9//3//v////3//f/+/////f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//v///////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP//////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP///3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/78=")
+}]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yoeq6"]
+size = Vector3(6.237, 12.285, 7)
+
+[node name="ref_purple" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+mesh = SubResource("ArrayMesh_224td")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.1425, 0)
+shape = SubResource("BoxShape3D_yoeq6")

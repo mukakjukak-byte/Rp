@@ -345,7 +345,7 @@ print("physics props ok")
 # ---------------- цоколь здания и лестница ко входу (масштабируются в city_layout через sv)
 PLINTH_H = 0.32
 def plinth(sc):
-    m = mat(sc, col(0.80, 0.77, 0.72))
+    m = mat(sc, col(0.62, 0.55, 0.52))
     box(sc, "Slab", (1, 1, 1), (0, 0.5, 0), m)
     sc.node("Body", "StaticBody3D")
     collider_box(sc, "Shape", (1, 1, 1), (0, 0.5, 0))
@@ -353,8 +353,8 @@ simple("Plinth", plinth, "scenes/city/special/plinth.tscn")
 
 def steps(sc):
     # ширина 1 м по X (растягивается), спуск вперёд по +Z от края цоколя (z = 0)
-    lo = mat(sc, col(0.74, 0.71, 0.67))
-    hi = mat(sc, col(0.86, 0.83, 0.78))
+    lo = mat(sc, col(0.66, 0.58, 0.53))
+    hi = mat(sc, col(0.76, 0.68, 0.61))
     box(sc, "Step1", (1, 0.16, 0.7), (0, 0.08, 0.35), lo)
     box(sc, "Step2", (1, 0.16, 0.35), (0, 0.24, 0.175), hi)
     sc.node("Body", "StaticBody3D")

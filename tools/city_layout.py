@@ -44,11 +44,24 @@ def B(key, face, along, line, s=1.0, group="Buildings"):
     add("Props", "special:plinth", x, z, yaw, 1.0, "flat", 0.0, (w + 0.2, PLINTH_H, d + 0.2))
     fx, fz = math.sin(yaw), math.cos(yaw)          # куда смотрит фасад
     sw = max(1.8, min(w * 0.6, 4.0))
-    add("Props", "special:steps", x + fx * (d / 2 + 0.1), z + fz * (d / 2 + 0.1), yaw, 1.0, "flat", 0.0, (sw, 1.0, 1.0))
+    off = 0.0
+    if key.startswith("ref_"):
+        # лестница там, где на рисунке дверь (и нарисованы ступеньки)
+        off, sw = REF_META[key[4:]]["door"]
+    lx, lz = math.cos(yaw), -math.sin(yaw)          # «вправо» по фасаду
+    add("Props", "special:steps", x + fx * (d / 2 + 0.1) + lx * off, z + fz * (d / 2 + 0.1) + lz * off, yaw, 1.0, "flat", 0.0, (sw, 1.0, 1.0))
     return d
 
+# здания по рисунку пользователя (tools/ref_buildings.py) вместо похожих из пака
+REF = {"carto_Cube_012": "ref_bakery", "carto_Cube_017": "ref_restaurant", "carto_Cube_004": "ref_purple"}
+REF_META = json.load(open("tools/ref/ref_buildings.json"))
+
 def FULL(k):
-    if k.startswith(("neon_", "carto_", "mega_", "cars_", "icity_", "gr_", "simple_", "town_", "msk_", "urban_")): return k
+    k = _FULL(k)
+    return REF.get(k, k)
+
+def _FULL(k):
+    if k.startswith(("neon_", "carto_", "mega_", "cars_", "icity_", "gr_", "simple_", "town_", "msk_", "urban_", "ref_")): return k
     return "carto_Cube_" + k if k[0].isdigit() else "carto_" + k
 
 def ROW(face, line, a, b, keys, s=1.0):
@@ -111,11 +124,10 @@ def BLOCK(bx, bz):
     z0 = 24 + bz * 48
     return x0, z0, x0 + 36, z0 + 36
 
-# только лёгкие машины (200–350 треугольников); тяжёлые модели по 4–5 тыс. убраны ради FPS на телефоне
-# машины из Ultimate Low-Poly Car Pack (~2 тыс. треугольников) вперемешку с лёгкими мультяшными
-CARS = ["cars_Mercedes", "Cube_032", "cars_Ford", "Cube_035", "cars_Land_Rover", "Plane", "cars_Ferrari_001", "Cube_034",
-        "cars_Artura", "Cube_032", "cars_Sterrato", "Cube_035", "cars_Mercedes_001", "Plane", "cars_Ford_001", "Cube_034",
-        "cars_Land_Rover_001", "Cube_035", "cars_Artura_001", "Cube_032", "cars_Ferrari", "Plane"]
+# машины — только из пака пользователя (Ultimate Low-Poly Car Pack); машины из паков города убраны
+CARS = ["cars_Mercedes", "cars_Ford", "cars_Land_Rover", "cars_Ferrari_001", "cars_Artura", "cars_Sterrato",
+        "cars_Mercedes_001", "cars_Ford_001", "cars_Land_Rover_001", "cars_Artura_001", "cars_Ferrari", "cars_Sterrato_001",
+        "cars_Zenvo", "cars_Zenvo_001"]
 _car_i = [0]
 def NEXT_CAR():
     _car_i[0] += 1
@@ -290,7 +302,7 @@ YARD(BLK(3, 1, ["011", "014", "016"], ["031", "024", "016", "031", "024"], ["024
 # (4,1) госквартал: полиция, полицейский участок, почта
 r = BLK(4, 1, ["020", "gr_Post_Office_2", "027"], ["icity_police_station", "009", "026"], ["005", "029"], ["003", "028"])
 for i in range(5):
-    CAR("Cube_039", r[0] + 3 + i * 2.9, r[1] + 4, "S")
+    CAR(NEXT_CAR(), r[0] + 3 + i * 2.9, r[1] + 4, "S")
 TREE(r[0] + 3, r[3] - 3, 0.8); TREE(r[2] - 3, r[3] - 3, 0.8, True); BENCH((r[0] + r[2]) / 2, r[3] - 3, "N")
 YARD(BLK(5, 1, ["011", "016", "031"], ["014", "024", "031"], ["016", "024"], ["027", "029"]))
 
@@ -362,7 +374,7 @@ YARD(BLK(1, 4, P(GR_SHOP, 0, 3), P(GR_SHOP, 3, 3), ["icity_pizzeria", "012"], P(
 r = BLK(2, 4, ["010", "012", "017", "027"], ["007", "009", "006"], ["008", "026"], ["025", "023"])
 YARD(r)
 for i in range(4):
-    CAR("Plane", 126 + i * 6.0, 213.3, "W")   # стоянка такси у вокзала
+    CAR(NEXT_CAR(), 126 + i * 6.0, 213.3, "W")   # стоянка у вокзала
 YARD(BLK(3, 4, P(TOWN, 10, 3), P(MAPT, 5, 4), P(MSHOP, 10, 2), P(TOWN, 13, 2)), "court")
 # (4,4) супермаркет с парковкой
 YARD(BLK(4, 4, ["018", "027"], ["001", "002", "005", "030"], ["029"], ["028"]), "parking")
@@ -378,7 +390,7 @@ for (bx, bz) in [(5, 4), (4, 5), (5, 5)]:
             O(k, x, zc, 0)
             if (ci * 7) % 3 != 0:
                 O(cont[(ci + 1) % 4], x, zc, 0, 1.0, "Props", "stack", 2.48)
-    CAR("Cube_036", x0 + 10, z0 + 27, "E"); CAR("Cube_037", x0 + 26, z0 + 31, "W")
+    CAR(NEXT_CAR(), x0 + 10, z0 + 27, "E"); CAR(NEXT_CAR(), x0 + 26, z0 + 31, "W")
     for (dx, dz, k) in [(2, 26, "carto_crate_03"), (3.2, 26.3, "carto_Cube"), (2.4, 27.4, "carto_crate_03"),
                         (33, 25, "carto_Cylinder_002"), (34.2, 25.4, "carto_Cylinder_005"), (33.5, 26.6, "carto_Cylinder_002")]:
         O(k, x0 + dx, z0 + dz, (dx * 37) % 90)
@@ -449,7 +461,7 @@ for rx in ROADS:
 # остановки на проспекте
 for (x, z, yaw) in [(92 + 0, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
     O("carto_Cube_022", x, z, yaw)
-CAR("neon_mainframe_002", MAIN + 6, 236, "N"); CAR("neon_mainframe_007", 90, MAIN + 6, "E")
+CAR(NEXT_CAR(), MAIN + 6, 236, "N"); CAR(NEXT_CAR(), 90, MAIN + 6, "E")
 SP("billboard_1", 58.5, 121.5, 135, 1.0, "Props")
 SP("billboard_2", 318, 110, -90, 1.0, "Props")
 

@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=4]
+
+[ext_resource type="Texture2D" path="res://assets/models/city/ref_restaurant.png" id="1_g114a"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jaky8"]
+resource_name = "ref_restaurant"
+albedo_texture = ExtResource("1_g114a")
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_1prl5"]
+_surfaces = [{
+"aabb": AABB(-2.805, 0, -3.25, 5.61, 8.74, 6.5),
+"attribute_data": PackedByteArray("kQkZPfFcMz5v7VY/8VwzPm/tVj8mvXw/kQkZPfFcMz5v7VY/Jr18P5EJGT0mvXw/ip1YP6biOT4WX3E/puI5PhZfcT+oLXQ/ip1YP6gtdD8WX3E/puI5PoqdWD+m4jk+ip1YP6gtdD8WX3E/qC10P4qdWD+m4jk+Fl9xP6biOT4WX3E/qC10P4qdWD+m4jk+Fl9xP6gtdD+KnVg/qC10P3mP9z3Mn7Y8mH5pP8yftjx5j3c/h1EmPnmP9z3Mn7Y8eY93P4dRJj5BCzQ9h1EmPnmP9z3Mn7Y8mH5pP8yftjx5j3c/h1EmPkELND2HUSY+eY/3Ptn3iD0lSRI/dM3qPamMyj50zeo9eY/3Ptn3iD0lSRI/dM3qPamMyj50zeo9eo/3PnTN6j16j/c+dM3qPXqP9z50zeo9eo/3PnTN6j0="),
+"format": 34359742487,
+"index_count": 48,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgABgAIAAkACgALAAwACgAMAA0ADgAPABAAEQASABMAFAAVABYAFwAYABkAGgAbABwAGgAcAB0AHgAfACAAIQAiACMAJAAlACYAJAAmACcA"),
+"material": SubResource("StandardMaterial3D_jaky8"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 40,
+"vertex_data": PackedByteArray("H4UjwOF65EAAAEBAH4UjQOF65EAAAEBAH4UjQAAAAAAAAEBAH4UjwOF65EAAAEBAH4UjQAAAAAAAAEBAH4UjwAAAAAAAAEBAH4UjQOF65EAAAEBAH4UjQOF65EAAAEDAH4UjQAAAAAAAAEDAH4UjQAAAAAAAAEBAH4UjwOF65EAAAEDAH4UjwOF65EAAAEBAH4UjwAAAAAAAAEBAH4UjwAAAAAAAAEDAH4UjQOF65EAAAEDAH4UjwOF65EAAAEDAH4UjwAAAAAAAAEDAH4UjQOF65EAAAEDAH4UjwAAAAAAAAEDAH4UjQAAAAAAAAEDA16MYwArXC0EAAAAA16MYQArXC0EAAAAAH4UzQOF65EAAAFBA16MYwArXC0EAAAAAH4UzQOF65EAAAFBAH4UzwOF65EAAAFBA16MYQArXC0EAAAAA16MYwArXC0EAAAAAH4UzwOF65EAAAFDAH4UzQOF65EAAAFDA16MYQArXC0EAAAAAH4UzQOF65EAAAFDAH4UzQOF65EAAAFBA16MYwArXC0EAAAAAH4UzwOF65EAAAFBAH4UzwOF65EAAAFDAH4UzwOF65EAAAFBAH4UzQOF65EAAAFBAH4UzQOF65EAAAFDAH4UzwOF65EAAAFDA/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA////f/9//7////9//3//v////3//f/+/////f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//v///////fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP9/xdU1Ng63/3/F1TU2Drf/f8XVNTYOt/9/xdU1Ng63/3/F1TU2Drf/f8XVNTYOtzmq///iEeSkOar//+IR5KQ5qv//4hHkpDmq///iEeSkYeWcml95ncxh5ZyaX3mdzGHlnJpfeZ3MnRqcml95YbOdGpyaX3lhs50anJpfeWGz/38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/78=")
+}]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fv1mv"]
+size = Vector3(5.11, 7.14, 6)
+
+[node name="ref_restaurant" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+mesh = SubResource("ArrayMesh_1prl5")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.57, 0)
+shape = SubResource("BoxShape3D_fv1mv")

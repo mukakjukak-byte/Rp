@@ -19,3 +19,7 @@ https://creativecommons.org/licenses/by/4.0/ . Модели не изменял�
 | Free Cartoon Game Man Character (Rigged) | Canino3d | https://sketchfab.com/3d-models/free-cartoon-game-man-character-rigged-a69c8962f4a14ea89bf623d716a81411 | `assets/models/characters/man.glb` |
 
 Анимации персонажа сделаны процедурно в коде (`scripts/character/char_anims.gd`).
+
+Пекарня, ресторан и фиолетовый дом (`assets/parts/ref_*.tscn`, текстуры `assets/models/city/ref_*.png`) построены
+по рисунку, присланному автором проекта (`tools/ref/buildings_src.jpg`; сборка — `tools/ref_buildings.py`,
+`tools/make_ref_buildings.gd`). Машины в городе — только из Ultimate Low-Poly Car Pack.
