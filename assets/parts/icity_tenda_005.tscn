@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_tenda_005_0.res" id="1_irsn2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u74op"]
+size = Vector3(11.2431, 10.6135, 11.6702)
+
+[node name="icity_tenda_005" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, -1.14044e-07, 0.7, 0, -0.7, -1.14044e-07, -1.75734, 1.19209e-06, 2.0491)
+mesh = ExtResource("1_irsn2")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.30673, 0)
+shape = SubResource("BoxShape3D_u74op")

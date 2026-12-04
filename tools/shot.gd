@@ -50,6 +50,13 @@ func _go():
 		"26_shops": [Vector3(258, 2.5, 214), Vector3(282, 5, 192)],
 		"27_playground": [Vector3(90, 16, 168), Vector3(90, 0, 140)],
 		"28_cars": [Vector3(66, 1.8, 92), Vector3(66, 1.2, 60)],
+		"29_oldtown": [Vector3(138, 3, 150), Vector3(138, 7, 100)],
+		"30_seafront": [Vector3(306, 2.5, 166), Vector3(284, 4, 136)],
+		"31_suburb": [Vector3(66, 3, 18), Vector3(92, 3, 42)],
+		"32_shopping": [Vector3(66, 2.5, 210), Vector3(92, 4, 234)],
+		"33_offices": [Vector3(18, 2.5, 162), Vector3(44, 10, 188)],
+		"34_brick": [Vector3(210, 2.5, 18), Vector3(236, 4, 42)],
+		"35_gov": [Vector3(210, 2.5, 66), Vector3(236, 4, 92)],
 	}
 	for k in views:
 		cam.look_at_from_position(views[k][0], views[k][1])

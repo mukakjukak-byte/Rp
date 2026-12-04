@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building7_19_0.res" id="1_hi3fh"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building7_19_1.res" id="2_ch3dn"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dxami"]
+size = Vector3(8.10217, 24.4993, 7.03847)
+
+[node name="town_Building7_19" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.0523109, 11.9826, -8.01086e-05)
+mesh = ExtResource("1_hi3fh")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.0523109, 11.9826, -8.01086e-05)
+mesh = ExtResource("2_ch3dn")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.2496, 0)
+shape = SubResource("BoxShape3D_dxami")

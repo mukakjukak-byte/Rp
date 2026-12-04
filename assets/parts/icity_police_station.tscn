@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_police_station_0.res" id="1_vnxxx"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_police_station_1.res" id="2_ew04b"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ff07l"]
+size = Vector3(9.14592, 9.7859, 11.2406)
+
+[node name="icity_police_station" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, -1.14044e-07, 0.7, 0, -0.7, -1.14044e-07, 0.155308, 0.0346014, 0.379744)
+mesh = ExtResource("1_vnxxx")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, -1.14044e-07, 0.7, 0, -0.7, -1.14044e-07, 0.155308, 0.0346014, 0.379744)
+mesh = ExtResource("2_ew04b")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.89295, 0)
+shape = SubResource("BoxShape3D_ff07l")

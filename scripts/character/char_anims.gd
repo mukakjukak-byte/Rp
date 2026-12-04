@@ -79,10 +79,13 @@ func _local_hip_pos(offset_model: Vector3) -> Vector3:
 		pb = (model_from_skel * skel.get_bone_global_rest(parent)).basis
 	return skel.get_bone_rest(i).origin + pb.inverse() * offset_model
 
-## Базовая поза: руки опущены из A-позы, пальцы слегка согнуты.
+## Базовая поза: руки опущены из A-позы вдоль тела, но не внутрь торса
+## (ARM_DOWN подобран tools/pose_test.gd: при 62° кисти уходили в бёдра).
+const ARM_DOWN := 47.0
+
 static func base_pose() -> Dictionary:
 	return {
-		"l_arm": Vector3(0, 0, -62), "r_arm": Vector3(0, 0, 62),
+		"l_arm": Vector3(0, 0, -ARM_DOWN), "r_arm": Vector3(0, 0, ARM_DOWN),
 		"l_fore": Vector3(0, -12, 0), "r_fore": Vector3(0, 12, 0),
 	}
 
@@ -131,97 +134,124 @@ func _finger_delta(i: int, e: Vector3) -> Quaternion:
 	return g.inverse() * r.get_rotation_quaternion() * g
 
 # ------------------------------------------------------------------ позы
+# Мультяшный стиль: пружинистый шаг (таз проседает на каждом шаге), раскачка
+# корпуса, широкие махи руками, высоко поднятые колени на бегу.
 
-static func _walk_pose(ph: float, thigh: float, knee: float, knee_base: float, arm: float, elbow: float, lean: float, bob: float, twist: float) -> Dictionary:
+## Руки: pitch < 0 — вперёд; out — насколько рука отведена от тела (меньше ARM_DOWN — дальше от тела).
+static func _arms(l_pitch: float, r_pitch: float, l_elbow: float, r_elbow: float, out := 0.0) -> Dictionary:
+	return {
+		"l_arm": Vector3(l_pitch, 0, -ARM_DOWN + out), "r_arm": Vector3(r_pitch, 0, ARM_DOWN - out),
+		"l_fore": Vector3(0, -l_elbow, 0), "r_fore": Vector3(0, r_elbow, 0),
+	}
+
+static func _walk_pose(ph: float, thigh: float, knee: float, knee_base: float, arm: float, elbow: float,
+		lean: float, bob: float, twist: float, sway: float, out: float, elbow_swing: float) -> Dictionary:
 	var p := ph * TAU
 	var s := sin(p)
-	var l_knee := knee_base + knee * maxf(0.0, cos(p))
-	var r_knee := knee_base + knee * maxf(0.0, -cos(p))
-	return {
-		"_hip": Vector3(0, bob * cos(2.0 * p) - bob, 0),
-		"hip": Vector3(0, twist * s, 0),
-		"waist": Vector3(lean * 0.4, -twist * 0.5 * s, 0),
-		"spine1": Vector3(lean * 0.3, -twist * 0.4 * s, 0),
-		"spine2": Vector3(lean * 0.3, -twist * 0.3 * s, 0),
-		"head": Vector3(-lean * 0.6, 0, 0),
-		"l_thigh": Vector3(-thigh * s - knee_base * 0.5, 0, 0),
-		"r_thigh": Vector3(thigh * s - knee_base * 0.5, 0, 0),
+	var c := cos(p)
+	var l_knee := knee_base + knee * maxf(0.0, c)
+	var r_knee := knee_base + knee * maxf(0.0, -c)
+	# таз: ниже всего, когда нога принимает вес (дважды за цикл), «пружинка»
+	var bounce := -bob * (0.5 + 0.5 * cos(2.0 * p))
+	var d := _merge({
+		"_hip": Vector3(0, bounce, 0),
+		"hip": Vector3(0, twist * s, sway * s),
+		"waist": Vector3(lean * 0.4, -twist * 0.5 * s, -sway * 0.6 * s),
+		"spine1": Vector3(lean * 0.3, -twist * 0.4 * s, -sway * 0.3 * s),
+		"spine2": Vector3(lean * 0.3 + bob * 40.0 * cos(2.0 * p), -twist * 0.4 * s, 0),
+		"head": Vector3(-lean * 0.7 - bob * 50.0 * cos(2.0 * p), twist * 0.3 * s, sway * 0.5 * s),
+		"l_thigh": Vector3(-thigh * s - knee_base * 0.5, 0, 2),
+		"r_thigh": Vector3(thigh * s - knee_base * 0.5, 0, -2),
 		"l_calf": Vector3(l_knee, 0, 0),
 		"r_calf": Vector3(r_knee, 0, 0),
-		"l_foot": Vector3(-l_knee * 0.25 + thigh * 0.3 * s, 0, 0),
-		"r_foot": Vector3(-r_knee * 0.25 - thigh * 0.3 * s, 0, 0),
-		"l_arm": Vector3(arm * s, 0, -64),
-		"r_arm": Vector3(-arm * s, 0, 64),
-		"l_fore": Vector3(0, -elbow - arm * 0.3 * maxf(0.0, -s), 0),
-		"r_fore": Vector3(0, elbow + arm * 0.3 * maxf(0.0, s), 0),
-	}
+		"l_foot": Vector3(-l_knee * 0.3 + thigh * 0.35 * s, 0, 0),
+		"r_foot": Vector3(-r_knee * 0.3 - thigh * 0.35 * s, 0, 0),
+	}, _arms(arm * s, -arm * s,
+		elbow + elbow_swing * maxf(0.0, -s), elbow + elbow_swing * maxf(0.0, s),
+		out + out * 0.5 * absf(s)))
+	return d
 
 func build_library() -> AnimationLibrary:
 	var lib := AnimationLibrary.new()
-	lib.add_animation("idle", _build("idle", 3.2, 8, true, func(ph):
+	lib.add_animation("idle", _build("idle", 2.4, 12, true, func(ph):
 		var p: float = ph * TAU
-		return {
-			"_hip": Vector3(0, -0.004 + 0.004 * cos(p), 0),
-			"spine1": Vector3(1.2 * sin(p), 0, 0),
-			"spine2": Vector3(1.0 * sin(p), 0, 0),
-			"head": Vector3(-1.0 * sin(p), 4.0 * sin(p * 0.5), 0),
-			"l_arm": Vector3(2.0 * sin(p), 0, -63 + 1.5 * sin(p)),
-			"r_arm": Vector3(2.0 * sin(p), 0, 63 - 1.5 * sin(p)),
-			"l_fore": Vector3(0, -14, 0), "r_fore": Vector3(0, 14, 0),
-			"l_thigh": Vector3(0, 0, 3), "r_thigh": Vector3(0, 0, -3),
-		}))
-	lib.add_animation("walk", _build("walk", 1.05, 12, true, func(ph):
-		return _walk_pose(ph, 24.0, 38.0, 4.0, 22.0, 14.0, 3.0, 0.025, 5.0)))
-	lib.add_animation("run", _build("run", 0.68, 12, true, func(ph):
-		return _walk_pose(ph, 40.0, 85.0, 14.0, 42.0, 75.0, 12.0, 0.06, 9.0)))
+		# дыхание + перенос веса с ноги на ногу, голова чуть покачивается
+		return _merge({
+			"_hip": Vector3(0.018 * sin(p * 0.5 + 0.3), -0.008 + 0.008 * cos(p), 0),
+			"hip": Vector3(0, 0, 2.5 * sin(p * 0.5)),
+			"waist": Vector3(0, 0, -1.5 * sin(p * 0.5)),
+			"spine1": Vector3(2.0 * sin(p), 0, -1.0 * sin(p * 0.5)),
+			"spine2": Vector3(2.0 * sin(p), 0, 0),
+			"head": Vector3(-2.0 * sin(p), 6.0 * sin(p * 0.5), 3.0 * sin(p * 0.5 + 1.0)),
+			"l_thigh": Vector3(0, 0, 3 - 2.5 * sin(p * 0.5)), "r_thigh": Vector3(0, 0, -3 - 2.5 * sin(p * 0.5)),
+			"l_calf": Vector3(3 + 3 * maxf(0.0, sin(p * 0.5)), 0, 0), "r_calf": Vector3(3 + 3 * maxf(0.0, -sin(p * 0.5)), 0, 0),
+		}, _arms(3.0 * sin(p), 3.0 * sin(p + 0.5), 16 + 3 * sin(p), 16 + 3 * sin(p), 1.5 + 1.5 * sin(p)))))
+	lib.add_animation("walk", _build("walk", 1.0, 16, true, func(ph):
+		return _walk_pose(ph, 28.0, 45.0, 5.0, 32.0, 18.0, 4.0, 0.045, 7.0, 4.0, 4.0, 12.0)))
+	lib.add_animation("run", _build("run", 0.64, 16, true, func(ph):
+		return _walk_pose(ph, 46.0, 95.0, 16.0, 55.0, 70.0, 14.0, 0.09, 12.0, 3.0, 10.0, 15.0)))
 	lib.add_animation("jump", _build("jump", 0.25, 1, false, func(ph):
-		return {
+		# прыжок «звёздочкой»: колени поджаты, руки вверх в стороны
+		return _merge({
 			"_hip": Vector3(0, -0.02, 0),
-			"spine1": Vector3(6, 0, 0),
-			"l_thigh": Vector3(-45, 0, 4), "r_thigh": Vector3(-10, 0, -4),
-			"l_calf": Vector3(80, 0, 0), "r_calf": Vector3(40, 0, 0),
-			"l_foot": Vector3(-10, 0, 0), "r_foot": Vector3(10, 0, 0),
-			"l_arm": Vector3(-30, 0, -40), "r_arm": Vector3(20, 0, 40),
-			"l_fore": Vector3(0, -50, 0), "r_fore": Vector3(0, 40, 0),
-		}))
-	lib.add_animation("fall", _build("fall", 0.9, 4, true, func(ph):
+			"spine1": Vector3(-6, 0, 0), "spine2": Vector3(-4, 0, 0), "head": Vector3(-8, 0, 0),
+			"l_thigh": Vector3(-60, 0, 8), "r_thigh": Vector3(-20, 0, -8),
+			"l_calf": Vector3(95, 0, 0), "r_calf": Vector3(70, 0, 0),
+			"l_foot": Vector3(-15, 0, 0), "r_foot": Vector3(15, 0, 0),
+		}, _arms(-25, -25, 30, 30, 120))))
+	lib.add_animation("fall", _build("fall", 0.6, 6, true, func(ph):
 		var p: float = ph * TAU
-		return {
-			"spine1": Vector3(-4, 0, 0),
-			"l_thigh": Vector3(-25 + 6 * sin(p), 0, 6), "r_thigh": Vector3(8 - 6 * sin(p), 0, -6),
-			"l_calf": Vector3(35, 0, 0), "r_calf": Vector3(45, 0, 0),
-			"l_arm": Vector3(-10 + 8 * sin(p), 0, -28), "r_arm": Vector3(-10 - 8 * sin(p), 0, 28),
-			"l_fore": Vector3(0, -25, 0), "r_fore": Vector3(0, 25, 0),
-		}))
+		# падение: руки «мельницей», ноги болтаются
+		return _merge({
+			"spine1": Vector3(-6, 0, 0), "head": Vector3(-6, 4 * sin(p), 0),
+			"l_thigh": Vector3(-30 + 14 * sin(p), 0, 8), "r_thigh": Vector3(-5 - 14 * sin(p), 0, -8),
+			"l_calf": Vector3(40 + 10 * sin(p), 0, 0), "r_calf": Vector3(50 - 10 * sin(p), 0, 0),
+		}, _arms(-20 + 30 * sin(p), -20 - 30 * sin(p), 25, 25, 85 + 10 * cos(p)))))
 	lib.add_animation("land", _build("land", 0.2, 1, false, func(ph):
-		return {
-			"_hip": Vector3(0, -0.12, 0),
-			"spine1": Vector3(14, 0, 0),
-			"l_thigh": Vector3(-40, 0, 3), "r_thigh": Vector3(-40, 0, -3),
-			"l_calf": Vector3(70, 0, 0), "r_calf": Vector3(70, 0, 0),
-			"l_foot": Vector3(-30, 0, 0), "r_foot": Vector3(-30, 0, 0),
-			"l_arm": Vector3(-20, 0, -45), "r_arm": Vector3(-20, 0, 45),
-			"l_fore": Vector3(0, -30, 0), "r_fore": Vector3(0, 30, 0),
-		}))
+		# приземление: сильное приседание (squash)
+		return _merge({
+			"_hip": Vector3(0, -0.2, 0),
+			"spine1": Vector3(18, 0, 0), "spine2": Vector3(8, 0, 0), "head": Vector3(-14, 0, 0),
+			"l_thigh": Vector3(-55, 0, 6), "r_thigh": Vector3(-55, 0, -6),
+			"l_calf": Vector3(95, 0, 0), "r_calf": Vector3(95, 0, 0),
+			"l_foot": Vector3(-38, 0, 0), "r_foot": Vector3(-38, 0, 0),
+		}, _arms(-35, -35, 35, 35, 25))))
 	lib.add_animation("drive", _build("drive", 2.0, 4, true, func(ph):
 		var p: float = ph * TAU
-		return {
+		return _merge({
 			"waist": Vector3(-6, 0, 0),
 			"head": Vector3(4, 3 * sin(p), 0),
 			"l_thigh": Vector3(-82, 0, 6), "r_thigh": Vector3(-82, 0, -6),
 			"l_calf": Vector3(78, 0, 0), "r_calf": Vector3(78, 0, 0),
 			"l_foot": Vector3(-10, 0, 0), "r_foot": Vector3(-10, 0, 0),
-			"l_arm": Vector3(-48, 0, -58), "r_arm": Vector3(-48, 0, 58),
-			"l_fore": Vector3(0, -38 + 2 * sin(p), 0), "r_fore": Vector3(0, 38 - 2 * sin(p), 0),
-		}))
-	lib.add_animation("wave", _build("wave", 1.2, 8, true, func(ph):
+		}, _arms(-48, -48, 38 - 2 * sin(p), 38 - 2 * sin(p), 6))))
+	lib.add_animation("wave", _build("wave", 0.9, 12, true, func(ph):
 		var p: float = ph * TAU
+		# машет поднятой рукой, корпус пружинит и наклоняется
 		return {
-			"spine1": Vector3(0, 0, -3),
-			"l_arm": Vector3(-10, 0, 75), # рука поднята вверх-вбок
-			"l_fore": Vector3(0, -15, 25 * sin(p)),
-			"l_fore_": 0,
-			"r_arm": Vector3(2, 0, 62), "r_fore": Vector3(0, 14, 0),
-			"head": Vector3(0, 8, 0),
+			"_hip": Vector3(0, -0.015 + 0.015 * cos(2.0 * p), 0),
+			"hip": Vector3(0, 0, -3),
+			"spine1": Vector3(0, 6, -4 + 2 * sin(p)),
+			"spine2": Vector3(0, 4, -3),
+			"head": Vector3(-4, 10, 8 + 3 * sin(p)),
+			"l_arm": Vector3(-15, 0, 80 - 12 * sin(p)), # рука высоко вверх и машет
+			"l_fore": Vector3(0, -20, 30 * sin(p)),
+			"r_arm": Vector3(0, 0, ARM_DOWN - 4), "r_fore": Vector3(0, 14, 0),
+			"l_thigh": Vector3(0, 0, 4), "r_thigh": Vector3(0, 0, -2),
 		}))
+	lib.add_animation("dance", _build("dance", 1.0, 16, true, func(ph):
+		var p: float = ph * TAU
+		var s := sin(p)
+		# весёлый танец: пружинка в такт, корпус качается, руки «насосом» вверх-вниз
+		return _merge({
+			"_hip": Vector3(0.05 * s, -0.06 + 0.06 * cos(2.0 * p), 0),
+			"hip": Vector3(0, 15 * s, 8 * s),
+			"waist": Vector3(5, -8 * s, -6 * s),
+			"spine1": Vector3(4, -6 * s, -5 * s),
+			"spine2": Vector3(3, -4 * s, -3 * s),
+			"head": Vector3(-6 + 8 * cos(2.0 * p), 10 * s, 6 * s),
+			"l_thigh": Vector3(-18 - 18 * maxf(0.0, s), 0, 6), "r_thigh": Vector3(-18 - 18 * maxf(0.0, -s), 0, -6),
+			"l_calf": Vector3(30 + 40 * maxf(0.0, s), 0, 0), "r_calf": Vector3(30 + 40 * maxf(0.0, -s), 0, 0),
+			"l_foot": Vector3(-10, 0, 0), "r_foot": Vector3(-10, 0, 0),
+		}, _arms(-40 - 30 * s, -40 + 30 * s, 70 + 30 * cos(2.0 * p), 70 - 30 * cos(2.0 * p), 35 + 25 * maxf(0.0, cos(2.0 * p))))))
 	return lib

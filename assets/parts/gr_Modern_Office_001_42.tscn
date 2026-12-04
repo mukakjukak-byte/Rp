@@ -1,0 +1,38 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Modern_Office_001_42_0.res" id="1_p1drr"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Modern_Office_001_42_1.res" id="2_orug0"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Modern_Office_001_42_2.res" id="3_aur3v"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Modern_Office_001_42_3.res" id="4_e2rcp"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Modern_Office_001_42_4.res" id="5_jxgrc"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_io343"]
+size = Vector3(12.8027, 43.7912, 9.45261)
+
+[node name="gr_Modern_Office_001_42" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.791136, 0.687588, 0.470917)
+mesh = ExtResource("1_p1drr")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.791136, 0.687588, 0.470917)
+mesh = ExtResource("2_orug0")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.791136, 0.687588, 0.470917)
+mesh = ExtResource("3_aur3v")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.791136, 0.687588, 0.470917)
+mesh = ExtResource("4_e2rcp")
+
+[node name="Mesh4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.791136, 0.687588, 0.470917)
+mesh = ExtResource("5_jxgrc")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21.8956, 0)
+shape = SubResource("BoxShape3D_io343")

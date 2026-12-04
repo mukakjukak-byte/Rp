@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Commercial_11_10_0.res" id="1_c3dvt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j0hrf"]
+size = Vector3(7.27313, 10.724, 8.34737)
+
+[node name="gr_Commercial_11_10" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.273369, 0.145602, 0.311462)
+mesh = ExtResource("1_c3dvt")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.36202, 0)
+shape = SubResource("BoxShape3D_j0hrf")

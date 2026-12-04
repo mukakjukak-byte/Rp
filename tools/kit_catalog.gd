@@ -2,12 +2,24 @@ extends RefCounted
 ## Какие детали паков превращать в сцены, их масштаб (s) и коллизия.
 ## Масштаб подобран под рост персонажа (1.73 м): двери ~2.3 м, этаж ~3 м (проверено tools/scale_test.gd).
 const MS := 1.2  # масштаб мегапака: двери ~2.2 м (scale_test)
+const IC := 0.007  # пак Invictus в сантиметрах; двери ~2.3 м
+const GR := 1.0
+const SM := 1.0
+const TW := 1.0
+const MK := 6.0    # «Москва» уменьшена в 6 раз
+const UR := 65.0   # urban-пак крошечный
 const CATALOG := {
 	"packs": {
 		"carto": "res://assets/models/city/cartocity.glb",
 		"neon": "res://assets/models/city/city_pack.glb",
 		"mega": "res://assets/models/city/megacity.glb",
 		"cars": "res://assets/models/city/cars.glb",
+		"icity": "res://assets/models/city/icity.glb",
+		"gr": "res://assets/models/city/grcity.glb",
+		"simple": "res://assets/models/city/simple.glb",
+		"town": "res://assets/models/city/town.glb",
+		"msk": "res://assets/models/city/moscow.glb",
+		"urban": "res://assets/models/city/urban.glb",
 	},
 	"pieces": {
 		"carto_Cube_001": {"s": 0.9},
@@ -124,5 +136,78 @@ const CATALOG := {
 		"cars_Ford": {"s": 1.0, "vis": 220.0}, "cars_Ford_001": {"s": 1.0, "vis": 220.0},
 		"cars_Ferrari": {"s": 1.0, "vis": 220.0}, "cars_Ferrari_001": {"s": 1.0, "vis": 220.0},
 		"cars_Land_Rover": {"s": 1.0, "vis": 220.0}, "cars_Land_Rover_001": {"s": 1.0, "vis": 220.0},
+		# City (Invictus.Art): пиццерия, барбершоп, полиция, дома, магазины
+		"icity_base_casa_002": {"s": IC},
+		"icity_casa_006": {"s": IC},
+		"icity_Icosphere_008": {"s": IC},
+		"icity_tenda_005": {"s": IC},
+		"icity_tenda_006": {"s": IC},
+		"icity_vetro_016": {"s": IC},
+		"icity_barber_shop": {"s": IC},
+		"icity_pizzeria": {"s": IC},
+		"icity_police_station": {"s": IC},
+		# Low Poly City Game-Ready (wrld_poly)
+		"gr_Commercial_1_1": {"s": GR},
+		"gr_Post_Office_2": {"s": GR},
+		"gr_Commercial_2_002_3": {"s": GR},
+		"gr_Commercial_3_4": {"s": GR},
+		"gr_Commercial_5_5": {"s": GR},
+		"gr_Commercial_6_6": {"s": GR},
+		"gr_Commercial_7_7": {"s": GR},
+		"gr_Commercial_9_8": {"s": GR},
+		"gr_Commercial_10_9": {"s": GR},
+		"gr_Commercial_11_10": {"s": GR},
+		"gr_Residential_4_003_11": {"s": GR},
+		"gr_Residential_5_003_12": {"s": GR},
+		"gr_Residential_11_001_33": {"s": GR},
+		"gr_Modern_Office_001_42": {"s": GR},
+		"gr_Residential_2_001_372": {"s": GR},
+		"gr_Residential_6_001_373": {"s": GR},
+		"gr_Residential_7_001_374": {"s": GR},
+		"gr_Residential_9_001_165": {"s": GR},
+		"gr_Residential_8_001_488": {"s": GR},
+		"gr_Residential_10_001_490": {"s": GR},
+		# Simple Low Poly City Pack (RafasGreek)
+		"simple_Skyscraper1": {"s": SM},
+		"simple_Skyscraper2": {"s": SM},
+		"simple_Skyscraper3": {"s": SM},
+		"simple_Skyscraper4": {"s": SM},
+		"simple_Skyscraper5": {"s": SM},
+		"simple_Apartment1": {"s": SM},
+		"simple_Apartment2": {"s": SM},
+		"simple_Apartment3": {"s": SM},
+		"simple_Apartment4": {"s": SM},
+		"simple_Apartment5": {"s": SM},
+		# Gameready Low Poly Small Town (Blend_GUY); тяжёлые 6, 9, 14, 19 не берём
+		"town_Building1_1": {"s": TW},
+		"town_Building10_2": {"s": TW},
+		"town_Building11_3": {"s": TW},
+		"town_Building12_4": {"s": TW},
+		"town_Building13_5": {"s": TW},
+		"town_Building15_7": {"s": TW},
+		"town_Building16_8": {"s": TW},
+		"town_Building17_9": {"s": TW},
+		"town_Building18_10": {"s": TW},
+		"town_Building2_12": {"s": TW},
+		"town_Building20_13": {"s": TW},
+		"town_Building21_14": {"s": TW},
+		"town_Building3_15": {"s": TW},
+		"town_Building4_16": {"s": TW},
+		"town_Building5_17": {"s": TW},
+		"town_Building7_19": {"s": TW},
+		"town_Building8_20": {"s": TW},
+		# Stylized Low-Poly City Pack - Moscow Inspired (morohsenoe28041998): сталинки
+		"msk_building_001": {"s": MK},
+		"msk_building_004": {"s": 4.6},
+		# Free Low Poly Simple Urban City (moldydoldy)
+		"urban_Building_1": {"s": UR},
+		"urban_Building_2": {"s": UR},
+		"urban_Building_3": {"s": UR},
+		"urban_Building_4": {"s": UR},
+		"urban_Building_5": {"s": UR},
+		"urban_Building_6": {"s": UR},
+		"urban_Building_7": {"s": UR},
+		"urban_Building_8": {"s": UR},
+		"urban_Building_9": {"s": UR},
 	},
 }

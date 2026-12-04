@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Post_Office_2_0.res" id="1_5i46e"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Post_Office_2_1.res" id="2_cvco8"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Post_Office_2_2.res" id="3_pg1qj"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Post_Office_2_3.res" id="4_lyksl"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_syngj"]
+size = Vector3(5.11236, 4.89556, 6.30541)
+
+[node name="gr_Post_Office_2" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.282665, 0.175405, -0.46571)
+mesh = ExtResource("1_5i46e")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.282665, 0.175405, -0.46571)
+mesh = ExtResource("2_cvco8")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.282665, 0.175405, -0.46571)
+mesh = ExtResource("3_pg1qj")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.282665, 0.175405, -0.46571)
+mesh = ExtResource("4_lyksl")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.44778, 0)
+shape = SubResource("BoxShape3D_syngj")

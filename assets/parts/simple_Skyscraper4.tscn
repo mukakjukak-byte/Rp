@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/simple_Skyscraper4_0.res" id="1_xmkii"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g1nye"]
+size = Vector3(4.4, 26.4905, 4.4)
+
+[node name="simple_Skyscraper4" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(2, 0, 0, 0, -3.25841e-07, 2, 0, -2, -3.25841e-07, 0, 2.2, 1.90735e-06)
+mesh = ExtResource("1_xmkii")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.2452, 0)
+shape = SubResource("BoxShape3D_g1nye")

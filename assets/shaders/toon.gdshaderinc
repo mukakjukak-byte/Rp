@@ -9,6 +9,19 @@ uniform bool use_emission_tex = false;
 uniform vec3 wall_tint : source_color = vec3(1.0);
 uniform vec3 trim_tint : source_color = vec3(1.0);
 uniform bool recolor = false;
+// фасад здания: тень у земли, светлее к крыше, лёгкое «зерно» штукатурки
+uniform bool facade = false;
+varying vec3 wpos;
+
+float facade_hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float facade_noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(facade_hash(i), facade_hash(i + vec2(1, 0)), f.x), mix(facade_hash(i + vec2(0, 1)), facade_hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 #include "res://assets/shaders/toon_light.gdshaderinc"
 
@@ -22,6 +35,12 @@ void fragment() {
 		float red = smoothstep(0.25, 0.45, col.r - max(col.g, col.b));
 		col = mix(col, wall_tint * mx, white);
 		col = mix(col, trim_tint * (0.55 + 0.6 * col.r), red);
+	}
+	if (facade) {
+		col *= mix(0.7, 1.0, smoothstep(0.0, 2.4, wpos.y));        // грязь/тень у земли
+		col *= 1.0 + 0.07 * smoothstep(3.0, 30.0, wpos.y);           // верх светлее
+		float n = facade_noise(vec2(wpos.x + wpos.z, wpos.y) * 1.7) * 0.6 + facade_noise(vec2(wpos.x - wpos.z, wpos.y) * 7.0) * 0.4;
+		col *= 0.95 + 0.1 * n;                                        // штукатурка
 	}
 	ALBEDO = col;
 	ROUGHNESS = 1.0;

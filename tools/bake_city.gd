@@ -56,7 +56,8 @@ func _go() -> void:
 					var hp: Vector3 = (inst as Node3D).position
 					tint = absi(int(hp.x * 7.0) * 31 + int(hp.z * 7.0) * 17) % PALETTE.size()
 				for mi in inst.find_children("*", "MeshInstance3D", true, false):
-					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS, tint)
+					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS, tint,
+						g.name == "Buildings" or g.name == "Landmarks")
 			for cs in inst.find_children("*", "CollisionShape3D", true, false):
 				var c := cs as CollisionShape3D
 				var p: Vector3 = c.global_position
@@ -110,19 +111,21 @@ const PALETTE := [
 	[Color(1.0, 0.93, 0.56), Color(0.95, 0.50, 0.15)],
 ]
 var _tinted := {}
-func _tint(mat: Material, idx: int) -> Material:
-	if idx <= 0 or not (mat is ShaderMaterial):
+func _tint(mat: Material, idx: int, facade := false) -> Material:
+	if (idx <= 0 and not facade) or not (mat is ShaderMaterial):
 		return mat
-	var k := "%d_%d" % [mat.get_instance_id(), idx]
+	var k := "%d_%d_%d" % [mat.get_instance_id(), idx, int(facade)]
 	if not _tinted.has(k):
 		var m: ShaderMaterial = mat.duplicate()
-		m.set_shader_parameter("recolor", true)
-		m.set_shader_parameter("wall_tint", PALETTE[idx][0])
-		m.set_shader_parameter("trim_tint", PALETTE[idx][1])
+		if idx > 0:
+			m.set_shader_parameter("recolor", true)
+			m.set_shader_parameter("wall_tint", PALETTE[idx][0])
+			m.set_shader_parameter("trim_tint", PALETTE[idx][1])
+		m.set_shader_parameter("facade", facade)
 		_tinted[k] = m
 	return _tinted[k]
 
-func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small: bool, tint := -1) -> void:
+func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small: bool, tint := -1, facade := false) -> void:
 	if mi.mesh == null or not mi.is_visible_in_tree():
 		return
 	var xf: Transform3D = mi.global_transform
@@ -138,7 +141,7 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 	for s in mesh.get_surface_count():
 		if (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
-		var mat: Material = _tint(Toon.material(_canon(mi.get_active_material(s))), tint)
+		var mat: Material = _tint(Toon.material(_canon(mi.get_active_material(s))), tint, facade)
 		var key := "%d_%d_%d_%d_%d" % [ck.x, ck.y, mat.get_instance_id() if mat else 0, shadow, int(small)]
 		if not groups.has(key):
 			var st := SurfaceTool.new()

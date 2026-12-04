@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/msk_building_004_0.res" id="1_dksef"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fdqe4"]
+size = Vector3(35.6963, 9.88971, 9.84195)
+
+[node name="msk_building_004" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.365534, 0, 0, 0, 1.6233e-16, 0.365534, 0, -0.365534, 1.6233e-16, -0.547274, 4.21347, 4.67113)
+mesh = ExtResource("1_dksef")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.94486, 0)
+shape = SubResource("BoxShape3D_fdqe4")

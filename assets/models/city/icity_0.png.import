@@ -1,0 +1,37 @@
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b22xfkco1j6t7"
+path="res://.godot/imported/icity_0.png-72d3a4de525f935edfb624bce3a4183a.ctex"
+metadata={
+"vram_texture": false
+}
+generator_parameters={
+"md5": "bf8949ece6d79f99201c3237e04fb0a3"
+}
+
+[deps]
+
+source_file="res://assets/models/city/icity_0.png"
+dest_files=["res://.godot/imported/icity_0.png-72d3a4de525f935edfb624bce3a4183a.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1

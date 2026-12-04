@@ -1,0 +1,43 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building20_13_0.res" id="1_j0u0x"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building20_13_1.res" id="2_plikv"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building20_13_2.res" id="3_v3r5d"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building20_13_3.res" id="4_remta"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building20_13_4.res" id="5_oqc67"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building20_13_5.res" id="6_bg5ac"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8p3d0"]
+size = Vector3(9.97894, 10.6747, 7.80398)
+
+[node name="town_Building20_13" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, 0.295487, 5.08556, -0.326574)
+mesh = ExtResource("1_j0u0x")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, 0.295487, 5.08556, -0.326574)
+mesh = ExtResource("2_plikv")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, 0.295487, 5.08556, -0.326574)
+mesh = ExtResource("3_v3r5d")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, 0.295487, 5.08556, -0.326574)
+mesh = ExtResource("4_remta")
+
+[node name="Mesh4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, 0.295487, 5.08556, -0.326574)
+mesh = ExtResource("5_oqc67")
+
+[node name="Mesh5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, 0.295487, 5.08556, -0.326574)
+mesh = ExtResource("6_bg5ac")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.33734, 0)
+shape = SubResource("BoxShape3D_8p3d0")

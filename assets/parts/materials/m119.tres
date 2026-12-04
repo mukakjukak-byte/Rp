@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "blue"
+cull_mode = 2
+albedo_color = Color(0.266166, 0.278489, 0.766794, 1)
+metallic_specular = 0.3

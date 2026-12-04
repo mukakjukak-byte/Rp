@@ -21,16 +21,22 @@ func _go():
 		var rn := root.find_child("RootNode", true, false)
 		if rn == null:
 			rn = root.find_child("GLTF_SceneRootNode", true, false)
-		for c in rn.get_children():
-			var key: String = pack + "_" + str(c.name).replace(" ", "_")
-			if not cat.pieces.has(key):
-				continue
-			_bake(root, c, key, cat.pieces[key].get("s", 1.0), cat.pieces[key])
+		_find_pieces(root, rn, pack, cat.pieces, 0)
 		root.free()
 	var f := FileAccess.open(OUT + "/sizes.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(sizes, "\t"))
 	print("baked ", sizes.size())
 	quit()
+
+## Деталь ищется по имени на любой глубине (в паках узлы вложены по-разному).
+func _find_pieces(root: Node, n: Node, pack: String, pieces: Dictionary, depth: int) -> void:
+	for c in n.get_children():
+		var key: String = pack + "_" + str(c.name).replace(" ", "_")
+		if pieces.has(key):
+			if not sizes.has(key):
+				_bake(root, c, key, pieces[key].get("s", 1.0), pieces[key])
+		elif depth < 5:
+			_find_pieces(root, c, pack, pieces, depth + 1)
 
 func _xform_to(root: Node, n: Node) -> Transform3D:
 	var t := Transform3D.IDENTITY

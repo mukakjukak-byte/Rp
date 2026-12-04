@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "B2_glassem"
+cull_mode = 2
+albedo_color = Color(1, 1, 0, 1)
+metallic = 0.1
+metallic_specular = 0.3
+roughness = 0.75
+emission_enabled = true
+emission = Color(1, 1, 0, 1)

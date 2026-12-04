@@ -27,6 +27,7 @@ func _layout() -> void:
 		"jump": {"pos": Vector2(s.x - 140, s.y - 150), "r": 72.0, "label": "Прыжок"},
 		"run": {"pos": Vector2(s.x - 300, s.y - 105), "r": 54.0, "label": "Бег"},
 		"wave": {"pos": Vector2(s.x - 120, s.y - 330), "r": 48.0, "label": "Привет"},
+		"dance": {"pos": Vector2(s.x - 240, s.y - 290), "r": 48.0, "label": "Танец"},
 	}
 	queue_redraw()
 
@@ -79,6 +80,7 @@ func _press(name: String) -> void:
 		"jump": GameInput.jump_requested = true
 		"run": GameInput.run_toggle = not GameInput.run_toggle
 		"wave": GameInput.wave_requested = true
+		"dance": GameInput.dance_requested = true
 
 func _update_joy() -> void:
 	var d := _joy_pos - _joy_center

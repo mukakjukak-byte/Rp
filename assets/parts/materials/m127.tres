@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "B2_floor01"
+cull_mode = 2
+albedo_color = Color(0.271927, 0.187697, 0.187697, 1)
+metallic_specular = 0.3

@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_Icosphere_008_0.res" id="1_kqg1t"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_Icosphere_008_1.res" id="2_127dq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5fssm"]
+size = Vector3(11.2914, 5.05325, 8.39115)
+
+[node name="icity_Icosphere_008" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.12806, 0, 0, 0, -1.83784e-07, 1.12806, 0, -1.12806, -1.83784e-07, -8.98947, 8.10623e-06, 46.2446)
+mesh = ExtResource("1_kqg1t")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.12806, 0, 0, 0, -1.83784e-07, 1.12806, 0, -1.12806, -1.83784e-07, -8.98947, 8.10623e-06, 46.2446)
+mesh = ExtResource("2_127dq")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52662, 0)
+shape = SubResource("BoxShape3D_5fssm")

@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_pizzeria_0.res" id="1_xu2kj"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_pizzeria_1.res" id="2_hqmq6"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_pizzeria_2.res" id="3_y1p24"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f5hmm"]
+size = Vector3(10.7181, 8.08495, 6.82644)
+
+[node name="icity_pizzeria" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, -1.14044e-07, 0.7, 0, -0.7, -1.14044e-07, -0.000514984, 1.43051e-06, -0.0458431)
+mesh = ExtResource("1_xu2kj")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, -1.14044e-07, 0.7, 0, -0.7, -1.14044e-07, -0.000514984, 1.43051e-06, -0.0458431)
+mesh = ExtResource("2_hqmq6")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.7, 0, 0, 0, -1.14044e-07, 0.7, 0, -0.7, -1.14044e-07, -0.000514984, 1.43051e-06, -0.0458431)
+mesh = ExtResource("3_y1p24")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.04248, 0)
+shape = SubResource("BoxShape3D_f5hmm")

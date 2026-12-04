@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/msk_building_001_0.res" id="1_pdyt1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ke0g6"]
+size = Vector3(24.841, 14.209, 15.3039)
+
+[node name="msk_building_001" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.08409e-08, 0.476783, -7.94004e-17, -1.32334e-16, 5.29336e-17, 0.476783, 0.476783, -2.08409e-08, 1.05867e-16, 8.23643, -0.11815, -3.46786)
+mesh = ExtResource("1_pdyt1")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.1045, 0)
+shape = SubResource("BoxShape3D_ke0g6")

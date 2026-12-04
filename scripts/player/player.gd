@@ -15,6 +15,7 @@ var model: CharacterModel
 var _air_time := 0.0
 var _land_timer := 0.0
 var _wave_timer := 0.0
+var _dancing := false
 var spawn_point := Vector3.ZERO  # куда вернуть игрока, если он упал под карту
 
 func _ready() -> void:
@@ -64,6 +65,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("wave") or GameInput.wave_requested:
 		_wave_timer = 2.4
 	GameInput.wave_requested = false
+	if Input.is_action_just_pressed("dance") or GameInput.dance_requested:
+		_dancing = not _dancing
+	GameInput.dance_requested = false
 
 	move_and_slide()
 
@@ -91,10 +95,14 @@ func _update_anim(delta: float, speed: float) -> void:
 	elif speed > 3.6:
 		model.play("run", 0.2, clampf(speed / 6.0, 0.7, 1.4))
 		_wave_timer = 0.0
+		_dancing = false
 	elif speed > 0.25:
-		model.play("walk", 0.2, clampf(speed / 2.1, 0.5, 1.6))
+		model.play("walk", 0.2, clampf(speed / 2.3, 0.5, 1.6))
 		_wave_timer = 0.0
+		_dancing = false
 	elif _wave_timer > 0.0:
 		model.play("wave", 0.25)
+	elif _dancing:
+		model.play("dance", 0.25)
 	else:
 		model.play("idle", 0.3)

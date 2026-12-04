@@ -1,0 +1,43 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building21_14_0.res" id="1_fc43k"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building21_14_1.res" id="2_rm2hl"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building21_14_2.res" id="3_qsofc"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building21_14_3.res" id="4_aixym"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building21_14_4.res" id="5_4cil2"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/town_Building21_14_5.res" id="6_6xry7"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qyd3k"]
+size = Vector3(20.927, 15.3697, 10.5246)
+
+[node name="town_Building21_14" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.027011, 6.94119, -0.139406)
+mesh = ExtResource("1_fc43k")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.027011, 6.94119, -0.139406)
+mesh = ExtResource("2_rm2hl")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.027011, 6.94119, -0.139406)
+mesh = ExtResource("3_qsofc")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.027011, 6.94119, -0.139406)
+mesh = ExtResource("4_aixym")
+
+[node name="Mesh4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.027011, 6.94119, -0.139406)
+mesh = ExtResource("5_4cil2")
+
+[node name="Mesh5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.73157, 0, 0, 0, 1.50424, 0, 0, 0, 1.50424, -0.027011, 6.94119, -0.139406)
+mesh = ExtResource("6_6xry7")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.68486, 0)
+shape = SubResource("BoxShape3D_qyd3k")

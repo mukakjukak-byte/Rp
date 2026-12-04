@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "gray_wall"
+cull_mode = 2
+albedo_color = Color(0.447056, 0.498035, 0.533332, 1)
+metallic_specular = 0.3
+roughness = 0.75

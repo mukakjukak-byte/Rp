@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "B2_white"
+cull_mode = 2
+metallic = 0.1
+metallic_specular = 0.3
+roughness = 0.75

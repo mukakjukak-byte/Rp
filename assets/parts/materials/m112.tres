@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "mat_window"
+cull_mode = 2
+albedo_color = Color(0.488627, 0.479876, 0.468678, 1)
+metallic = 0.1
+metallic_specular = 0.3

@@ -24,7 +24,10 @@ def size(key, s=1.0):
 def add(group, key, x, z, yaw, s=1.0, kind="prop", y=0.0, sv=None):
     items.append(dict(group=group, key=key, x=x, z=z, yaw=yaw, s=s, kind=kind, y=y, sv=sv))
 
-FLIP = {"carto_Cube_017"}   # у ресторана правильная вывеска на «задней» стороне модели
+# у этих моделей вход/вывеска на «задней» стороне — разворачиваю фасадом к улице (проверено scale_test)
+FLIP = {"carto_Cube_017", "gr_Commercial_10_9", "gr_Commercial_11_10", "gr_Commercial_3_4", "gr_Commercial_6_6",
+        "gr_Commercial_7_7", "gr_Residential_10_001_490", "gr_Residential_6_001_373", "gr_Residential_8_001_488",
+        "gr_Modern_Office_001_42", "icity_vetro_016"}
 
 def B(key, face, along, line, s=1.0, group="Buildings"):
     w, h, d = size(key, s)
@@ -36,7 +39,7 @@ def B(key, face, along, line, s=1.0, group="Buildings"):
     return d
 
 def FULL(k):
-    if k.startswith(("neon_", "carto_", "mega_", "cars_")): return k
+    if k.startswith(("neon_", "carto_", "mega_", "cars_", "icity_", "gr_", "simple_", "town_", "msk_", "urban_")): return k
     return "carto_Cube_" + k if k[0].isdigit() else "carto_" + k
 
 def ROW(face, line, a, b, keys, s=1.0):
@@ -137,6 +140,19 @@ MAPT = [M("a%03d" % i) for i in range(1, 21)] + [M("a019_type%d" % i) for i in (
 MSHOP = [M("c%03d" % i) for i in (2, 7, 12, 13, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)]
 MTOWER = [M("c%03d" % i) for i in (1, 3, 5, 6, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20,
                                    32, 33, 35, 36, 37, 38, 39, 40, 41)] + [M("c004"), M("c004v2")]
+# Новые паки (только здания)
+GR_HOUSE = ["gr_Residential_2_001_372", "gr_Residential_4_003_11", "gr_Residential_5_003_12", "gr_Residential_7_001_374",
+            "gr_Residential_9_001_165", "gr_Residential_8_001_488", "gr_Residential_10_001_490", "gr_Residential_6_001_373"]
+IC_HOUSE = ["icity_casa_006", "icity_Icosphere_008", "icity_base_casa_002"]
+IC_CAFE = ["icity_tenda_005", "icity_pizzeria", "icity_tenda_006", "icity_vetro_016", "icity_barber_shop"]
+GR_SHOP = ["gr_Commercial_1_1", "gr_Commercial_3_4", "gr_Commercial_10_9", "gr_Commercial_6_6", "gr_Commercial_11_10",
+           "gr_Commercial_7_7", "gr_Commercial_2_002_3", "gr_Commercial_5_5"]
+URBAN = ["urban_Building_%d" % i for i in (4, 2, 6, 3, 5, 7, 9, 8, 1)]
+SAPT = ["simple_Apartment%d" % i for i in (1, 4, 2, 5, 3)]
+STOWER = ["simple_Skyscraper%d" % i for i in (1, 3, 5, 2, 4)]
+TOWN = ["town_Building%s" % s for s in ("12_4", "3_15", "11_3", "20_13", "15_7", "13_5", "2_12", "18_10", "4_16",
+                                         "10_2", "16_8", "5_17", "7_19", "21_14", "1_1", "8_20", "17_9")]
+
 def P(pool, start, n):
     """n домов из набора подряд, начиная с start (по кругу)."""
     return [pool[(start + i) % len(pool)] for i in range(n)]
@@ -226,7 +242,8 @@ def PARK_EDGE(x0, z0, x1, z1):
 # Ряд 0 (север)
 # (0,0) коттеджи из мегапака
 YARD(BLK(0, 0, P(DH, 0, 5), P(DH, 5, 5), P(DH, 10, 3), P(DH, 13, 3)), "playground")
-YARD(BLK(1, 0, ["028", "001", "030", "027"], ["002", "005", "029", "003"], ["027", "001"], ["005", "028"]))
+# (1,0) пригород: семейные дома с садами
+YARD(BLK(1, 0, P(GR_HOUSE, 0, 4), P(GR_HOUSE, 4, 4), P(IC_HOUSE, 0, 2), P(GR_HOUSE, 2, 2)), "playground")
 # (2,0) городской парк с часовой башней
 x0, z0, x1, z1 = BLOCK(2, 0)
 O("neon_Cube_016", 138, 42, 0, 1.0, "Landmarks", "building")
@@ -240,20 +257,23 @@ LAMP(133, 37, "E"); LAMP(143, 47, "W")
 SP("kiosk", 150, 56, 180); SP("umbrella", 145, 56)
 # (3,0) спортзал, пекарня, ресторан + баскетбольная площадка во дворе
 YARD(BLK(3, 0, ["019", "012", "017"], ["009", "026", "008", "004"], ["012", "027"], ["023", "025"]), "court")
-YARD(BLK(4, 0, P(DH, 3, 5), P(DH, 8, 5), P(DH, 15, 3), P(DH, 18, 3)), "picnic")
+# (4,0) цветные кирпичные малоэтажки
+YARD(BLK(4, 0, P(URBAN, 0, 3), P(URBAN, 3, 3), P(URBAN, 6, 2), P(URBAN, 8, 2)), "playground")
 # (5,0) отели у моря
 YARD(BLK(5, 0, ["016", "024", "031", "014"], ["030", "028", "029", "003"], ["016", "031", "024"], ["027", "029"]))
 
 # Ряд 1
 # (0,1) жилые дома из мегапака
 YARD(BLK(0, 1, P(MAPT, 0, 4), P(MAPT, 4, 4), P(MAPT, 8, 2), P(MAPT, 10, 2)), "parking")
-YARD(BLK(1, 1, ["026", "023", "025", "004", "026"], ["008", "006", "009", "007"], ["028", "029"], ["030", "003"]))
-# (2,1) торговая улица: пекарни, рестораны, рынок во дворе
-YARD(BLK(2, 1, ["012", "017", "027", "012", "017"], ["019", "012", "017"], ["017", "027"], ["012", "028"]), "market")
+# (1,1) спальный район: панельки и мультяшные многоэтажки
+YARD(BLK(1, 1, P(SAPT, 0, 4), ["026", "023", "025", "004"], P(SAPT, 4, 2), ["007", "009"]), "court")
+# (2,1) старый город: сталинки фасадом на главную площадь, рынок во дворе
+YARD(BLK(2, 1, ["msk_building_001", "012"], ["msk_building_004"], ["017", "027"], ["012", "028"]), "market")
 # (3,1) отели у главной площади
 YARD(BLK(3, 1, ["011", "014", "016"], ["031", "024", "016", "031", "024"], ["024", "031"], ["016"]))
 # (4,1) полиция с машинами во дворе
-r = BLK(4, 1, ["020", "008", "006", "027"], ["009", "007", "026", "023"], ["005", "029"], ["003", "028"])
+# (4,1) госквартал: полиция, полицейский участок, почта
+r = BLK(4, 1, ["020", "gr_Post_Office_2", "027"], ["icity_police_station", "009", "026"], ["005", "029"], ["003", "028"])
 for i in range(5):
     CAR("Cube_039", r[0] + 3 + i * 2.9, r[1] + 4, "S")
 TREE(r[0] + 3, r[3] - 3, 0.8); TREE(r[2] - 3, r[3] - 3, 0.8, True); BENCH((r[0] + r[2]) / 2, r[3] - 3, "N")
@@ -294,16 +314,18 @@ SP("billboard_0", 202.5, 154.5, 135, 1.0, "Props")
 # (4,2) банк и офисные башни
 BLK(4, 2, ["015", "neon_Cube_010"], ["neon_Cube_098", "neon_Cube_047"], [], [])
 # (5,2) набережная: рестораны
-YARD(BLK(5, 2, ["017", "012", "027", "017"], ["012", "017", "028", "030"], ["029", "028", "027"], ["003", "005"]))
+# (5,2) набережная: кафе под тентами, пиццерия, барбершоп
+YARD(BLK(5, 2, P(IC_CAFE, 0, 3), P(IC_CAFE, 3, 2) + ["017"], ["027", "012"], ["icity_barber_shop", "028"]), "picnic")
 
 # Ряд 3 — деловой центр
-YARD(BLK(0, 3, ["009", "007", "006"], ["008", "026", "004", "023", "025"], ["030", "003"], ["028", "005"]))
-r = BLK(1, 3, ["neon_Cube_095", "neon_Cube_015"], ["neon_Cube_012", "neon_Cube_032"], [], [])
+# (0,3) офисы и бизнес-центры
+YARD(BLK(0, 3, P(TOWN, 0, 3), P(TOWN, 3, 3), P(TOWN, 6, 2), P(TOWN, 8, 2)), "court")
+r = BLK(1, 3, ["neon_Cube_095", "gr_Modern_Office_001_42"], ["neon_Cube_012", "neon_Cube_032"], [], [])
 TREE(r[0] + 4, (r[1] + r[3]) / 2, 0.8); TREE(r[2] - 4, (r[1] + r[3]) / 2, 0.8, True)
 # (2,3) квартал офисных башен из мегапака
 r = BLK(2, 3, P(MTOWER, 0, 4), P(MTOWER, 4, 4), P(MTOWER, 8, 2), P(MTOWER, 10, 2))
 TREE((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.8)
-BLK(3, 3, ["neon_Cube_097", "neon_Cube_010"], ["neon_Cube_002", "neon_Cube_032"], [], [])
+BLK(3, 3, ["neon_Cube_097"] + P(STOWER, 0, 2), ["neon_Cube_002"] + P(STOWER, 2, 2), P(STOWER, 4, 1) + ["town_Building8_20"], ["town_Building1_1"])
 # (4,3) больница с парковкой
 YARD(BLK(4, 3, ["013", "024", "031"], ["009", "026", "023", "025", "004"], ["028"], ["029"]), "parking")
 # (5,3) торговый квартал из мегапака
@@ -314,13 +336,14 @@ YARD(BLK(5, 3, P(MSHOP, 0, 3), P(MSHOP, 3, 3), P(MSHOP, 6, 2), P(MSHOP, 8, 2)), 
 r = BLK(0, 4, ["021", "012", "027", "017"], ["001", "002", "030", "005"], ["028"], ["029"])
 PARKING(r[0] + 1, r[1] + 3, r[2] - 1, r[3] - 3, rows=2, fill=(1,))
 SP("billboard_3", (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0, 1.0, "Props")
-YARD(BLK(1, 4, HOUSES, ["027", "005", "001", "029"], ["003", "030"], ["002", "028"], 2))
+# (1,4) торговая улица: магазины, кафе, рынок во дворе
+YARD(BLK(1, 4, P(GR_SHOP, 0, 3), P(GR_SHOP, 3, 3), ["icity_pizzeria", "012"], P(GR_SHOP, 6, 2)), "market")
 # (2,4) вокзал
 r = BLK(2, 4, ["010", "012", "017", "027"], ["007", "009", "006"], ["008", "026"], ["025", "023"])
 YARD(r)
 for i in range(5):
     CAR("Plane", 125 + i * 2.9, 213.3, "W")   # стоянка такси у вокзала
-YARD(BLK(3, 4, P(MTOWER, 12, 4), P(MAPT, 5, 4), P(MSHOP, 10, 2), P(MSHOP, 12, 2)), "court")
+YARD(BLK(3, 4, P(TOWN, 10, 3), P(MAPT, 5, 4), P(MSHOP, 10, 2), P(TOWN, 13, 2)), "court")
 # (4,4) супермаркет с парковкой
 YARD(BLK(4, 4, ["018", "027"], ["001", "002", "005", "030"], ["029"], ["028"]), "parking")
 
@@ -352,7 +375,8 @@ for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (132, 282), (144,
 for (x, z, f) in [(138, 272, "S"), (129, 282, "E"), (147, 282, "W")]:
     BENCH(x, z, f)
 SP("billboard_4", 122.5, 266, 135, 1.0, "Props")
-YARD(BLK(3, 5, P(DH, 12, 5), P(DH, 2, 5), P(MAPT, 14, 2), P(MAPT, 18, 2)))
+# (3,5) частный сектор у порта
+YARD(BLK(3, 5, P(GR_HOUSE, 3, 4), P(DH, 2, 5), P(IC_HOUSE, 1, 2), P(GR_HOUSE, 6, 2)), "picnic")
 
 # ======================================================================
 # Улицы

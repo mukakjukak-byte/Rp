@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "B2_wood01"
+cull_mode = 2
+albedo_color = Color(0.592619, 0.381092, 0, 1)
+metallic_specular = 0.3

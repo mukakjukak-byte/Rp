@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/models/city/icity_0.png" id="1_g71fn"]
+
+[resource]
+resource_name = "vetro"
+transparency = 4
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.887796)
+albedo_texture = ExtResource("1_g71fn")
+metallic_specular = 0.3
+roughness = 0.821115

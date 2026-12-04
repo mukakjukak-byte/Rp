@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/gr_Residential_11_001_33_0.res" id="1_j2m0n"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7t106"]
+size = Vector3(14.7364, 22.7338, 14.8439)
+
+[node name="gr_Residential_11_001_33" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0300598, 0.136897, -0.0780106)
+mesh = ExtResource("1_j2m0n")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.3669, 0)
+shape = SubResource("BoxShape3D_7t106")

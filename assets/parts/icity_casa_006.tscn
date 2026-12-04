@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_casa_006_0.res" id="1_v51q7"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/icity_casa_006_1.res" id="2_jpmnt"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mww31"]
+size = Vector3(8.39114, 5.05325, 11.2914)
+
+[node name="icity_casa_006" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.28485e-08, 0.7, 1.14044e-07, -1.55431e-16, -1.14044e-07, 0.7, 0.7, -5.28485e-08, -8.39329e-15, 0.0433025, -0.0180776, 0.0599666)
+mesh = ExtResource("1_v51q7")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.28485e-08, 0.7, 1.14044e-07, -1.55431e-16, -1.14044e-07, 0.7, 0.7, -5.28485e-08, -8.39329e-15, 0.0433025, -0.0180776, 0.0599666)
+mesh = ExtResource("2_jpmnt")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52662, 0)
+shape = SubResource("BoxShape3D_mww31")

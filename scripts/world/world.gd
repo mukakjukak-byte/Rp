@@ -122,7 +122,7 @@ func _ui() -> void:
 		layer.add_child(TouchControls.new())
 	else:
 		var hint := Label.new()
-		hint.text = "WASD — ходьба, Shift — бег, Пробел — прыжок, G — привет, клик — мышь-камера, Esc — отпустить мышь"
+		hint.text = "WASD — ходьба, Shift — бег, Пробел — прыжок, G — привет, H — танец, клик — мышь-камера, Esc — отпустить мышь"
 		hint.position = Vector2(16, 690)
 		hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 		hint.add_theme_constant_override("outline_size", 4)

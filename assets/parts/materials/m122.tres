@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "mat_walls.001"
+cull_mode = 2
+albedo_color = Color(0.836664, 0.63536, 0.504572, 1)
+metallic_specular = 0.3
+roughness = 0.75

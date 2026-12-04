@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/urban_Building_8_0.res" id="1_i56pw"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_khsxv"]
+size = Vector3(12.688, 16.224, 16.4128)
+
+[node name="urban_Building_8" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.65, 7.9602e-17, -7.9602e-17, 7.9602e-17, 0.65, 6.47269e-17, 7.9602e-17, 6.47269e-17, -0.65, 0, 1.5921e-15, 0)
+mesh = ExtResource("1_i56pw")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.112, 0)
+shape = SubResource("BoxShape3D_khsxv")
