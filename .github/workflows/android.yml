@@ -1,0 +1,81 @@
+name: Сборка APK (Android)
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: 4.4.1
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Кэш Godot и шаблонов экспорта
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-v1
+
+      - name: Скачать Godot и шаблоны экспорта
+        run: |
+          mkdir -p ~/godot-cache && cd ~/godot-cache
+          BASE=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          if [ ! -f godot ]; then
+            wget -q $BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+            unzip -q Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+            mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+            rm Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip
+          fi
+          if [ ! -f templates.tpz ]; then
+            wget -q -O templates.tpz $BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz
+          fi
+          TPL=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p $TPL
+          unzip -q -o templates.tpz 'templates/android_*' 'templates/version.txt' -d /tmp/tpl
+          cp /tmp/tpl/templates/* $TPL/
+          ls -la $TPL
+
+      - name: Настроить Android SDK и ключ подписи
+        run: |
+          keytool -genkeypair -v -keystore $HOME/debug.keystore -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.config/godot
+          for f in editor_settings-4.tres editor_settings-4.4.tres; do
+            {
+              printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n'
+              printf 'export/android/android_sdk_path = "%s"\n' "$ANDROID_SDK_ROOT"
+              printf 'export/android/java_sdk_path = "%s"\n' "$JAVA_HOME"
+              printf 'export/android/debug_keystore = "%s"\n' "$HOME/debug.keystore"
+              printf 'export/android/debug_keystore_user = "androiddebugkey"\n'
+              printf 'export/android/debug_keystore_pass = "android"\n'
+            } > ~/.config/godot/$f
+          done
+          cat ~/.config/godot/editor_settings-4.4.tres
+
+      - name: Импорт ресурсов
+        run: ~/godot-cache/godot --headless --import || ~/godot-cache/godot --headless --editor --quit
+
+      - name: Экспорт APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/debug.keystore
+          mkdir -p build
+          ~/godot-cache/godot --headless --export-debug "Android" build/MultiCityRP.apk
+          ls -la build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MultiCityRP-apk
+          path: build/MultiCityRP.apk
+          if-no-files-found: error
