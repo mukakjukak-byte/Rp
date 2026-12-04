@@ -49,6 +49,22 @@ cloud_shadow_tex={
 "type": "sampler2D",
 "value": "res://assets/textures/cloud_shadow.png"
 }
+ground_hole_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ground_hole_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ground_hole_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+ground_hole_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 cloud_shadows={
 "type": "float",
 "value": 0.42

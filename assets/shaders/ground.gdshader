@@ -13,6 +13,13 @@ uniform float tile_m = 12.0;
 uniform float macro = 1.0;          // сила пятен
 uniform bool hill = false;          // холм: светлее к вершине
 
+// «Дыры» в земле (спуски в подземные парковки): x0, z0, x1, z1 в мире; нули — нет дыры
+global uniform vec4 ground_hole_0;
+global uniform vec4 ground_hole_1;
+global uniform vec4 ground_hole_2;
+global uniform vec4 ground_hole_3;
+bool in_hole(vec4 h, vec2 p) { return h.z > h.x && p.x > h.x && p.x < h.z && p.y > h.y && p.y < h.w; }
+
 varying vec3 wpos;
 varying float wy_local;
 
@@ -28,6 +35,9 @@ float vnoise(vec2 p) {
 }
 
 void fragment() {
+	if (in_hole(ground_hole_0, wpos.xz) || in_hole(ground_hole_1, wpos.xz) || in_hole(ground_hole_2, wpos.xz) || in_hole(ground_hole_3, wpos.xz)) {
+		discard;
+	}
 	cloud_k = cloud_at(VERTEX, INV_VIEW_MATRIX, TIME);
 	vec2 uv = world_uv ? wpos.xz / tile_m : UV * uv_scale;
 	vec3 col = texture(albedo_tex, uv).rgb * tint;

@@ -13,29 +13,37 @@ func _go():
 	var m: Node3D = load("res://assets/parts/police_station.tscn").instantiate()
 	m.position.y = 0.05
 	holder.add_child(m)
-	# площадка из плитки под участком
-	var pave := MeshInstance3D.new()
-	var bm := BoxMesh.new(); bm.size = Vector3(26, 0.1, 20)
-	pave.mesh = bm
+	# площадка из плитки вокруг участка (кроме траншеи спуска)
 	var pm := StandardMaterial3D.new(); pm.albedo_color = Color(0.78, 0.75, 0.72)
-	pave.material_override = pm
-	pave.position = Vector3(1.5, 0.0, 2.5)
-	holder.add_child(pave)
+	for r in [Rect2(-18, -11, 33.6, 25), Rect2(15.6, 8.7, 8.4, 5), Rect2(15.6, -11, 8.4, 4.8), Rect2(21.4, -6.2, 2.6, 14.9)]:
+		var pave := MeshInstance3D.new()
+		var bm := BoxMesh.new(); bm.size = Vector3(r.size.x, 0.1, r.size.y)
+		pave.mesh = bm
+		pave.material_override = pm
+		pave.position = Vector3(r.get_center().x, 0.0, r.get_center().y)
+		holder.add_child(pave)
+	# дыра в земле над спуском
+	var hr: Rect2 = m.get_meta("ground_hole")
+	var a := holder.transform * Vector3(hr.position.x, 0, hr.position.y)
+	var b := holder.transform * Vector3(hr.end.x, 0, hr.end.y)
+	RenderingServer.global_shader_parameter_set("ground_hole_0", Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z)))
 	Toon.convert_tree(holder)
 	# персонаж у входа — для масштаба
 	for p in w.find_children("*", "CharacterBody3D", true, false):
-		(p as Node3D).global_position = holder.transform * Vector3(-1.2, 0.4, 8.2)
+		(p as Node3D).global_position = holder.transform * Vector3(-1.2, 0.6, 12.5)
 		(p as Node3D).global_rotation = Vector3(0, PI / 2 + PI, 0)
 		break
 	for i in 30: await physics_frame
 	var cam := Camera3D.new(); root.add_child(cam); cam.far = 2000; cam.fov = 55; cam.current = true
 	var views := {
-		"1_front34": [Vector3(-14, 4.5, 19), Vector3(0.5, 3.8, 0)],
-		"2_front": [Vector3(0, 3.0, 24), Vector3(0, 4.2, 0)],
-		"3_right34": [Vector3(19, 5, 15), Vector3(2, 3.5, 0)],
-		"4_back34": [Vector3(-16, 7, -17), Vector3(1, 3.5, 0)],
-		"5_entrance": [Vector3(-3.5, 1.7, 11.5), Vector3(0, 2.6, 4)],
-		"6_top": [Vector3(-20, 22, 22), Vector3(1, 2, 0)],
+		"1_front34": [Vector3(-26, 7, 32), Vector3(1, 6, 0)],
+		"2_front": [Vector3(2, 4.5, 34), Vector3(2, 6.5, 0)],
+		"3_right34": [Vector3(34, 8, 26), Vector3(6, 3, 0)],
+		"4_back34": [Vector3(-22, 17, -27), Vector3(2, 4, 0)],
+		"5_entrance": [Vector3(-5.5, 1.8, 18), Vector3(0, 4, 6)],
+		"6_top": [Vector3(-30, 38, 38), Vector3(3, 2, 0)],
+		"7_ramp": [Vector3(18.5, 3.2, 15.5), Vector3(18.5, -1.5, -3)],
+		"8_portal": [Vector3(17.2, -1.4, 3.5), Vector3(18.6, -1.8, -6)],
 	}
 	for k in views:
 		var v: Array = views[k]
