@@ -153,25 +153,25 @@ def hydrant(sc):
     collider_cyl(sc, "Shape", 0.22, 0.9, (0, 0.45, 0))
 simple("Hydrant", hydrant, "scenes/city/special/hydrant.tscn")
 
-# ---------------- клумба-кустарник 4x1.4 м
+# ---------------- клумба-кустарник 4x1.4 м, высота 0.9 м
 def planter(sc):
     stone = mat(sc, col(0.72, 0.70, 0.68))
     hedge = mat(sc, col(0.30, 0.62, 0.28), 1.0)
     flowers = mat(sc, col(0.95, 0.45, 0.6), 1.0)
-    box(sc, "Box", (4.0, 0.6, 1.4), (0, 0.3, 0), stone)
-    box(sc, "Hedge", (3.7, 0.7, 1.1), (0, 0.95, 0), hedge)
+    box(sc, "Box", (4.0, 0.45, 1.4), (0, 0.225, 0), stone)
+    box(sc, "Hedge", (3.7, 0.45, 1.1), (0, 0.675, 0), hedge)
     for i, x in enumerate([-1.2, 0, 1.2]):
-        box(sc, f"F{i}", (0.5, 0.18, 0.5), (x, 1.36, 0), flowers, shadow=False)
+        box(sc, f"F{i}", (0.5, 0.18, 0.5), (x, 0.96, 0), flowers, shadow=False)
     sc.node("Body", "StaticBody3D")
-    collider_box(sc, "Shape", (4.0, 1.3, 1.4), (0, 0.65, 0))
+    collider_box(sc, "Shape", (4.0, 0.9, 1.4), (0, 0.45, 0))
 simple("Planter", planter, "scenes/city/special/planter.tscn")
 
 # ---------------- живая изгородь 6 м
 def hedge(sc):
     h = mat(sc, col(0.28, 0.58, 0.26), 1.0)
-    box(sc, "Hedge", (6.0, 1.3, 1.0), (0, 0.65, 0), h)
+    box(sc, "Hedge", (6.0, 0.85, 1.0), (0, 0.425, 0), h)   # по пояс игроку, не выше
     sc.node("Body", "StaticBody3D")
-    collider_box(sc, "Shape", (6.0, 1.3, 1.0), (0, 0.65, 0))
+    collider_box(sc, "Shape", (6.0, 0.85, 1.0), (0, 0.425, 0))
 simple("Hedge", hedge, "scenes/city/special/hedge.tscn")
 
 # ---------------- рекламные щиты (5 вариантов), смотрят в +Z

@@ -13,11 +13,11 @@ albedo_color = Color(0.95, 0.45, 0.6, 1)
 roughness = 1.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_3"]
-size = Vector3(4.0, 0.6, 1.4)
+size = Vector3(4.0, 0.45, 1.4)
 material = SubResource("StandardMaterial3D_0")
 
 [sub_resource type="BoxMesh" id="BoxMesh_4"]
-size = Vector3(3.7, 0.7, 1.1)
+size = Vector3(3.7, 0.45, 1.1)
 material = SubResource("StandardMaterial3D_1")
 
 [sub_resource type="BoxMesh" id="BoxMesh_5"]
@@ -33,35 +33,35 @@ size = Vector3(0.5, 0.18, 0.5)
 material = SubResource("StandardMaterial3D_2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8"]
-size = Vector3(4.0, 1.3, 1.4)
+size = Vector3(4.0, 0.9, 1.4)
 
 [node name="Planter" type="Node3D"]
 
 [node name="Box" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_3")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.3, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.225, 0)
 
 [node name="Hedge" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_4")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.95, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.675, 0)
 
 [node name="F0" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_5")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -1.2, 1.36, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -1.2, 0.96, 0)
 cast_shadow = 0
 
 [node name="F1" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_6")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 1.36, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.96, 0)
 cast_shadow = 0
 
 [node name="F2" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_7")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1.2, 1.36, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1.2, 0.96, 0)
 cast_shadow = 0
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
 shape = SubResource("BoxShape3D_8")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.65, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.45, 0)

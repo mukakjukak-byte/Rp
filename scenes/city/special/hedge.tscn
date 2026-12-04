@@ -5,20 +5,20 @@ albedo_color = Color(0.28, 0.58, 0.26, 1)
 roughness = 1.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
-size = Vector3(6.0, 1.3, 1.0)
+size = Vector3(6.0, 0.85, 1.0)
 material = SubResource("StandardMaterial3D_0")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2"]
-size = Vector3(6.0, 1.3, 1.0)
+size = Vector3(6.0, 0.85, 1.0)
 
 [node name="Hedge" type="Node3D"]
 
 [node name="Hedge" type="MeshInstance3D" parent="."]
 mesh = SubResource("BoxMesh_1")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.65, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.425, 0)
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
 shape = SubResource("BoxShape3D_2")
-transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.65, 0)
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 0.425, 0)

@@ -11,7 +11,7 @@ YAW = {"N": PI, "S": 0.0, "E": PI / 2, "W": -PI / 2}
 items = []
 PLINTH_H = 0.32   # высота цоколя зданий (= tools/make_special_scenes.py)
 SPECIAL_SIZE = {"fountain": (9, 4, 9), "pond": (14, 1, 14), "pier": (0, 0, 0), "traffic_light": (0.3, 5, 0.3),
-                "hydrant": (0.5, 1, 0.5), "planter": (4, 1.3, 1.4), "hedge": (6, 1.3, 1), "kiosk": (3.2, 2.8, 2.4),
+                "hydrant": (0.5, 1, 0.5), "planter": (4, 0.9, 1.4), "hedge": (6, 0.85, 1), "kiosk": (3.2, 2.8, 2.4),
                 "umbrella": (3, 3, 3), "hill": (1, 1, 1), "bench": (0.6, 1, 1.8),
                 "monument": (9, 22, 9), "gazebo": (10.4, 8.5, 10.4), "tvtower": (12, 69, 12),
                 "cone": (0.46, 0.75, 0.46), "plinth": (1, 1, 1), "steps": (1, 0.32, 0.7), "ball": (0.44, 0.44, 0.44), "beachball": (0.8, 0.8, 0.8)}

@@ -18,8 +18,15 @@ func _go():
 		(p as Node3D).global_rotation = Vector3(0, PI / 2 + PI, 0)
 		break
 	for i in 30: await physics_frame
-	var cam := Camera3D.new(); root.add_child(cam); cam.far = 2000; cam.fov = 55; cam.current = true
+	var cam := Camera3D.new(); root.add_child(cam); cam.far = 2000; cam.fov = 70; cam.current = true
 	var views := {
+		"7_bug_right": [Vector3(8.5, 2.2, 4.0), Vector3(2, 5.0, -3)],
+		"8_bug_left": [Vector3(-3.5, 2.2, 5.0), Vector3(-9, 4.5, -3)],
+		"9_bug_c": [Vector3(6.0, 2.0, 6.0), Vector3(6, 6.0, -3)],
+	}
+	if OS.get_cmdline_user_args().size() > 2:
+		views = {}
+	var all_views := {
 		"1_front34": [Vector3(-24, 9, 38), Vector3(0, 3, 0)],
 		"2_gate": [Vector3(0, 2.2, 27), Vector3(0, 4.5, 0)],
 		"3_air": [Vector3(-30, 32, 42), Vector3(0, 0, 0)],
@@ -27,6 +34,7 @@ func _go():
 		"5_pool": [Vector3(-2.5, 3.4, 9.5), Vector3(-12, 0.3, 5)],
 		"6_back34": [Vector3(26, 14, -30), Vector3(0, 3, -5)],
 	}
+	views.merge(all_views)
 	for k in views:
 		var v: Array = views[k]
 		cam.look_at_from_position(holder.transform * v[0], holder.transform * v[1])

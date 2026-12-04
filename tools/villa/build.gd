@@ -141,7 +141,7 @@ func _portico(top: float) -> void:
 ## Секции фасада по 2 этажа: от p0 до p1 (слева направо снаружи).
 func _bays(p0: Vector3, p1: Vector3, nb: int) -> void:
 	var t := (p1 - p0) / nb
-	var n := t.cross(Vector3.UP).normalized() * -1.0
+	var n := t.cross(Vector3.UP).normalized()   # наружу (p0 -> p1 слева направо снаружи)
 	for i in nb:
 		var a := p0 + t * i
 		var b := a + t
@@ -203,9 +203,9 @@ func _fence() -> void:
 	# живая изгородь вдоль забора изнутри
 	for r in [Rect2(PX0 + 0.4, PZ0 + 0.4, PX1 - PX0 - 0.8, 1.1), Rect2(PX0 + 0.4, PZ0 + 1.5, 1.1, 16.5), Rect2(PX1 - 1.5, PZ0 + 1.5, 1.1, 4.3),
 			Rect2(PX1 - 1.5, 5.6, 1.1, 10.9), Rect2(PX0 + 0.4, 10.0, 1.1, 6.5)]:
-		var c := Vector3(r.get_center().x, 0.95, r.get_center().y)
-		_tbox(c, Vector3(r.size.x, 1.9, r.size.y), R("hedge"), 2.56, R("hedge"))
-		_col(c, Vector3(r.size.x, 1.9, r.size.y))
+		var c := Vector3(r.get_center().x, 0.5, r.get_center().y)          # по пояс игроку
+		_tbox(c, Vector3(r.size.x, 1.0, r.size.y), R("hedge"), 2.56, R("hedge"))
+		_col(c, Vector3(r.size.x, 1.0, r.size.y))
 
 ## Кованый забор: каменный низ, чёрные прутья с золотыми пиками, столбы.
 func _fence_run(a: Vector3, b: Vector3) -> void:
