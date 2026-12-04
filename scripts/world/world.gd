@@ -37,6 +37,19 @@ func _ready() -> void:
 	life.name = "CityLife"
 	add_child(life)
 	life.setup(city)
+	# леса и рощи вокруг города
+	var hills := []
+	for h in city.get_node("Hills").get_children():
+		var hn := h as Node3D
+		hills.append([hn.global_position.x, hn.global_position.z, hn.scale.x])
+	var shore := 336.0
+	var g := city.find_children("*", "CityGround", true, false)
+	if not g.is_empty():
+		shore = (g[0] as CityGround)._shore_x()
+	var scenery := Scenery.new()
+	scenery.name = "Scenery"
+	add_child(scenery)
+	scenery.setup(shore, hills)
 	var spawn := Vector3(186, 0.2, 148)
 	var marker := city.get_node_or_null("Spawn") as Node3D
 	if marker:
@@ -47,6 +60,7 @@ func _ready() -> void:
 	player.global_position = spawn
 	player.spawn_point = spawn
 	props.player = player
+	life.follow = player
 	rig = CameraRig.new()
 	rig.name = "CameraRig"
 	rig.target = player
@@ -78,13 +92,14 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.78
+	env.ambient_light_energy = 0.82
 	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_color = Color(0.62, 0.66, 0.92)
+	env.ambient_light_color = Color(0.70, 0.74, 0.92)   # тени голубоватые, но не чёрно-синие
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
-	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	env.tonemap_exposure = 1.0
-	env.tonemap_white = 1.0
+	# мягкое «плечо» тонмаппинга: белые стены и тротуары не выгорают в чистый белый
+	env.tonemap_mode = Environment.TONE_MAPPER_REINHARDT
+	env.tonemap_exposure = 1.12
+	env.tonemap_white = 2.6
 	env.glow_enabled = true
 	env.glow_intensity = 0.1
 	env.glow_strength = 1.0
@@ -92,8 +107,8 @@ func _environment() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.18
-	env.adjustment_contrast = 1.07
+	env.adjustment_saturation = 1.14
+	env.adjustment_contrast = 1.03
 	env.adjustment_brightness = 1.0
 	# воздушная перспектива — дальние дома голубеют
 	env.fog_enabled = true
@@ -169,7 +184,7 @@ func _process(_d: float) -> void:
 		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "")
 	_auto_quality(_d)
 
-## Каждые 3 с: если средний FPS < 40 — ступень ниже (разрешение 3D, тени, контуры).
+## Каждые 3 с: если средний FPS < 40 — ступень ниже (сглаживание, разрешение 3D, тени; контуры остаются).
 func _auto_quality(d: float) -> void:
 	if _q_warmup > 0.0:
 		_q_warmup -= d
@@ -197,10 +212,8 @@ func _auto_quality(d: float) -> void:
 			if _sun:
 				_sun.shadow_enabled = false
 		4:
+			# контуры — часть стиля, их не выключаем: только снижаем разрешение 3D
 			vp.scaling_3d_scale = 0.6
-			var o := get_node_or_null("Outlines")
-			if o:
-				o.visible = false
 
 
 ## Мультяшные контуры поверх всего (полноэкранный проход, работает с любой камерой).

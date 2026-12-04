@@ -1,0 +1,113 @@
+class_name Scenery
+extends Node3D
+## Окрестности города: леса и рощи на пустых полях вокруг (раньше город стоял посреди голой травы).
+## Мультяшные деревья из MultiMesh, разбиты на сектора — камера отсекает невидимые, теней нет (дёшево).
+
+const CITY_MIN := Vector2(-28, -28)
+const CITY_MAX := Vector2(348, 352)
+const REACH := 520.0         # насколько далеко от центра города растут леса
+const SECTOR := 160.0        # размер сектора MultiMesh
+const SEED := 20261204
+
+## hills: [[x, z, радиус], ...] — на холмы деревья не ставим (они сами по себе пейзаж)
+func setup(shore_x: float, hills: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var mesh := _tree_mesh()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/shaders/tree_far.gdshader")
+	var center := (CITY_MIN + CITY_MAX) * 0.5
+	var sectors := {}
+	# рощи: центры групп + деревья вокруг (лес выглядит естественнее равномерной россыпи)
+	var groves := 0
+	var tries := 0
+	while groves < 150 and tries < 3000:
+		tries += 1
+		var g := center + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(230.0, REACH)
+		if not _free(g, shore_x, hills, 6.0):
+			continue
+		groves += 1
+		var n := rng.randi_range(6, 22)
+		var spread := rng.randf_range(14.0, 34.0)
+		for i in n:
+			var p := g + Vector2.from_angle(rng.randf() * TAU) * spread * sqrt(rng.randf())
+			if not _free(p, shore_x, hills, 0.0):
+				continue
+			var s := rng.randf_range(1.0, 1.75)
+			var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), Vector3(p.x, -0.05, p.y))
+			var key := Vector2i(floori(p.x / SECTOR), floori(p.y / SECTOR))
+			if not sectors.has(key):
+				sectors[key] = []
+			# оттенок кроны: от тёмно-зелёного до салатового, иногда осенний жёлтый
+			var hue := rng.randf()
+			var col := Color(0.30, 0.62, 0.22).lerp(Color(0.56, 0.78, 0.25), hue)
+			if rng.randf() < 0.07:
+				col = Color(0.93, 0.70, 0.22)
+			sectors[key].append([xf, col])
+	var total := 0
+	for key in sectors:
+		var list: Array = sectors[key]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = mesh
+		mm.instance_count = list.size()
+		for i in list.size():
+			mm.set_instance_transform(i, list[i][0])
+			mm.set_instance_color(i, list[i][1])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Forest_%d_%d" % [key.x, key.y]
+		mmi.multimesh = mm
+		mmi.material_override = mat
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+		total += list.size()
+	print("окрестности: деревьев %d в %d секторах" % [total, sectors.size()])
+
+func _free(p: Vector2, shore_x: float, hills: Array, margin: float) -> bool:
+	if p.x > CITY_MIN.x - margin and p.x < CITY_MAX.x + margin and p.y > CITY_MIN.y - margin and p.y < CITY_MAX.y + margin:
+		return false
+	if p.x > shore_x - 25.0:
+		return false
+	for h in hills:
+		if p.distance_to(Vector2(h[0], h[1])) < h[2] * 0.75 + margin:
+			return false
+	return true
+
+## Дерево ~90 треугольников: ствол (цвет вершин — коричневый, альфа 0 = не красить)
+## и крона из двух сплюснутых шаров (альфа 1 = красится цветом экземпляра).
+func _tree_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.22
+	trunk.bottom_radius = 0.34
+	trunk.height = 3.0
+	trunk.radial_segments = 6
+	trunk.rings = 0
+	trunk.cap_top = false
+	trunk.cap_bottom = false
+	_append(st, trunk, Transform3D(Basis.IDENTITY, Vector3(0, 1.5, 0)), Color(0.45, 0.29, 0.17, 0.0))
+	var crown := SphereMesh.new()
+	crown.radius = 2.2
+	crown.height = 3.6
+	crown.radial_segments = 8
+	crown.rings = 4
+	_append(st, crown, Transform3D(Basis.IDENTITY, Vector3(0, 4.3, 0)), Color(0.9, 0.9, 0.9, 1))
+	var top := SphereMesh.new()
+	top.radius = 1.4
+	top.height = 2.3
+	top.radial_segments = 7
+	top.rings = 3
+	_append(st, top, Transform3D(Basis.IDENTITY, Vector3(0.5, 5.9, 0.3)), Color(1.0, 1.0, 0.92, 1))
+	return st.commit()
+
+func _append(st: SurfaceTool, m: PrimitiveMesh, xf: Transform3D, col: Color) -> void:
+	var a := m.get_mesh_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nrm: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+	for i in idx:
+		st.set_color(col)
+		st.set_normal((xf.basis * nrm[i]).normalized())
+		st.add_vertex(xf * v[i])

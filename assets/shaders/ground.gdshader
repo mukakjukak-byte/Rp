@@ -28,6 +28,7 @@ float vnoise(vec2 p) {
 }
 
 void fragment() {
+	cloud_k = cloud_at(VERTEX, INV_VIEW_MATRIX, TIME);
 	vec2 uv = world_uv ? wpos.xz / tile_m : UV * uv_scale;
 	vec3 col = texture(albedo_tex, uv).rgb * tint;
 	float n = vnoise(wpos.xz * 0.018) * 0.6 + vnoise(wpos.xz * 0.061 + 7.3) * 0.4;

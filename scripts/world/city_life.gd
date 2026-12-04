@@ -23,6 +23,19 @@ void fragment() {
 }
 """
 
+## Лист: силуэт «лодочкой» вырезается по UV, светлая прожилка посередине.
+const LEAF_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float w = 1.0 - p.x * p.x;              // ширина листа вдоль длины
+	if (abs(p.y) > w * 0.95) discard;
+	float vein = 1.0 - smoothstep(0.0, 0.12, abs(p.y));
+	ALBEDO = COLOR.rgb * (0.85 + 0.15 * (1.0 - abs(p.y))) + vec3(0.08) * vein;
+}
+"""
+
 ## Стаи: центр круга, радиус, высота, скорость по кругу (рад/с), число птиц, чайки (белые)?
 const FLOCKS := [
 	[Vector3(160, 0, 150), 90.0, 48.0, 0.07, 7, false],
@@ -33,11 +46,15 @@ const FLOCKS := [
 ]
 
 var _mm: MultiMesh
+var _leaves: CPUParticles3D
+## За кем летают листья (игрок): частицы в мировых координатах, источник следует за ним.
+var follow: Node3D
 var _birds := []   # [стая, угол, смещение по радиусу, смещение по высоте]
 var _t := 0.0
 
 func setup(city: Node3D) -> void:
 	_make_birds()
+	_make_leaves()
 	var fx := city.get_node_or_null("FX")
 	if fx:
 		for m in fx.get_children():
@@ -82,7 +99,44 @@ func _make_birds() -> void:
 	mmi.custom_aabb = AABB(Vector3(-200, -50, -200), Vector3(900, 200, 900))
 	add_child(mmi)
 
+## Листья и лепестки, которые ветер носит по улице вокруг игрока: мир не «застывший».
+func _make_leaves() -> void:
+	var p := CPUParticles3D.new()
+	p.name = "Leaves"
+	p.amount = 36
+	p.lifetime = 8.0
+	p.preprocess = 8.0
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(16, 3.5, 16)
+	p.direction = Vector3(1.0, 0.15, 0.45)
+	p.spread = 25.0
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 2.2
+	p.gravity = Vector3(0, -0.22, 0)
+	p.angular_velocity_min = -260.0
+	p.angular_velocity_max = 260.0
+	p.angle_max = 360.0
+	p.scale_amount_min = 0.7
+	p.scale_amount_max = 1.3
+	var g := Gradient.new()
+	g.set_color(0, Color(0.55, 0.78, 0.25))
+	g.set_color(1, Color(0.98, 0.72, 0.25))
+	p.color_initial_ramp = g
+	var q := QuadMesh.new()
+	q.size = Vector2(0.14, 0.09)
+	var m := ShaderMaterial.new()
+	m.shader = Shader.new()
+	m.shader.code = LEAF_SHADER
+	q.material = m
+	p.mesh = q
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(p)
+	_leaves = p
+
 func _process(delta: float) -> void:
+	if _leaves and follow:
+		_leaves.global_position = follow.global_position + Vector3(0, 3.0, 0)
 	if _mm == null:
 		return
 	_t += delta

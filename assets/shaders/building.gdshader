@@ -32,6 +32,7 @@ float hash(vec2 p) {
 }
 
 void fragment() {
+	cloud_k = cloud_at(VERTEX, INV_VIEW_MATRIX, TIME);
 	vec3 base = use_atlas ? texture(city_atlas, UV).rgb : texture(albedo_tex, UV).rgb * albedo_color.rgb;
 	vec3 col = base;
 	vec3 glow = vec3(0.0);

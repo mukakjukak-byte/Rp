@@ -10,6 +10,8 @@ uniform float thickness = 1.6;
 uniform float sensitivity = 0.035;
 uniform float fade_start = 70.0;
 uniform float fade_end = 150.0;
+// лёгкая виньетка в том же проходе (бесплатно): края кадра чуть темнее — взгляд к центру
+uniform float vignette = 0.22;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -42,6 +44,9 @@ void fragment() {
 	float e = smoothstep(sensitivity, sensitivity * 2.0, lap);
 	float dist = 1.0 / max(w, 1e-6);
 	e *= 1.0 - smoothstep(fade_start, fade_end, dist);
-	ALBEDO = line_color.rgb;
-	ALPHA = e * line_color.a;
+	vec2 q = SCREEN_UV - 0.5;
+	float vig = vignette * smoothstep(0.25, 0.85, dot(q, q) * 2.2);
+	float a_line = e * line_color.a;
+	ALPHA = max(a_line, vig);
+	ALBEDO = mix(vec3(0.05, 0.06, 0.14), line_color.rgb, a_line / max(ALPHA, 1e-4));
 }

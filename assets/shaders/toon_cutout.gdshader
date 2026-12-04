@@ -5,6 +5,7 @@ uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, hint_default_
 uniform float cut = 0.45;
 #include "res://assets/shaders/toon_light.gdshaderinc"
 void fragment() {
+	cloud_k = cloud_at(VERTEX, INV_VIEW_MATRIX, TIME);
 	vec4 c = texture(albedo_tex, UV);
 	ALBEDO = c.rgb;
 	ALPHA = c.a;

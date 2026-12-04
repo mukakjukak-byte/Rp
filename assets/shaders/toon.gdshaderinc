@@ -45,6 +45,7 @@ void vertex() {
 #include "res://assets/shaders/toon_light.gdshaderinc"
 
 void fragment() {
+	cloud_k = cloud_at(VERTEX, INV_VIEW_MATRIX, TIME);
 	vec2 uv = UV * uv_scale;
 	vec3 col = use_atlas ? texture(city_atlas, UV).rgb : texture(albedo_tex, uv).rgb * albedo_color.rgb;
 	if (recolor) {

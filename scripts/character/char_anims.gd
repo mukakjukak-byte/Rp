@@ -109,9 +109,14 @@ func _build(name: String, length: float, keys: int, loop: bool, f: Callable, fin
 	var hip_pos := anim.add_track(Animation.TYPE_POSITION_3D)
 	anim.track_set_path(hip_pos, skel_path + ":" + B["hip"])
 	anim.track_set_interpolation_type(hip_pos, Animation.INTERPOLATION_CUBIC if loop or keys > 2 else Animation.INTERPOLATION_LINEAR)
-	var n := keys if not loop else keys + 1
+	# В цикле НЕ ставим ключ в самом конце (он равен первому): кубическая интерполяция со
+	# «склейкой» цикла получала отрезок нулевой длины, делила на ноль, и таз улетал на сотни
+	# метров — персонаж на миг пропадал, когда стоял. Замыкание цикла делает loop_wrap.
+	for t in anim.get_track_count():
+		anim.track_set_interpolation_loop_wrap(t, loop)
+	var n := keys
 	for s in n:
-		# в цикле последний ключ совпадает с первым; в разовой анимации фаза идёт ровно 0..1
+		# в разовой анимации фаза идёт ровно 0..1
 		var ph := float(s) / float(keys) if loop else (float(s) / float(keys - 1) if keys > 1 else 0.0)
 		var pose: Dictionary = _merge(base_pose(), f.call(ph))
 		var time := ph * length if loop else ph * length
@@ -312,9 +317,7 @@ func _build_keys(name: String, length: float, loop: bool, keys: Array, finger_cu
 	var anim := Animation.new()
 	anim.length = length
 	anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
-	var all := keys.duplicate()
-	if loop:
-		all.append([1.0, keys[0][1]])
+	var all := keys.duplicate()   # в цикле конец замыкает loop_wrap (см. _build)
 	var tracks := {}
 	for k in B:
 		var t := anim.add_track(Animation.TYPE_ROTATION_3D)
@@ -325,6 +328,7 @@ func _build_keys(name: String, length: float, loop: bool, keys: Array, finger_cu
 	var hip_pos := anim.add_track(Animation.TYPE_POSITION_3D)
 	anim.track_set_path(hip_pos, skel_path + ":" + B["hip"])
 	anim.track_set_interpolation_type(hip_pos, Animation.INTERPOLATION_CUBIC)
+	anim.track_set_interpolation_loop_wrap(hip_pos, loop)
 	for kp in all:
 		var time: float = kp[0] * length
 		var pose: Dictionary = _merge(base_pose(), kp[1])
