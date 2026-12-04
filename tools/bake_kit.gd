@@ -38,6 +38,27 @@ func _find_pieces(root: Node, n: Node, pack: String, pieces: Dictionary, depth: 
 		elif depth < 5:
 			_find_pieces(root, c, pack, pieces, depth + 1)
 
+## Упрощённая копия сетки: оставляет примерно долю ratio треугольников (для машин и деревьев,
+## которых в городе сотни). Берётся ближайший по размеру LOD, который строит сам Godot.
+func _simplify(mesh: ArrayMesh, ratio: float) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(s)
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+		im.generate_lods(60.0, 90.0, [])
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var full := idx.size()
+		var best := idx
+		for l in im.get_surface_lod_count(0):
+			var li := im.get_surface_lod_indices(0, l)
+			if li.size() >= full * ratio * 0.6 and li.size() < best.size():
+				best = li
+		arr[Mesh.ARRAY_INDEX] = best
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.surface_set_material(s, mesh.surface_get_material(s))
+	return out
+
 func _xform_to(root: Node, n: Node) -> Transform3D:
 	var t := Transform3D.IDENTITY
 	var cur := n
@@ -83,6 +104,8 @@ func _bake(root: Node, piece: Node, key: String, scale: float, opts: Dictionary)
 	for pair in meshes:
 		var src: MeshInstance3D = pair[0]
 		var mesh: ArrayMesh = src.mesh.duplicate()
+		if opts.has("lod"):
+			mesh = _simplify(mesh, opts["lod"])
 		for s in mesh.get_surface_count():
 			mesh.surface_set_material(s, _mat(src.mesh.surface_get_material(s)))
 		var mpath := OUT + "/meshes/%s_%d.res" % [key, i]

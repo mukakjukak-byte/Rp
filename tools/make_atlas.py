@@ -10,16 +10,17 @@ ROWS = 6
 PX = T / 12.0    # пикселей на метр
 random.seed(7)
 
-ASPH = (78, 84, 100)
-WALK = (178, 172, 163)
-WALK_JOINT = (154, 148, 139)
-CURB = (150, 148, 146)
-PAINT = (245, 242, 228)
+# Палитра земли — в одной гамме с городом (мультяшные, чуть приглушённые цвета)
+ASPH = (74, 80, 102)
+WALK = (196, 190, 182)
+WALK_JOINT = (160, 154, 148)
+CURB = (226, 222, 214)
+PAINT = (248, 246, 236)
 YELLOW = (250, 205, 70)
-GRASS = (112, 186, 82)
-SAND = (228, 200, 146)
-DIRT = (196, 158, 112)
-PAVE = (196, 168, 146)
+GRASS = (106, 188, 78)
+SAND = (238, 214, 160)
+DIRT = (204, 166, 118)
+PAVE = (214, 178, 150)
 
 def noise(img, amt, scale=1):
     w, h = img.size
@@ -34,27 +35,62 @@ def noise(img, amt, scale=1):
 def m(v):
     return int(round(v * PX))
 
-def base(color, amt=6):
+def base(color, amt=3):
     return noise(Image.new("RGB", (T, T), color), amt)
 
+def wrap(d, fn, x, y):
+    """Рисует фигуру 9 раз со сдвигом на размер тайла — тайл бесшовный."""
+    for dx in (-T, 0, T):
+        for dy in (-T, 0, T):
+            fn(d, x + dx, y + dy)
+
+def blotches(img, n, rmin, rmax, colors, blur=10):
+    """Мягкие крупные пятна (бесшовно) — разнообразие без шума."""
+    layer = Image.new("RGBA", (T, T), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for _ in range(n):
+        x, y, r = random.randint(0, T), random.randint(0, T), random.randint(rmin, rmax)
+        c = random.choice(colors)
+        wrap(d, lambda d, x, y: d.ellipse([x - r, y - r * 0.8, x + r, y + r * 0.8], fill=c), x, y)
+    big = Image.new("RGBA", (T * 3, T * 3))
+    for i in range(3):
+        for j in range(3):
+            big.paste(layer, (i * T, j * T))
+    big = big.filter(ImageFilter.GaussianBlur(blur)).crop((T, T, T * 2, T * 2))
+    img.paste(big, (0, 0), big)
+    return img
+
 def sidewalk_strip(d, box):
+    """Тротуарная плитка 1x1 м: у каждой плитки свой оттенок, светлая фаска сверху-слева, тёмный шов."""
     x0, y0, x1, y1 = box
-    d.rectangle(box, fill=WALK)
-    # швы плитки каждые 1.5 м
-    step = m(1.5)
-    for x in range(x0, x1, step):
-        d.line([(x, y0), (x, y1)], fill=WALK_JOINT, width=1)
-    for y in range(y0, y1, step):
-        d.line([(x0, y), (x1, y)], fill=WALK_JOINT, width=1)
+    step = m(1.0)
+    for gx in range(x0, x1, step):
+        for gy in range(y0, y1, step):
+            k = random.randint(-7, 7)
+            c = (WALK[0] + k, WALK[1] + k, WALK[2] + k)
+            xe, ye = min(gx + step, x1), min(gy + step, y1)
+            d.rectangle([gx, gy, xe, ye], fill=c)
+            d.line([(gx + 1, gy + 1), (xe - 2, gy + 1)], fill=(222, 218, 210), width=2)
+            d.line([(gx + 1, gy + 1), (gx + 1, ye - 2)], fill=(222, 218, 210), width=2)
+            d.line([(gx, ye - 1), (xe, ye - 1)], fill=WALK_JOINT, width=2)
+            d.line([(xe - 1, gy), (xe - 1, ye)], fill=WALK_JOINT, width=2)
 
 def road_tile(mask, cross=0):
     # mask: N=1 (верх, -Z), E=2, S=4, W=8. cross: стороны с зеброй
-    img = base(ASPH, 5)
-    # лёгкие пятна на асфальте
+    img = base(ASPH, 3)
+    blotches(img, 10, 20, 60, [(0, 0, 0, 26), (255, 255, 255, 14)], 14)
     d = ImageDraw.Draw(img, "RGBA")
-    for _ in range(18):
-        x, y, r = random.randint(0, T), random.randint(0, T), random.randint(6, 26)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(0, 0, 0, 10))
+    # пара мультяшных трещин и заплатка
+    for _ in range(2):
+        x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(3))
+        pts = [(x, y)]
+        for _ in range(4):
+            x += random.randint(-14, 14); y += random.randint(6, 16)
+            pts.append((x, y))
+        d.line(pts, fill=(52, 56, 74, 200), width=2)
+    if random.random() < 0.5:
+        x, y = random.randint(m(3), T - m(5)), random.randint(m(3), T - m(5))
+        d.rectangle([x, y, x + m(1.6), y + m(1.0)], fill=(64, 70, 90, 255))
     W = m(2.0)
     c = m(0.25)
     N, E, S, Wd = mask & 1, mask & 2, mask & 4, mask & 8
@@ -69,10 +105,12 @@ def road_tile(mask, cross=0):
     # бордюр + тень на асфальте
     def curb_h(y, down):
         d.rectangle([0, y - c // 2, T, y + c // 2], fill=CURB)
+        d.line([(0, y + c // 2), (T, y + c // 2)], fill=(120, 118, 124), width=2)
         sy = y + c // 2 if down else y - c // 2 - m(0.4)
         d.rectangle([0, sy, T, sy + m(0.4)], fill=(0, 0, 0, 40))
     def curb_v(x, right):
         d.rectangle([x - c // 2, 0, x + c // 2, T], fill=CURB)
+        d.line([(x + c // 2, 0), (x + c // 2, T)], fill=(120, 118, 124), width=2)
         sx = x + c // 2 if right else x - c // 2 - m(0.4)
         d.rectangle([sx, 0, sx + m(0.4), T], fill=(0, 0, 0, 40))
     if not N: curb_h(W, True)
@@ -117,38 +155,55 @@ def road_tile(mask, cross=0):
     return img
 
 def grass_tile():
-    img = base(GRASS, 7)
+    """Мультяшная трава: крупные светлые/тёмные пятна, пучки травинок «галочкой», редкие цветы."""
+    img = base(GRASS, 2)
+    blotches(img, 16, 30, 70, [(150, 220, 90, 70), (70, 150, 60, 60), (128, 206, 84, 60)], 18)
     d = ImageDraw.Draw(img, "RGBA")
-    for _ in range(900):
+    def tuft(d, x, y, col):
+        for dx, h in ((-4, 7), (0, 10), (4, 7)):
+            d.line([(x, y), (x + dx, y - h)], fill=col, width=2)
+    for _ in range(170):
         x, y = random.randint(0, T - 1), random.randint(0, T - 1)
-        l = random.randint(3, 7)
-        col = random.choice([(80, 150, 60, 90), (150, 210, 100, 90), (95, 170, 70, 110)])
-        for dx in (-T, 0, T):
-            for dy in (-T, 0, T):
-                d.line([(x + dx, y + dy), (x + dx + random.randint(-2, 2), y + dy - l)], fill=col, width=2)
-    for _ in range(25):  # цветочки
-        x, y = random.randint(4, T - 5), random.randint(4, T - 5)
-        col = random.choice([(255, 255, 255, 200), (255, 220, 80, 200), (250, 150, 190, 200)])
-        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=col)
+        col = random.choice([(70, 146, 56, 210), (150, 222, 98, 220), (84, 160, 62, 200)])
+        wrap(d, lambda d, x, y: tuft(d, x, y, col), x, y)
+    for _ in range(14):  # цветы кучками
+        cx, cy = random.randint(0, T), random.randint(0, T)
+        col = random.choice([(255, 255, 255, 255), (255, 222, 90, 255), (250, 150, 190, 255)])
+        for _ in range(4):
+            x, y = cx + random.randint(-9, 9), cy + random.randint(-9, 9)
+            wrap(d, lambda d, x, y: (d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=col),
+                                       d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=(250, 200, 60, 255))), x, y)
     return img
 
 def pave_tile():
-    img = base(PAVE, 5)
+    """Мощение площадей: кирпичики 1x0.5 м вразбежку, у каждого свой оттенок, светлая фаска."""
+    img = base(PAVE, 2)
     d = ImageDraw.Draw(img)
-    step = m(1.0)
-    for y in range(0, T, step):
-        off = step // 2 if (y // step) % 2 else 0
-        d.line([(0, y), (T, y)], fill=(170, 146, 126), width=2)
-        for x in range(-off, T, step * 2):
-            d.line([(x, y), (x, y + step)], fill=(170, 146, 126), width=2)
+    bw, bh = m(1.0), m(0.5)
+    rows = T // bh
+    for r in range(rows + 1):
+        y = r * bh
+        off = bw // 2 if r % 2 else 0
+        for x in range(-off, T + bw, bw):
+            k = random.randint(-9, 9)
+            c = (PAVE[0] + k, PAVE[1] + k - 2, PAVE[2] + k - 4)
+            d.rectangle([x, y, x + bw, y + bh], fill=c)
+            d.line([(x + 1, y + 1), (x + bw - 2, y + 1)], fill=(236, 206, 182), width=2)
+            d.line([(x, y + bh - 1), (x + bw, y + bh - 1)], fill=(176, 142, 122), width=2)
+            d.line([(x + bw - 1, y), (x + bw - 1, y + bh)], fill=(176, 142, 122), width=2)
     return img
 
 def sand_tile(shore=False):
-    img = base(SAND, 8)
+    img = base(SAND, 3)
+    blotches(img, 10, 30, 70, [(255, 240, 200, 70), (210, 180, 130, 60)], 16)
     d = ImageDraw.Draw(img, "RGBA")
-    for _ in range(120):
+    for _ in range(26):   # волны песка — короткие дуги
         x, y = random.randint(0, T), random.randint(0, T)
-        d.point((x, y), fill=(200, 170, 120, 150))
+        w = random.randint(18, 40)
+        wrap(d, lambda d, x, y: d.arc([x - w, y - 6, x + w, y + 6], 200, 340, fill=(206, 176, 124, 200), width=2), x, y)
+    for _ in range(10):   # ракушки
+        x, y = random.randint(4, T - 4), random.randint(4, T - 4)
+        d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 250, 240, 230))
     if shore:
         # мокрый песок и пена у восточного края (к воде)
         for x in range(m(7), T):
@@ -162,7 +217,8 @@ def sand_tile(shore=False):
     return img
 
 def dirt_tile():
-    img = base(DIRT, 8)
+    img = base(DIRT, 3)
+    blotches(img, 10, 20, 50, [(230, 196, 146, 70), (170, 132, 92, 60)], 12)
     d = ImageDraw.Draw(img, "RGBA")
     for _ in range(80):
         x, y, r = random.randint(0, T), random.randint(0, T), random.randint(1, 3)
@@ -170,7 +226,8 @@ def dirt_tile():
     return img
 
 def parking_tile():
-    img = base(ASPH, 5)
+    img = base(ASPH, 3)
+    blotches(img, 8, 20, 60, [(0, 0, 0, 22), (255, 255, 255, 12)], 14)
     d = ImageDraw.Draw(img)
     for i in range(5):
         x = m(0.2 + i * 2.8)

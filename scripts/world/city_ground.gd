@@ -99,12 +99,7 @@ func _build_tiles() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Tiles"
 	mi.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load(ATLAS)
-	mat.albedo_color = Color(0.86, 0.86, 0.86)
-	mat.roughness = 0.95
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	mi.material_override = mat
+	mi.material_override = ground_material(load(ATLAS))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
@@ -123,14 +118,20 @@ func _tiled_plane(name: String, rect: Rect2, y: float, tex: String, tile_m: floa
 	pm.size = rect.size
 	mi.mesh = pm
 	mi.position = Vector3(rect.get_center().x, y, rect.get_center().y)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load(tex)
-	mat.uv1_scale = Vector3(rect.size.x / tile_m, rect.size.y / tile_m, 1)
-	mat.albedo_color = Color(0.86, 0.86, 0.86)
-	mat.roughness = 1.0
+	var mat := ground_material(load(tex))
+	mat.set_shader_parameter("world_uv", true)
+	mat.set_shader_parameter("tile_m", tile_m)
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+
+## Материал земли (assets/shaders/ground.gdshader): текстура + крупные пятна + мультяшный свет.
+static func ground_material(tex: Texture2D) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/shaders/ground.gdshader")
+	mat.set_shader_parameter("albedo_tex", tex)
+	mat.set_shader_parameter("tint", Color(0.9, 0.9, 0.9))
+	return mat
 
 func _shore_x() -> float:
 	# первая клетка воды в верхнем ряду

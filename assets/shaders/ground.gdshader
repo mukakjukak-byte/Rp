@@ -1,0 +1,47 @@
+// Земля: тайлы города, трава вокруг, песок, холмы.
+// Поверх текстуры — крупные плавные пятна (по мировым координатам), чтобы трава не выглядела
+// одинаковой «плиткой», + тот же мультяшный свет, что у зданий.
+shader_type spatial;
+render_mode cull_back;
+#include "res://assets/shaders/toon_light.gdshaderinc"
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform vec2 uv_scale = vec2(1.0);
+uniform bool world_uv = false;      // UV по мировым XZ (холмы, большие поля)
+uniform float tile_m = 12.0;
+uniform float macro = 1.0;          // сила пятен
+uniform bool hill = false;          // холм: светлее к вершине
+
+varying vec3 wpos;
+varying float wy_local;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wy_local = VERTEX.y;
+}
+
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
+}
+
+void fragment() {
+	vec2 uv = world_uv ? wpos.xz / tile_m : UV * uv_scale;
+	vec3 col = texture(albedo_tex, uv).rgb * tint;
+	float n = vnoise(wpos.xz * 0.018) * 0.6 + vnoise(wpos.xz * 0.061 + 7.3) * 0.4;
+	float green = smoothstep(0.04, 0.14, col.g - max(col.r, col.b));
+	// трава: тёплые солнечные и прохладные пятна, ступенькой (мультяшно)
+	float band = smoothstep(0.42, 0.5, n) * 0.6 + smoothstep(0.62, 0.7, n) * 0.4;
+	vec3 grass_var = mix(col * vec3(0.84, 0.95, 0.88), col * vec3(1.1, 1.07, 0.86), band);
+	col = mix(col, grass_var, green * macro);
+	// остальное: лёгкая неравномерность
+	col *= mix(1.0, 0.95 + 0.1 * n, (1.0 - green) * macro);
+	if (hill) {
+		col *= mix(0.85, 1.12, smoothstep(0.0, 1.0, wy_local));
+	}
+	ALBEDO = col;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}

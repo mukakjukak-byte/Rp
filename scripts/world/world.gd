@@ -6,14 +6,25 @@ const CITY := "res://scenes/city/city_baked.scn"   # склеенный горо
 var player: Player
 var rig: CameraRig
 var _fps_label: Label
+var _sun: DirectionalLight3D
+# автокачество для телефонов: при просадке FPS снижаем нагрузку ступенями
+var _q_level := 0
+var _q_time := 0.0
+var _q_frames := 0
+var _q_warmup := 4.0
 
 func _ready() -> void:
 	GameInput.setup_actions()
 	_environment()
 	var city: Node3D = load(CITY).instantiate()
 	add_child(city)
-	Toon.convert_tree(city.get_node("Ground"))   # земля и холмы — мультяшный материал
-	Toon.convert_tree(city.get_node("Hills"))
+	# холмы — та же трава, что и на земле, светлее к вершине
+	var hill_mat := CityGround.ground_material(load("res://assets/textures/grass.png"))
+	hill_mat.set_shader_parameter("world_uv", true)
+	hill_mat.set_shader_parameter("tile_m", 16.0)
+	hill_mat.set_shader_parameter("hill", true)
+	for gi in city.get_node("Hills").find_children("*", "GeometryInstance3D", true, false):
+		(gi as GeometryInstance3D).material_override = hill_mat
 	_add_outlines()
 	var spawn := Vector3(186, 0.2, 148)
 	var marker := city.get_node_or_null("Spawn") as Node3D
@@ -101,6 +112,7 @@ func _environment() -> void:
 	sun.directional_shadow_max_distance = 90.0
 	sun.directional_shadow_fade_start = 0.85
 	add_child(sun)
+	_sun = sun
 
 func _ui() -> void:
 	var layer := CanvasLayer.new()
@@ -130,7 +142,41 @@ func _ui() -> void:
 
 func _process(_d: float) -> void:
 	if _fps_label:
-		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "")
+	_auto_quality(_d)
+
+## Каждые 3 с: если средний FPS < 40 — ступень ниже (разрешение 3D, тени, контуры).
+func _auto_quality(d: float) -> void:
+	if _q_warmup > 0.0:
+		_q_warmup -= d
+		return
+	_q_time += d
+	_q_frames += 1
+	if _q_time < 3.0:
+		return
+	var fps := _q_frames / _q_time
+	_q_time = 0.0
+	_q_frames = 0
+	if fps >= 40.0 or _q_level >= 4:
+		return
+	_q_level += 1
+	var vp := get_viewport()
+	match _q_level:
+		1:
+			vp.msaa_3d = Viewport.MSAA_DISABLED
+			vp.scaling_3d_scale = 0.85
+		2:
+			vp.scaling_3d_scale = 0.72
+			if _sun:
+				_sun.directional_shadow_max_distance = 45.0
+		3:
+			if _sun:
+				_sun.shadow_enabled = false
+		4:
+			vp.scaling_3d_scale = 0.6
+			var o := get_node_or_null("Outlines")
+			if o:
+				o.visible = false
 
 
 ## Мультяшные контуры поверх всего (полноэкранный проход, работает с любой камерой).

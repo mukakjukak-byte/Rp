@@ -11,7 +11,8 @@ YAW = {"N": PI, "S": 0.0, "E": PI / 2, "W": -PI / 2}
 items = []
 SPECIAL_SIZE = {"fountain": (9, 4, 9), "pond": (14, 1, 14), "pier": (0, 0, 0), "traffic_light": (0.3, 5, 0.3),
                 "hydrant": (0.5, 1, 0.5), "planter": (4, 1.3, 1.4), "hedge": (6, 1.3, 1), "kiosk": (3.2, 2.8, 2.4),
-                "umbrella": (3, 3, 3), "hill": (1, 1, 1), "bench": (0.6, 1, 1.8)}
+                "umbrella": (3, 3, 3), "hill": (1, 1, 1), "bench": (0.6, 1, 1.8),
+                "monument": (9, 22, 9), "gazebo": (10.4, 8.5, 10.4), "tvtower": (12, 69, 12)}
 for i in range(5): SPECIAL_SIZE[f"billboard_{i}"] = (0.6, 12, 0.6)
 
 def size(key, s=1.0):
@@ -104,9 +105,9 @@ def BLOCK(bx, bz):
 
 # только лёгкие машины (200–350 треугольников); тяжёлые модели по 4–5 тыс. убраны ради FPS на телефоне
 # машины из Ultimate Low-Poly Car Pack (~2 тыс. треугольников) вперемешку с лёгкими мультяшными
-CARS = ["cars_Mercedes", "Cube_032", "cars_Ford", "cars_Land_Rover", "Cube_035", "cars_Ferrari_001", "cars_Artura",
-        "Plane", "cars_Sterrato", "cars_Mercedes_001", "Cube_034", "cars_Zenvo", "cars_Ford_001", "cars_Land_Rover_001",
-        "Cube_035", "cars_Artura_001", "cars_Ferrari", "cars_Sterrato_001", "cars_Zenvo_001"]
+CARS = ["cars_Mercedes", "Cube_032", "cars_Ford", "Cube_035", "cars_Land_Rover", "Plane", "cars_Ferrari_001", "Cube_034",
+        "cars_Artura", "Cube_032", "cars_Sterrato", "Cube_035", "cars_Mercedes_001", "Plane", "cars_Ford_001", "Cube_034",
+        "cars_Land_Rover_001", "Cube_035", "cars_Artura_001", "Cube_032", "cars_Ferrari", "Plane"]
 _car_i = [0]
 def NEXT_CAR():
     _car_i[0] += 1
@@ -152,6 +153,8 @@ SAPT = ["simple_Apartment%d" % i for i in (1, 4, 2, 5, 3)]
 STOWER = ["simple_Skyscraper%d" % i for i in (1, 3, 5, 2, 4)]
 TOWN = ["town_Building%s" % s for s in ("12_4", "3_15", "11_3", "20_13", "15_7", "13_5", "2_12", "18_10", "4_16",
                                          "10_2", "16_8", "5_17", "7_19", "21_14", "1_1", "8_20", "17_9")]
+
+TOWN_TALL = ["town_Building%s" % s for s in ("1_1", "8_20", "7_19", "17_9", "2_12", "11_3")]
 
 def P(pool, start, n):
     """n домов из набора подряд, начиная с start (по кругу)."""
@@ -246,7 +249,7 @@ YARD(BLK(0, 0, P(DH, 0, 5), P(DH, 5, 5), P(DH, 10, 3), P(DH, 13, 3)), "playgroun
 YARD(BLK(1, 0, P(GR_HOUSE, 0, 4), P(GR_HOUSE, 4, 4), P(IC_HOUSE, 0, 2), P(GR_HOUSE, 2, 2)), "playground")
 # (2,0) городской парк с часовой башней
 x0, z0, x1, z1 = BLOCK(2, 0)
-O("neon_Cube_016", 138, 42, 0, 1.0, "Landmarks", "building")
+SP("gazebo", 138, 42, 0, 1.0, "Landmarks", "building")   # ротонда в центре парка
 PARK_EDGE(x0, z0, x1, z1)
 for (x, z) in [(127, 31), (149, 31), (127, 53), (149, 53), (131, 44), (145, 40), (128, 41), (148, 46)]:
     TREE(x, z, 0.85 + (x % 3) * 0.1, (x + z) % 2 == 0)
@@ -292,7 +295,7 @@ LAMP(33, 129, "E"); LAMP(51, 147, "W")
 YARD(BLK(1, 2, P(MAPT, 12, 4), P(MAPT, 16, 4), P(MAPT, 20, 2), P(MAPT, 1, 2)), "playground")
 # (2,2)+(3,2) центральная площадь 84x36 м (проспект перекрыт)
 PX0, PZ0, PX1, PZ1 = 120, 120, 204, 156
-O("neon_Cube_043", 162, 132, 0, 0.45, "Landmarks", "building")
+SP("monument", 162, 132, 0, 1.0, "Landmarks", "building")
 SP("fountain", 137, 139, 0, 1.0, "Landmarks", "building")
 SP("fountain", 187, 139, 0, 1.0, "Landmarks", "building")
 for x in range(126, 200, 12):
@@ -312,7 +315,7 @@ SP("kiosk", 128, 153, 0); SP("kiosk", 196, 153, 0)
 SP("umbrella", 133, 153); SP("umbrella", 191, 153)
 SP("billboard_0", 202.5, 154.5, 135, 1.0, "Props")
 # (4,2) банк и офисные башни
-BLK(4, 2, ["015", "neon_Cube_010"], ["neon_Cube_098", "neon_Cube_047"], [], [])
+BLK(4, 2, ["015"] + P(STOWER, 0, 2), P(STOWER, 2, 3), P(TOWN_TALL, 0, 2), P(TOWN_TALL, 2, 2))
 # (5,2) набережная: рестораны
 # (5,2) набережная: кафе под тентами, пиццерия, барбершоп
 YARD(BLK(5, 2, P(IC_CAFE, 0, 3), P(IC_CAFE, 3, 2) + ["017"], ["027", "012"], ["icity_barber_shop", "028"]), "picnic")
@@ -320,12 +323,12 @@ YARD(BLK(5, 2, P(IC_CAFE, 0, 3), P(IC_CAFE, 3, 2) + ["017"], ["027", "012"], ["i
 # Ряд 3 — деловой центр
 # (0,3) офисы и бизнес-центры
 YARD(BLK(0, 3, P(TOWN, 0, 3), P(TOWN, 3, 3), P(TOWN, 6, 2), P(TOWN, 8, 2)), "court")
-r = BLK(1, 3, ["neon_Cube_095", "gr_Modern_Office_001_42"], ["neon_Cube_012", "neon_Cube_032"], [], [])
+r = BLK(1, 3, ["gr_Modern_Office_001_42"] + P(MTOWER, 14, 3), P(MTOWER, 17, 4), P(MTOWER, 21, 2), P(MTOWER, 23, 2))
 TREE(r[0] + 4, (r[1] + r[3]) / 2, 0.8); TREE(r[2] - 4, (r[1] + r[3]) / 2, 0.8, True)
 # (2,3) квартал офисных башен из мегапака
 r = BLK(2, 3, P(MTOWER, 0, 4), P(MTOWER, 4, 4), P(MTOWER, 8, 2), P(MTOWER, 10, 2))
 TREE((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0.8)
-BLK(3, 3, ["neon_Cube_097"] + P(STOWER, 0, 2), ["neon_Cube_002"] + P(STOWER, 2, 2), P(STOWER, 4, 1) + ["town_Building8_20"], ["town_Building1_1"])
+BLK(3, 3, P(STOWER, 1, 4), P(STOWER, 3, 4), P(TOWN_TALL, 1, 2), P(TOWN_TALL, 3, 2))
 # (4,3) больница с парковкой
 YARD(BLK(4, 3, ["013", "024", "031"], ["009", "026", "023", "025", "004"], ["028"], ["029"]), "parking")
 # (5,3) торговый квартал из мегапака
@@ -368,7 +371,7 @@ YARD(BLK(0, 5, ["005", "029", "001", "028"], ["027", "030", "002", "003"], ["001
 YARD(BLK(1, 5, P(DH, 6, 5), P(DH, 11, 5), P(DH, 16, 3), P(DH, 1, 3)), "playground")
 # (2,5) южный парк с телебашней
 x0, z0, x1, z1 = BLOCK(2, 5)
-O("neon_Cylinder_002", 138, 282, 0, 1.0, "Landmarks", "building")
+SP("tvtower", 138, 282, 0, 1.0, "Landmarks", "building")
 PARK_EDGE(x0, z0, x1, z1)
 for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (132, 282), (144, 276), (138, 292)]:
     TREE(x, z, 0.9, x % 2 == 0)
@@ -398,7 +401,7 @@ for rz in ROADS:
                 TREE(sx + dx, rz + 1.0, 0.7, True); TREE(sx + dx - 6, rz + 11.0, 0.7)
         for dx in range(3, 34, 6):
             k += 1
-            if k % 3 == 0: continue
+            if k % 2 == 0: continue   # половина мест у тротуара свободна
             if k % 2: CAR(NEXT_CAR(), sx + dx + 0.5, rz + 3.3, "W")
             else: CAR(NEXT_CAR(), sx + dx, rz + 8.7, "E")
         k += 1
@@ -414,7 +417,7 @@ for rx in ROADS[:-1]:
                 TREE(rx + 1.0, sz + dz, 0.7); TREE(rx + 11.0, sz + dz - 6, 0.7, True)
         for dz in range(3, 34, 6):
             k += 1
-            if k % 3 == 0: continue
+            if k % 2 == 0: continue
             if k % 2: CAR(NEXT_CAR(), rx + 3.3, sz + dz, "S")
             else: CAR(NEXT_CAR(), rx + 8.7, sz + dz + 0.5, "N")
         k += 1

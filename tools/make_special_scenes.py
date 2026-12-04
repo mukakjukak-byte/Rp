@@ -232,4 +232,73 @@ def hill(sc):
     mesh = sc.sub("SphereMesh", radius=1.0, height=1.0, radial_segments=16, rings=8, is_hemisphere="true", material=g)
     sc.node("Hill", "MeshInstance3D", ".", mesh=mesh, cast_shadow=0)
 simple("Hill", hill, "scenes/city/special/hill.tscn")
+
+def cone(sc, name, r, h, pos, m, parent=".", segs=16):
+    mesh = sc.sub("CylinderMesh", top_radius=0.0, bottom_radius=r, height=h, radial_segments=segs, rings=1, material=m)
+    sc.node(name, "MeshInstance3D", parent, mesh=mesh, transform=xf(*pos))
+
+def ball(sc, name, r, pos, m, parent="."):
+    mesh = sc.sub("SphereMesh", radius=r, height=r * 2, radial_segments=16, rings=8, material=m)
+    sc.node(name, "MeshInstance3D", parent, mesh=mesh, transform=xf(*pos))
+
+# ---------------- монумент на площади: ступени, колонна, золотой шар со звездой (~22 м)
+def monument(sc):
+    st = mat(sc, col(0.93, 0.88, 0.80)); st2 = mat(sc, col(0.80, 0.74, 0.66))
+    gold = mat(sc, col(1.0, 0.78, 0.22), 0.5)
+    box(sc, "Step1", (9, 0.5, 9), (0, 0.25, 0), st2)
+    box(sc, "Step2", (7, 0.5, 7), (0, 0.75, 0), st)
+    box(sc, "Pedestal", (4.2, 3.2, 4.2), (0, 2.6, 0), st2)
+    box(sc, "Cornice", (4.8, 0.4, 4.8), (0, 4.4, 0), st)
+    cyl(sc, "Column", 1.0, 14.0, (0, 11.6, 0), st, segs=16)
+    cyl(sc, "Ring1", 1.25, 0.5, (0, 7.0, 0), gold, segs=16)
+    cyl(sc, "Ring2", 1.25, 0.5, (0, 18.4, 0), gold, segs=16)
+    cyl(sc, "Capital", 1.6, 0.6, (0, 18.9, 0), st2, segs=16)
+    ball(sc, "Globe", 1.5, (0, 20.8, 0), gold)
+    for i, (dx, dz) in enumerate([(1, 0), (-1, 0), (0, 1), (0, -1)]):
+        box(sc, "Plaque%d" % i, (1.6 if dz else 0.12, 1.0, 0.12 if dz else 1.6), (dx * 2.12, 2.8, dz * 2.12), gold)
+    sc.node("Body", "StaticBody3D")
+    collider_box(sc, "C1", (7, 1, 7), (0, 0.5, 0))
+    collider_box(sc, "C2", (4.2, 4.4, 4.2), (0, 2.2, 0))
+    collider_cyl(sc, "C3", 1.0, 16, (0, 12, 0))
+simple("Monument", monument, "scenes/city/special/monument.tscn")
+
+# ---------------- ротонда в парке: 8 колонн, купол-конус (диаметр 10 м)
+def gazebo(sc):
+    wh = mat(sc, col(0.97, 0.95, 0.90)); base = mat(sc, col(0.78, 0.72, 0.64))
+    roof = mat(sc, col(0.36, 0.62, 0.66)); gold = mat(sc, col(1.0, 0.78, 0.22), 0.5)
+    cyl(sc, "Base", 5.2, 0.6, (0, 0.3, 0), base, segs=8)
+    cyl(sc, "Floor", 4.8, 0.2, (0, 0.7, 0), wh, segs=8)
+    for i in range(8):
+        a = i * math.pi / 4 + math.pi / 8
+        cyl(sc, "Col%d" % i, 0.25, 3.6, (math.cos(a) * 4.2, 2.6, math.sin(a) * 4.2), wh, segs=8)
+    cyl(sc, "Beam", 5.0, 0.6, (0, 4.7, 0), wh, segs=8)
+    cone(sc, "Roof", 5.8, 3.0, (0, 6.5, 0), roof, segs=8)
+    ball(sc, "Top", 0.4, (0, 8.1, 0), gold)
+    sc.node("Body", "StaticBody3D")
+    collider_cyl(sc, "C1", 5.2, 0.8, (0, 0.4, 0))
+    for i in range(8):
+        a = i * math.pi / 4 + math.pi / 8
+        collider_cyl(sc, "CC%d" % i, 0.25, 4.0, (math.cos(a) * 4.2, 2.6, math.sin(a) * 4.2))
+simple("Gazebo", gazebo, "scenes/city/special/gazebo.tscn")
+
+# ---------------- телебашня: бело-красная, с «тарелкой» (~70 м)
+def tvtower(sc):
+    wh = mat(sc, col(0.96, 0.95, 0.93)); red = mat(sc, col(0.90, 0.24, 0.20))
+    gl = mat(sc, col(0.45, 0.72, 0.90), 0.4); base = mat(sc, col(0.72, 0.68, 0.64))
+    cyl(sc, "Base", 6.0, 3.0, (0, 1.5, 0), base, segs=12)
+    mesh = sc.sub("CylinderMesh", top_radius=1.4, bottom_radius=3.2, height=46, radial_segments=12, material=wh)
+    sc.node("Shaft", "MeshInstance3D", ".", mesh=mesh, transform=xf(0, 26, 0))
+    for i, y in enumerate((12, 24, 36)):
+        cyl(sc, "Band%d" % i, 3.3 - y * 0.04, 2.0, (0, y, 0), red, segs=12)
+    cyl(sc, "PodLow", 6.0, 1.0, (0, 49.5, 0), wh, segs=16)
+    cyl(sc, "PodGlass", 6.4, 2.6, (0, 51.3, 0), gl, segs=16)
+    cyl(sc, "PodTop", 6.8, 0.8, (0, 53.0, 0), red, segs=16)
+    cone(sc, "PodRoof", 6.0, 2.0, (0, 54.4, 0), wh)
+    cyl(sc, "Mast", 0.5, 14.0, (0, 62, 0), red, segs=8)
+    cyl(sc, "MastW", 0.55, 2.0, (0, 60, 0), wh, segs=8)
+    cyl(sc, "MastW2", 0.55, 2.0, (0, 65, 0), wh, segs=8)
+    sc.node("Body", "StaticBody3D")
+    collider_cyl(sc, "C1", 6.0, 3.0, (0, 1.5, 0))
+    collider_cyl(sc, "C2", 2.6, 48, (0, 24, 0))
+simple("TVTower", tvtower, "scenes/city/special/tvtower.tscn")
 print("extras ok")

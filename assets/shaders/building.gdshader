@@ -12,6 +12,8 @@ render_mode cull_disabled;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform float roughness = 0.9;
+uniform bool use_atlas = false;
+global uniform sampler2D city_atlas;
 
 const float SPACING = 2.6;   // шаг окон по горизонтали
 const float WIN_W = 0.55;    // половина ширины окна
@@ -30,7 +32,7 @@ float hash(vec2 p) {
 }
 
 void fragment() {
-	vec3 base = texture(albedo_tex, UV).rgb * albedo_color.rgb;
+	vec3 base = use_atlas ? texture(city_atlas, UV).rgb : texture(albedo_tex, UV).rgb * albedo_color.rgb;
 	vec3 col = base;
 	vec3 glow = vec3(0.0);
 	if (COLOR.r > 0.5) {

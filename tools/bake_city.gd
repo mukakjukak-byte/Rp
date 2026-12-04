@@ -12,6 +12,15 @@ const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
 const SMALL_GROUPS := ["Props", "Vehicles", "Lamps"]   # мелочь: без теней и не видна издалека
+const TOON_SHADER := preload("res://assets/shaders/toon.gdshader")
+const TOON_DOUBLE := preload("res://assets/shaders/toon_double.gdshader")
+## Атлас: все текстуры и цвета склеенного города в одной картинке -> несколько общих материалов.
+const ATLAS_PNG := "res://assets/textures/city_atlas.png"
+const ATLAS_W := 4096
+const MAX_TEX := 512        # текстуры моделей уменьшаются до 512 px (мультяшным плоским текстурам хватает)
+const PAD := 8              # поля против протекания мип-мапов
+const SW := 16              # ячейка однотонной «плашки»
+const SW_Y0 := 3840         # плашки лежат в нижней полосе атласа
 
 func _init() -> void:
 	process_frame.connect(_go, CONNECT_ONE_SHOT)
@@ -93,11 +102,13 @@ func _go() -> void:
 	out.add_child(cols)
 	for ck in bodies:
 		cols.add_child(bodies[ck])
+	_save_atlas()
 	_own(out, out)
 	var ps := PackedScene.new()
 	ps.pack(out)
 	var err := ResourceSaver.save(ps, OUT, ResourceSaver.FLAG_COMPRESS)
-	print("объектов: %d -> кусков сетки: %d (материалов %d), тел коллизии: %d, сохранено: %s" % [n_inst, n, _mats.size(), bodies.size(), error_string(err)])
+	print("объектов: %d -> кусков сетки: %d (материалов в атласе: %d текстур, %d цветов; вне атласа %d), тел коллизии: %d, сохранено: %s" % [
+		n_inst, n, _tex_entries, _sw_entries, _non_atlas.size(), bodies.size(), error_string(err)])
 	quit()
 
 ## Пары (стены, отделка) для домов мегапака; первая — родные бело-красные.
@@ -141,14 +152,29 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 	for s in mesh.get_surface_count():
 		if (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
-		var mat: Material = _tint(Toon.material(_canon(mi.get_active_material(s))), tint, facade)
+		var src := _canon(mi.get_active_material(s))
+		var arr: Array = (mesh as ArrayMesh).surface_get_arrays(s)
+		var mat: Material
+		var amesh: Mesh = mesh
+		var asurf := s
+		if _atlas_remap(src, arr, tint):
+			mat = _atlas_mat((src as BaseMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED, facade)
+			for ai in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+				arr[ai] = null   # лишние каналы (их формат не переносится) городу не нужны
+			var tmp := ArrayMesh.new()
+			tmp.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			amesh = tmp
+			asurf = 0
+		else:
+			mat = _tint(Toon.material(src), tint, facade)
+			_non_atlas[mat] = true
 		var key := "%d_%d_%d_%d_%d" % [ck.x, ck.y, mat.get_instance_id() if mat else 0, shadow, int(small)]
 		if not groups.has(key):
 			var st := SurfaceTool.new()
 			st.begin(Mesh.PRIMITIVE_TRIANGLES)
 			groups[key] = st
 			gmeta[key] = [mat, shadow, small, ck]
-		(groups[key] as SurfaceTool).append_from(mesh, s, xf)
+		(groups[key] as SurfaceTool).append_from(amesh, asurf, xf)
 
 var _bmats := {}
 ## Материал здания: та же текстура, но шейдер с окнами на глухих стенах.
@@ -191,7 +217,18 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 				idx = PackedInt32Array(range(v.size()))
 			if uv.is_empty():
 				uv.resize(v.size())
-			var mat := _building_mat(_canon(mi.get_active_material(s)))
+			var src := _canon(mi.get_active_material(s))
+			var mat: Material
+			var tmp_arr := []   # _atlas_remap читает вершины и меняет только UV
+			tmp_arr.resize(Mesh.ARRAY_MAX)
+			tmp_arr[Mesh.ARRAY_VERTEX] = v
+			tmp_arr[Mesh.ARRAY_TEX_UV] = uv.duplicate()
+			if not tower and _atlas_remap(src, tmp_arr, -1):
+				uv = tmp_arr[Mesh.ARRAY_TEX_UV]
+				mat = _building_atlas_mat()
+			else:
+				mat = _building_mat(src)
+				_non_atlas[mat] = true
 			for i in idx:
 				wv.append(xf * v[i]); wuv.append(uv[i])
 			for t in idx.size() / 3:
@@ -368,3 +405,140 @@ func _own(n: Node, owner_node: Node) -> void:
 		c.owner = owner_node
 		if c.scene_file_path == "":
 			_own(c, owner_node)
+
+
+# ------------------------------------------------------------------ атлас
+var _atlas := Image.create(ATLAS_W, ATLAS_W, false, Image.FORMAT_RGB8)
+var _entries := {}          # ключ -> Rect2 (UV) для текстуры или Vector2 (UV) для плашки
+var _shelf_x := 0
+var _shelf_y := 0
+var _shelf_h := 0
+var _sw_next := 0
+var _tex_entries := 0
+var _sw_entries := 0
+var _non_atlas := {}
+var _amats := {}
+
+## Цвета в общей гамме: чуть сочнее и чище (одна палитра для моделей из разных паков).
+static func _grade(c: Color) -> Color:
+	var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+	var g := Color(lerpf(l, c.r, 1.12), lerpf(l, c.g, 1.12), lerpf(l, c.b, 1.12))
+	# чёрное делаем тёмно-синим, белое — тёплым: мягче на мультяшном свету
+	g = g * 0.94 + Color(0.035, 0.035, 0.05)
+	return Color(clampf(g.r, 0, 1), clampf(g.g, 0, 1), clampf(g.b, 0, 1))
+
+## То же, что recolor в toon.gdshaderinc: белые стены -> стены, красная отделка -> отделка.
+static func _recolor(c: Color, tint: int) -> Color:
+	if tint <= 0:
+		return c
+	var wall: Color = PALETTE[tint][0]
+	var trim: Color = PALETTE[tint][1]
+	var mx := maxf(c.r, maxf(c.g, c.b))
+	var mn := minf(c.r, minf(c.g, c.b))
+	var white := smoothstep(0.62, 0.8, mn) * (1.0 - smoothstep(0.08, 0.2, mx - mn))
+	var red := smoothstep(0.25, 0.45, c.r - maxf(c.g, c.b))
+	c = c.lerp(wall * mx, white)
+	return c.lerp(trim * (0.55 + 0.6 * c.r), red)
+
+func _atlas_ok(b: BaseMaterial3D) -> bool:
+	return b.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED \
+		and b.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED \
+		and not b.emission_enabled and not b.vertex_color_use_as_albedo \
+		and b.uv1_scale.is_equal_approx(Vector3.ONE) and b.uv1_offset.is_zero_approx()
+
+## Переводит UV поверхности в атлас. false — материал в атлас не годится (свет, прозрачность,
+## повторяющаяся текстура) и остаётся отдельным.
+func _atlas_remap(src: Material, arr: Array, tint: int) -> bool:
+	if not (src is BaseMaterial3D) or not _atlas_ok(src as BaseMaterial3D):
+		return false
+	var b := src as BaseMaterial3D
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+	if b.albedo_texture == null or uv.is_empty():
+		var key := "c|%s|%d" % [b.albedo_color.to_html(false), tint]
+		if not _entries.has(key):
+			_entries[key] = _add_swatch(_grade(_recolor(b.albedo_color, tint)))
+		var p: Vector2 = _entries[key]
+		uv = PackedVector2Array(); uv.resize(v.size()); uv.fill(p)
+		arr[Mesh.ARRAY_TEX_UV] = uv
+		return true
+	for q in uv:
+		if q.x < -0.003 or q.y < -0.003 or q.x > 1.003 or q.y > 1.003:
+			return false
+	var key := "t|%d|%s|%d" % [b.albedo_texture.get_instance_id(), b.albedo_color.to_html(false), tint]
+	if not _entries.has(key):
+		var r := _add_texture(b.albedo_texture, b.albedo_color, tint)
+		if r.size.x <= 0.0:
+			return false
+		_entries[key] = r
+	var rect: Rect2 = _entries[key]
+	for i in uv.size():
+		uv[i] = rect.position + Vector2(clampf(uv[i].x, 0, 1), clampf(uv[i].y, 0, 1)) * rect.size
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	return true
+
+func _add_swatch(c: Color) -> Vector2:
+	var per_row := ATLAS_W / SW
+	var x := (_sw_next % per_row) * SW
+	var y := SW_Y0 + (_sw_next / per_row) * SW
+	_sw_next += 1
+	_sw_entries += 1
+	_atlas.fill_rect(Rect2i(x, y, SW, SW), c)
+	return Vector2((x + SW * 0.5) / ATLAS_W, (y + SW * 0.5) / ATLAS_W)
+
+func _add_texture(tex: Texture2D, mul: Color, tint: int) -> Rect2:
+	var img := tex.get_image()
+	if img == null:
+		return Rect2()
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGB8)
+	var w := img.get_width(); var h := img.get_height()
+	var k := minf(1.0, float(MAX_TEX) / maxf(w, h))
+	w = maxi(8, int(w * k)); h = maxi(8, int(h * k))
+	img.resize(w, h, Image.INTERPOLATE_LANCZOS)
+	for y in h:
+		for x in w:
+			img.set_pixel(x, y, _grade(_recolor(img.get_pixel(x, y) * mul, tint)))
+	var cw := w + PAD * 2; var chh := h + PAD * 2
+	if _shelf_x + cw > ATLAS_W:
+		_shelf_x = 0; _shelf_y += _shelf_h; _shelf_h = 0
+	if _shelf_y + chh > SW_Y0:
+		push_error("атлас переполнен")
+		return Rect2()
+	# поля: растянутая копия под картинкой (края продолжаются наружу)
+	var padded := img.duplicate()
+	padded.resize(cw, chh, Image.INTERPOLATE_NEAREST)
+	_atlas.blit_rect(padded, Rect2i(0, 0, cw, chh), Vector2i(_shelf_x, _shelf_y))
+	_atlas.blit_rect(img, Rect2i(0, 0, w, h), Vector2i(_shelf_x + PAD, _shelf_y + PAD))
+	var r := Rect2(float(_shelf_x + PAD) / ATLAS_W, float(_shelf_y + PAD) / ATLAS_W, float(w) / ATLAS_W, float(h) / ATLAS_W)
+	_shelf_x += cw
+	_shelf_h = maxi(_shelf_h, chh)
+	_tex_entries += 1
+	return r
+
+func _atlas_mat(double: bool, facade: bool) -> Material:
+	var k := "%d%d" % [int(double), int(facade)]
+	if not _amats.has(k):
+		var m := ShaderMaterial.new()
+		m.shader = TOON_DOUBLE if double else TOON_SHADER
+		m.set_shader_parameter("use_atlas", true)
+		m.set_shader_parameter("facade", facade)
+		m.resource_name = "atlas_" + k
+		_amats[k] = m
+	return _amats[k]
+
+func _building_atlas_mat() -> Material:
+	if not _amats.has("b"):
+		var sm := ShaderMaterial.new()
+		sm.shader = BUILDING_SHADER
+		sm.set_shader_parameter("use_atlas", true)
+		sm.set_shader_parameter("toon_spec", 0.0)
+		sm.resource_name = "atlas_building"
+		_amats["b"] = sm
+	return _amats["b"]
+
+func _save_atlas() -> void:
+	_atlas.save_png(ATLAS_PNG)
+	print("атлас: заполнено по высоте %d из %d px, плашек %d" % [_shelf_y + _shelf_h, SW_Y0, _sw_next])

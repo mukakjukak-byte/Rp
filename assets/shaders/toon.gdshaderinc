@@ -5,6 +5,9 @@ uniform vec2 uv_scale = vec2(1.0);
 uniform vec3 emission_color : source_color = vec3(0.0);
 uniform sampler2D emission_tex : source_color, hint_default_white;
 uniform bool use_emission_tex = false;
+// склеенный город: все цвета и текстуры зданий в одном атласе (tools/bake_city.gd)
+uniform bool use_atlas = false;
+global uniform sampler2D city_atlas;
 // перекраска домов мегапака: белые стены -> wall_tint, красная отделка -> trim_tint
 uniform vec3 wall_tint : source_color = vec3(1.0);
 uniform vec3 trim_tint : source_color = vec3(1.0);
@@ -27,7 +30,7 @@ void vertex() {
 
 void fragment() {
 	vec2 uv = UV * uv_scale;
-	vec3 col = texture(albedo_tex, uv).rgb * albedo_color.rgb;
+	vec3 col = use_atlas ? texture(city_atlas, UV).rgb : texture(albedo_tex, uv).rgb * albedo_color.rgb;
 	if (recolor) {
 		float mx = max(col.r, max(col.g, col.b));
 		float mn = min(col.r, min(col.g, col.b));
