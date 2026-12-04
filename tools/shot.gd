@@ -42,6 +42,9 @@ func _go():
 		"18_park": [Vector3(117, 3, 63), Vector3(138, 7, 42)],
 		"19_port": [Vector3(250, 14, 318), Vector3(290, 2, 270)],
 		"20_fountain": [Vector3(146, 4, 150), Vector3(137, 0.5, 139)],
+		"21_corner": [Vector3(66, 2.5, 114), Vector3(90, 6, 78)],
+		"22_hotels": [Vector3(300, 3, 118), Vector3(270, 8, 86)],
+		"23_wall_close": [Vector3(68, 4.5, 105.3), Vector3(72.5, 4.5, 105.3)],
 	}
 	for k in views:
 		cam.look_at_from_position(views[k][0], views[k][1])

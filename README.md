@@ -28,7 +28,9 @@
 Установите Godot 4.4.1 и откройте папку проекта (`project.godot`).
 
 ## Структура
-- `scenes/city/city.tscn` — город; `scenes/city/special/` — фонтан, пирс, пруд.
+- `scenes/city/city.tscn` — город (расстановка); `scenes/city/city_baked.scn` — он же, склеенный для телефона
+  (его загружает игра); `scenes/city/special/` — фонтан, пирс, пруд, скамейки и т.п.
+- `assets/shaders/building.gdshader` — здания: окна на глухих стенах, стеклянные фасады небоскрёбов.
 - `assets/parts/` — каждая модель из паков как отдельная сцена с коллизией.
 - `scripts/world/` — земля по карте и сцена мира (освещение, небо).
 - `scripts/character/` — модель и анимации персонажа.
@@ -36,6 +38,9 @@
 - `scripts/ui/` — сенсорное управление.
 - `tools/` — служебные скрипты (в APK не попадают): `bake_kit.gd` — нарезка паков на детали,
   `make_atlas.py` — текстуры земли, `city_layout.py` — моя расстановка города → `city.tscn`,
-  `shot.gd` — скриншоты.
+  `bake_city.gd` — склейка города и разметка стен под окна → `city_baked.scn`,
+  `scale_test.gd` — проверка пропорций зданий рядом с персонажем, `shot.gd` — скриншоты.
+
+После правки расстановки: `python3 tools/city_layout.py`, затем `godot --headless -s tools/bake_city.gd`.
 
 Авторы моделей — в [CREDITS.md](CREDITS.md).
