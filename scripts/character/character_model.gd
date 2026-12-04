@@ -21,6 +21,7 @@ func _ready() -> void:
 	_model.rotation.y = PI # модель смотрит в +Z, в Godot «вперёд» = -Z
 	_model.position.y = -0.057
 	add_child(_model)
+	Toon.convert_tree(_model)   # мультяшное освещение
 	var skels := _model.find_children("*", "Skeleton3D", true, false)
 	if skels.is_empty():
 		return
@@ -42,7 +43,7 @@ func set_shirt_color(c: Color) -> void:
 		if mat and mat.resource_name in SHIRT_MATS and mat is BaseMaterial3D:
 			var dup: BaseMaterial3D = mat.duplicate()
 			dup.albedo_color = c
-			mi.set_surface_override_material(0, dup)
+			mi.set_surface_override_material(0, Toon.material(dup))
 
 func play(name: String, blend := 0.18, speed := 1.0) -> void:
 	if anim == null:

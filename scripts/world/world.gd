@@ -12,6 +12,9 @@ func _ready() -> void:
 	_environment()
 	var city: Node3D = load(CITY).instantiate()
 	add_child(city)
+	Toon.convert_tree(city.get_node("Ground"))   # земля и холмы — мультяшный материал
+	Toon.convert_tree(city.get_node("Hills"))
+	_add_outlines()
 	var spawn := Vector3(186, 0.2, 148)
 	var marker := city.get_node_or_null("Spawn") as Node3D
 	if marker:
@@ -52,9 +55,9 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.5
+	env.ambient_light_energy = 0.78
 	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_color = Color(0.55, 0.65, 0.85)
+	env.ambient_light_color = Color(0.62, 0.66, 0.92)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 1.0
@@ -85,7 +88,7 @@ func _environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-40, -140, 0)
-	sun.light_energy = 1.0
+	sun.light_energy = 0.85
 	sun.light_color = Color(1.0, 0.92, 0.80)
 	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
@@ -128,3 +131,18 @@ func _ui() -> void:
 func _process(_d: float) -> void:
 	if _fps_label:
 		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+
+
+## Мультяшные контуры поверх всего (полноэкранный проход, работает с любой камерой).
+func _add_outlines() -> void:
+	var q := MeshInstance3D.new()
+	q.name = "Outlines"
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1, 1)
+	q.mesh = qm
+	q.extra_cull_margin = 16384.0
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/shaders/outline_post.gdshader")
+	q.material_override = m
+	add_child(q)

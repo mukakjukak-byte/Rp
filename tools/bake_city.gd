@@ -110,7 +110,7 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 	for s in mesh.get_surface_count():
 		if (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
-		var mat: Material = _canon(mi.get_active_material(s))
+		var mat: Material = Toon.material(_canon(mi.get_active_material(s)))
 		var key := "%d_%d_%d_%d_%d" % [ck.x, ck.y, mat.get_instance_id() if mat else 0, shadow, int(small)]
 		if not groups.has(key):
 			var st := SurfaceTool.new()
@@ -131,6 +131,7 @@ func _building_mat(m: Material) -> Material:
 		sm.set_shader_parameter("albedo_tex", b.albedo_texture)
 		sm.set_shader_parameter("albedo_color", b.albedo_color)
 		sm.set_shader_parameter("roughness", b.roughness)
+		sm.set_shader_parameter("toon_spec", 0.0)
 		_bmats[m] = sm
 	return _bmats[m]
 

@@ -6,7 +6,8 @@
 //   UV2.x — расстояние вдоль стены от её начала, UV2.y — длина стены (м).
 //   COLOR.r ~ 0.25 — стеклянный фасад небоскрёба: сетка импостов поверх цвета модели.
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode cull_disabled;
+#include "res://assets/shaders/toon_light.gdshaderinc"
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
@@ -98,5 +99,5 @@ void fragment() {
 	col *= mix(0.8, 1.0, smoothstep(0.0, 1.4, wpos.y));
 	ALBEDO = col;
 	EMISSION = glow;
-	ROUGHNESS = roughness;
+	ROUGHNESS = 1.0;
 }
