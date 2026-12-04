@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_Bus_stop_235_0.res" id="1_6i0nk"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_Bus_stop_235_1.res" id="2_nqrhq"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6oa5e"]
+size = Vector3(3.8424, 3.00823, 2.28356)
+
+[node name="mega_Bus_stop_235" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, 0.00071013, 0.00472399, -1.01337)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_6i0nk")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, 0.00071013, 0.00472399, -1.01337)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("2_nqrhq")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.50411, 0)
+shape = SubResource("BoxShape3D_6oa5e")

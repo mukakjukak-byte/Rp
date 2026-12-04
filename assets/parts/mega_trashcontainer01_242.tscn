@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_trashcontainer01_242_0.res" id="1_en2ai"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gfo2n"]
+size = Vector3(1.38213, 1.08071, 1.14413)
+
+[node name="mega_trashcontainer01_242" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, 0.00375453, 0, -0.119598)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_en2ai")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.540353, 0)
+shape = SubResource("BoxShape3D_gfo2n")

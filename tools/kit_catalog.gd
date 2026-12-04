@@ -1,10 +1,13 @@
 extends RefCounted
 ## Какие детали паков превращать в сцены, их масштаб (s) и коллизия.
 ## Масштаб подобран под рост персонажа (1.73 м): двери ~2.3 м, этаж ~3 м (проверено tools/scale_test.gd).
+const MS := 1.2  # масштаб мегапака: двери ~2.2 м (scale_test)
 const CATALOG := {
 	"packs": {
 		"carto": "res://assets/models/city/cartocity.glb",
 		"neon": "res://assets/models/city/city_pack.glb",
+		"mega": "res://assets/models/city/megacity.glb",
+		"cars": "res://assets/models/city/cars.glb",
 	},
 	"pieces": {
 		"carto_Cube_001": {"s": 0.9},
@@ -77,5 +80,49 @@ const CATALOG := {
 		"neon_Cube_014": {"s": 0.005, "vis": 220.0},
 		"neon_PROPS_INTERIOR_2_1": {"s": 0.0037, "vis": 220.0}, "neon_PROPS_INTERIOR_2_1_002": {"s": 0.0037, "vis": 220.0},
 		"neon_Cylinder": {"s": 0.006, "vis": 140.0, "noshadow": true}, "neon_Cylinder_008": {"s": 0.006, "vis": 140.0, "noshadow": true},
+		# мегапак мультяшного города (mertkilic): здания
+		"mega_a001_23": {"s": MS}, "mega_a002_24": {"s": MS}, "mega_a003_25": {"s": MS}, "mega_a004_26": {"s": MS},
+		"mega_a005_27": {"s": MS}, "mega_a006_28": {"s": MS}, "mega_a007_29": {"s": MS}, "mega_a008_30": {"s": MS},
+		"mega_a009_31": {"s": MS}, "mega_a010_32": {"s": MS}, "mega_a011_33": {"s": MS}, "mega_a012_34": {"s": MS},
+		"mega_a013_35": {"s": MS}, "mega_a014_36": {"s": MS}, "mega_a015_37": {"s": MS}, "mega_a016_38": {"s": MS},
+		"mega_a017_39": {"s": MS}, "mega_a018_40": {"s": MS}, "mega_a019_41": {"s": MS}, "mega_a019_type2_42": {"s": MS},
+		"mega_a019_type3_43": {"s": MS}, "mega_a019_type4_44": {"s": MS}, "mega_a020_45": {"s": MS}, "mega_c001_46": {"s": MS},
+		"mega_c002_47": {"s": MS}, "mega_c003_48": {"s": MS}, "mega_c004_49": {"s": MS}, "mega_c004v2_50": {"s": MS},
+		"mega_c005_51": {"s": MS}, "mega_c006_52": {"s": MS}, "mega_c007_53": {"s": MS}, "mega_c008_54": {"s": MS},
+		"mega_c009_55": {"s": MS}, "mega_c010_56": {"s": MS}, "mega_c011_57": {"s": MS}, "mega_c012_58": {"s": MS},
+		"mega_c013_59": {"s": MS}, "mega_c014_60": {"s": MS}, "mega_c015_61": {"s": MS}, "mega_c016_62": {"s": MS},
+		"mega_c017_63": {"s": MS}, "mega_c018_64": {"s": MS}, "mega_c019_65": {"s": MS}, "mega_c020_66": {"s": MS},
+		"mega_c021_67": {"s": MS}, "mega_c022_68": {"s": MS}, "mega_c023_69": {"s": MS}, "mega_c024_70": {"s": MS},
+		"mega_c025_71": {"s": MS}, "mega_c026_72": {"s": MS}, "mega_c027_73": {"s": MS}, "mega_c028_74": {"s": MS},
+		"mega_c029_75": {"s": MS}, "mega_c030_76": {"s": MS}, "mega_c031_77": {"s": MS}, "mega_c032_78": {"s": MS},
+		"mega_c033_79": {"s": MS}, "mega_c034_80": {"s": MS}, "mega_c035_81": {"s": MS}, "mega_c036_82": {"s": MS},
+		"mega_c037_83": {"s": MS}, "mega_c038_84": {"s": MS}, "mega_c039_85": {"s": MS}, "mega_c040_86": {"s": MS},
+		"mega_c041_87": {"s": MS}, "mega_dh001_175": {"s": MS}, "mega_dh003_176": {"s": MS}, "mega_dh004_177": {"s": MS},
+		"mega_dh005_178": {"s": MS}, "mega_dh006_179": {"s": MS}, "mega_dh007_180": {"s": MS}, "mega_dh008_181": {"s": MS},
+		"mega_dh009_182": {"s": MS}, "mega_dh010_183": {"s": MS}, "mega_dh011_184": {"s": MS}, "mega_dh012_185": {"s": MS},
+		"mega_dh013_186": {"s": MS}, "mega_dh014_187": {"s": MS}, "mega_dh015_188": {"s": MS}, "mega_dh016_189": {"s": MS},
+		"mega_dh017_190": {"s": MS}, "mega_dh018_191": {"s": MS}, "mega_dh019_192": {"s": MS}, "mega_dh020_193": {"s": MS},
+		"mega_dh021_194": {"s": MS}, "mega_dh002_195": {"s": MS},
+		# мегапак: дворовые мелочи
+		"mega_playground_slide_251": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_playground_swing_252": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_playground_seesaw_249": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_playground_wheel_253": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_picnictable01_254": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_hot_dog_seller_259": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_trashcontainer01_242": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_trashcontainer02_245": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_sunshade01_260": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_circusprop_258": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_Bus_stop_235": {"s": MS, "vis": 140.0, "noshadow": true},
+		"mega_mailbox_248": {"s": MS, "vis": 140.0, "noshadow": true},
+		# машины (ProbablyNotG), реальный размер, длинная ось — Z
+		"cars_Zenvo": {"s": 1.0, "vis": 220.0}, "cars_Zenvo_001": {"s": 1.0, "vis": 220.0},
+		"cars_Sterrato": {"s": 1.0, "vis": 220.0}, "cars_Sterrato_001": {"s": 1.0, "vis": 220.0},
+		"cars_Artura": {"s": 1.0, "vis": 220.0}, "cars_Artura_001": {"s": 1.0, "vis": 220.0},
+		"cars_Mercedes": {"s": 1.0, "vis": 220.0}, "cars_Mercedes_001": {"s": 1.0, "vis": 220.0},
+		"cars_Ford": {"s": 1.0, "vis": 220.0}, "cars_Ford_001": {"s": 1.0, "vis": 220.0},
+		"cars_Ferrari": {"s": 1.0, "vis": 220.0}, "cars_Ferrari_001": {"s": 1.0, "vis": 220.0},
+		"cars_Land_Rover": {"s": 1.0, "vis": 220.0}, "cars_Land_Rover_001": {"s": 1.0, "vis": 220.0},
 	},
 }

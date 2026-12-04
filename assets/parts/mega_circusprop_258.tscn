@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_circusprop_258_0.res" id="1_43ec3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rehha"]
+size = Vector3(4.54127, 4.68023, 4.54126)
+
+[node name="mega_circusprop_258" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, 0, -0.000436724, 0.0145874)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_43ec3")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34012, 0)
+shape = SubResource("BoxShape3D_rehha")

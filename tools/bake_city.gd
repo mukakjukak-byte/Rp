@@ -50,8 +50,13 @@ func _go() -> void:
 			elif is_tower:
 				_add_building(inst, groups, gmeta, true)
 			else:
+				var tint := -1
+				if g.name == "Buildings" and inst.scene_file_path.get_file().begins_with("mega_"):
+					# свой цвет каждому дому мегапака (по положению — стабильно между запусками)
+					var hp: Vector3 = (inst as Node3D).position
+					tint = absi(int(hp.x * 7.0) * 31 + int(hp.z * 7.0) * 17) % PALETTE.size()
 				for mi in inst.find_children("*", "MeshInstance3D", true, false):
-					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS)
+					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS, tint)
 			for cs in inst.find_children("*", "CollisionShape3D", true, false):
 				var c := cs as CollisionShape3D
 				var p: Vector3 = c.global_position
@@ -94,7 +99,30 @@ func _go() -> void:
 	print("объектов: %d -> кусков сетки: %d (материалов %d), тел коллизии: %d, сохранено: %s" % [n_inst, n, _mats.size(), bodies.size(), error_string(err)])
 	quit()
 
-func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small: bool) -> void:
+## Пары (стены, отделка) для домов мегапака; первая — родные бело-красные.
+const PALETTE := [
+	[Color(1, 1, 1), Color(0.86, 0.25, 0.17)],
+	[Color(1.0, 0.87, 0.64), Color(0.10, 0.58, 0.64)],
+	[Color(0.74, 0.95, 0.80), Color(0.24, 0.58, 0.34)],
+	[Color(0.70, 0.83, 1.0), Color(0.26, 0.42, 0.85)],
+	[Color(1.0, 0.78, 0.66), Color(0.60, 0.34, 0.22)],
+	[Color(0.85, 0.77, 1.0), Color(0.55, 0.32, 0.75)],
+	[Color(1.0, 0.93, 0.56), Color(0.95, 0.50, 0.15)],
+]
+var _tinted := {}
+func _tint(mat: Material, idx: int) -> Material:
+	if idx <= 0 or not (mat is ShaderMaterial):
+		return mat
+	var k := "%d_%d" % [mat.get_instance_id(), idx]
+	if not _tinted.has(k):
+		var m: ShaderMaterial = mat.duplicate()
+		m.set_shader_parameter("recolor", true)
+		m.set_shader_parameter("wall_tint", PALETTE[idx][0])
+		m.set_shader_parameter("trim_tint", PALETTE[idx][1])
+		_tinted[k] = m
+	return _tinted[k]
+
+func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small: bool, tint := -1) -> void:
 	if mi.mesh == null or not mi.is_visible_in_tree():
 		return
 	var xf: Transform3D = mi.global_transform
@@ -110,7 +138,7 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 	for s in mesh.get_surface_count():
 		if (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
-		var mat: Material = Toon.material(_canon(mi.get_active_material(s)))
+		var mat: Material = _tint(Toon.material(_canon(mi.get_active_material(s))), tint)
 		var key := "%d_%d_%d_%d_%d" % [ck.x, ck.y, mat.get_instance_id() if mat else 0, shadow, int(small)]
 		if not groups.has(key):
 			var st := SurfaceTool.new()

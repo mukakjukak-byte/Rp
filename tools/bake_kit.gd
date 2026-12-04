@@ -19,6 +19,8 @@ func _go():
 	for pack in cat.packs:
 		var root: Node3D = (load(cat.packs[pack]) as PackedScene).instantiate()
 		var rn := root.find_child("RootNode", true, false)
+		if rn == null:
+			rn = root.find_child("GLTF_SceneRootNode", true, false)
 		for c in rn.get_children():
 			var key: String = pack + "_" + str(c.name).replace(" ", "_")
 			if not cat.pieces.has(key):

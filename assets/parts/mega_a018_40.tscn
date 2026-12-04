@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_a018_40_0.res" id="1_3urs1"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_a018_40_1.res" id="2_j2x1g"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f07fq"]
+size = Vector3(8.90839, 14.6151, 7.15348)
+
+[node name="mega_a018_40" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, 0, 0, 0)
+mesh = ExtResource("1_3urs1")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, 0, 0, 0)
+mesh = ExtResource("2_j2x1g")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.30757, 0)
+shape = SubResource("BoxShape3D_f07fq")

@@ -1,0 +1,21 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/mega_sunshade01_260_0.res" id="1_m0pf8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8hmr2"]
+size = Vector3(2.73837, 2.38779, 2.73838)
+
+[node name="mega_sunshade01_260" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923077, 0, 0, 0, 0.923077, 0, 0, 0, 0.923077, -9.53674e-07, 0, 0)
+cast_shadow = 0
+visibility_range_end = 140.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_m0pf8")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1939, 0)
+shape = SubResource("BoxShape3D_8hmr2")

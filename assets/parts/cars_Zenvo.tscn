@@ -1,0 +1,76 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_0.res" id="1_jyb8m"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_1.res" id="2_51jwl"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_2.res" id="3_cfscy"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_3.res" id="4_x3ai6"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_4.res" id="5_lm8lk"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_5.res" id="6_jmpvf"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_6.res" id="7_jluws"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_7.res" id="8_1250o"]
+[ext_resource type="ArrayMesh" path="res://assets/parts/meshes/cars_Zenvo_8.res" id="9_bwvym"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v6kup"]
+size = Vector3(2.02352, 1.14142, 4.7891)
+
+[node name="cars_Zenvo" type="Node3D"]
+
+[node name="Mesh0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -2.22045e-16, 0, 2.22045e-16, 1, 0.000255108, 0.659857, -0.0440941)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("1_jyb8m")
+
+[node name="Mesh1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -2.22045e-16, 0, 2.22045e-16, 1, 0.000255108, 0.659857, -0.0440941)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("2_51jwl")
+
+[node name="Mesh2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -2.22045e-16, 0, 2.22045e-16, 1, 0.000255108, 0.659857, -0.0440941)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("3_cfscy")
+
+[node name="Mesh3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -2.22045e-16, 0, 2.22045e-16, 1, 0.000255108, 0.659857, -0.0440941)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("4_x3ai6")
+
+[node name="Mesh4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -2.22045e-16, 0, 2.22045e-16, 1, 0.000255108, 0.659857, -0.0440941)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("5_lm8lk")
+
+[node name="Mesh5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, -2.22045e-16, 0, 2.22045e-16, 1, 0.000255108, 0.659857, -0.0440941)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("6_jmpvf")
+
+[node name="Mesh6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.17173, -5.1808e-14, -4.56287e-07, 2.05657e-13, 1.17173, -6.61158e-07, 4.56287e-07, -6.61158e-07, -1.17173, -0.996037, 0.356111, -1.29717)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("7_jluws")
+
+[node name="Mesh7" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.28897, 1.98489e-13, -5.01944e-07, 3.02465e-15, 1.28897, 5.01944e-07, 5.01944e-07, 5.01944e-07, -1.28897, -0.989469, 0.356112, 1.50631)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("8_1250o")
+
+[node name="Mesh8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.28897, 1.98489e-13, -5.01944e-07, 3.02465e-15, 1.28897, 5.01944e-07, 5.01944e-07, 5.01944e-07, -1.28897, -0.989469, 0.356112, 1.50631)
+visibility_range_end = 220.0
+visibility_range_end_margin = 10.0
+mesh = ExtResource("9_bwvym")
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.570711, 0)
+shape = SubResource("BoxShape3D_v6kup")
