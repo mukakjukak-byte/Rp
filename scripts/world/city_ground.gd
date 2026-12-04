@@ -17,6 +17,10 @@ const ATLAS_PX := 4096.0
 const COLS := 6
 const TILE := {".": 22, "=": 23, "s": 24, "~": 25, "d": 26, "P": 27}
 
+## Дыры в земле (мир, x/z): над спусками в подземные парковки госзданий. Заполняет tools/bake_city.gd.
+## Шейдер земли их не рисует (до 4 штук), коллизия земли их обходит.
+@export var holes: Array[Rect2] = []
+
 var rows: PackedStringArray
 
 func _ready() -> void:
@@ -26,6 +30,9 @@ func _ready() -> void:
 	if f == null:
 		return
 	rows = f.get_as_text().strip_edges().split("\n")
+	for i in 4:
+		var h: Rect2 = holes[i] if i < holes.size() else Rect2()
+		RenderingServer.global_shader_parameter_set("ground_hole_%d" % i, Vector4(h.position.x, h.position.y, h.end.x, h.end.y) if h.has_area() else Vector4.ZERO)
 	_build_tiles()
 	_build_outer()
 	_build_water()
@@ -175,7 +182,7 @@ func _build_collision() -> void:
 	var body := StaticBody3D.new()
 	body.name = "GroundBody"
 	add_child(body)
-	_box(body, Vector3(shore + 400.0, 2.0, s.y + 400.0), Vector3(shore * 0.5, -1.0, s.y * 0.5))
+	_ground_boxes(body, Rect2(shore * 0.5 - (shore + 400.0) * 0.5, -200.0, shore + 400.0, s.y + 400.0))
 	# невидимые границы карты
 	var h := 30.0
 	_box(body, Vector3(2, h, s.y + 4), Vector3(-1, h * 0.5, s.y * 0.5))
@@ -186,6 +193,34 @@ func _build_collision() -> void:
 	_box(body, Vector3(2, h, pier_z), Vector3(shore + 0.6, h * 0.5, pier_z * 0.5))
 	var rest := s.y - (pier_z + 10.0)
 	_box(body, Vector3(2, h, rest), Vector3(shore + 0.6, h * 0.5, pier_z + 10.0 + rest * 0.5))
+
+## Плита земли толщиной 2 м (верх y = 0), разрезанная сеткой по краям дыр; клетки внутри дыр пропускаются.
+func _ground_boxes(body: StaticBody3D, r: Rect2) -> void:
+	var xs := [r.position.x, r.end.x]
+	var zs := [r.position.y, r.end.y]
+	for h in holes:
+		xs.append_array([h.position.x, h.end.x])
+		zs.append_array([h.position.y, h.end.y])
+	xs.sort()
+	zs.sort()
+	for i in xs.size() - 1:
+		# полоса по x: склеиваем подряд идущие клетки без дыр в одну коробку
+		var z_start := -1
+		for j in zs.size():
+			var solid := false
+			if j < zs.size() - 1 and xs[i + 1] - xs[i] > 0.01 and zs[j + 1] - zs[j] > 0.01:
+				var c := Vector2((xs[i] + xs[i + 1]) * 0.5, (zs[j] + zs[j + 1]) * 0.5)
+				solid = true
+				for h in holes:
+					if h.has_point(c):
+						solid = false
+			if solid and z_start < 0:
+				z_start = j
+			elif not solid and z_start >= 0:
+				var w: float = xs[i + 1] - xs[i]
+				var d: float = zs[j] - zs[z_start]
+				_box(body, Vector3(w, 2.0, d), Vector3(xs[i] + w * 0.5, -1.0, zs[z_start] + d * 0.5))
+				z_start = -1
 
 func _box(body: StaticBody3D, sz: Vector3, pos: Vector3) -> void:
 	var cs := CollisionShape3D.new()

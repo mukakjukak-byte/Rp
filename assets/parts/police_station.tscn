@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=4]
+[gd_scene load_steps=17 format=4]
 
 [ext_resource type="Texture2D" path="res://assets/models/city/police_station.png" id="1_g70yb"]
 
@@ -34,13 +34,13 @@ size = Vector3(12, 0.45, 3.8)
 size = Vector3(11.6, 0.4, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ebqv5"]
-size = Vector3(0.4, 0.9, 14.7)
+size = Vector3(0.4, 4.3, 14.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ky0da"]
-size = Vector3(0.4, 0.9, 14.7)
+size = Vector3(0.4, 4.3, 14.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5psox"]
-size = Vector3(0.55, 3.2, 0.55)
+size = Vector3(5.8, 4.4, 0.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mgfpo"]
 size = Vector3(0.55, 3.2, 0.55)
@@ -52,9 +52,12 @@ size = Vector3(0.55, 3.2, 0.55)
 size = Vector3(0.55, 3.2, 0.55)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_trkq2"]
-size = Vector3(5, 0.2, 10.0245)
+size = Vector3(0.55, 3.2, 0.55)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_24uys"]
+size = Vector3(5, 0.2, 10.0245)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ig30"]
 size = Vector3(5, 0.2, 5)
 
 [node name="police_station" type="Node3D"]
@@ -82,33 +85,37 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.85, 8.8)
 shape = SubResource("BoxShape3D_bgwvm")
 
 [node name="@CollisionShape3D@6" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, 0.45, 1.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.8, -1.25, 1.15)
 shape = SubResource("BoxShape3D_ebqv5")
 
 [node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.2, 0.45, 1.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.2, -1.25, 1.15)
 shape = SubResource("BoxShape3D_ky0da")
 
 [node name="@CollisionShape3D@8" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 2, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, -1.2, -6.35)
 shape = SubResource("BoxShape3D_5psox")
 
 [node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 2, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 2, 10.3)
 shape = SubResource("BoxShape3D_mgfpo")
 
 [node name="@CollisionShape3D@10" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 2, 10.3)
 shape = SubResource("BoxShape3D_u08sh")
 
 [node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 2, 10.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 2, 10.3)
 shape = SubResource("BoxShape3D_c7h5v")
 
 [node name="@CollisionShape3D@12" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 0.947681, 0.319219, 0, -0.319219, 0.947681, 18.5, -1.7, 3.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.9, 2, 10.3)
 shape = SubResource("BoxShape3D_trkq2")
 
 [node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, -3.3, -3.5)
+transform = Transform3D(1, 0, 0, 0, 0.947681, 0.319219, 0, -0.319219, 0.947681, 18.5, -1.7, 3.75)
 shape = SubResource("BoxShape3D_24uys")
+
+[node name="@CollisionShape3D@14" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, -3.3, -3.5)
+shape = SubResource("BoxShape3D_6ig30")

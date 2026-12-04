@@ -25,6 +25,8 @@ func _ready() -> void:
 	hill_mat.set_shader_parameter("hill", true)
 	for gi in city.get_node("Hills").find_children("*", "GeometryInstance3D", true, false):
 		(gi as GeometryInstance3D).material_override = hill_mat
+	if city.has_node("HQ"):
+		Toon.convert_tree(city.get_node("HQ"))   # госздания (tools/hq) не склеены — свой мультяшный материал
 	_add_outlines()
 	# физические предметы: урны, ящики, бочки, конусы, мячи
 	var props := PhysicsProps.new()

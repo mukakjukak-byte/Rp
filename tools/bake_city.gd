@@ -11,6 +11,7 @@ const SMALL_VIS := 140.0   # мелочь (машины, фонари, урны)
 const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
+const HQ := ["police_station", "hospital"]   # tools/hq: остаются отдельными сценами
 const SMALL_GROUPS := ["Props", "Vehicles", "Lamps"]
 ## Лёгкие предметы, которые не склеиваются: в игре они становятся физическими телами (scripts/world/physics_props.gd).
 const DYNAMIC := ["neon_Can", "carto_crate_03", "carto_Cube", "carto_Cylinder_002", "carto_Cylinder_005",
@@ -55,11 +56,26 @@ func _go() -> void:
 	var fx := Node3D.new()
 	fx.name = "FX"
 	out.add_child(fx)
+	var hq_node := Node3D.new()
+	hq_node.name = "HQ"
+	out.add_child(hq_node)
+	var holes: Array[Rect2] = []
 	for g in src.get_children():
 		if g.name in KEEP:
 			continue
 		for inst in g.get_children():
 			n_inst += 1
+			if inst.scene_file_path.get_file().get_basename() in HQ:
+				# большие госздания не склеиваются: своя текстура 2048 (в атласе было бы 512) и дыра в земле над спуском
+				var hq_inst: Node3D = inst.duplicate()
+				hq_node.add_child(hq_inst)
+				var hr: Rect2 = inst.get_meta("ground_hole", Rect2()) if inst.has_meta("ground_hole") else Rect2()
+				if hr.has_area():
+					var xf: Transform3D = (inst as Node3D).transform
+					var a := xf * Vector3(hr.position.x, 0, hr.position.y)
+					var b := xf * Vector3(hr.end.x, 0, hr.end.y)
+					holes.append(Rect2(minf(a.x, b.x), minf(a.z, b.z), absf(b.x - a.x), absf(b.z - a.z)))
+				continue
 			if inst.scene_file_path.get_file().get_basename() in DYNAMIC:
 				dyn.add_child(inst.duplicate())
 				continue
@@ -96,6 +112,8 @@ func _go() -> void:
 				nc.shape = c.shape
 				nc.transform = c.global_transform
 				bodies[ck].add_child(nc)
+	(out.get_node("Ground")).set("holes", holes)
+	print("госзданий: %d, дыр в земле: %s" % [hq_node.get_child_count(), holes])
 	var meshes := Node3D.new()
 	meshes.name = "Meshes"
 	out.add_child(meshes)

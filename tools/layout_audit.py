@@ -7,6 +7,8 @@ with contextlib.redirect_stdout(buf):
     g = runpy.run_path('tools/city_layout.py')
 items=g['items']; size=g['size']; MAP=g['MAP']
 def fp(it, shrink=0.0):
+    if "fp" in it:
+        f = it["fp"]; return (f[0]+shrink, f[1]+shrink, f[2]-shrink, f[3]-shrink)
     w,h,d = size(it["key"], it["s"]) if it["kind"]!="hill" else (0,0,0)
     if abs(math.sin(it["yaw"]))>0.7: w,d=d,w
     return (it["x"]-w/2+shrink, it["z"]-d/2+shrink, it["x"]+w/2-shrink, it["z"]+d/2-shrink)
