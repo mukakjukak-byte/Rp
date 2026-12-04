@@ -1,7 +1,7 @@
 """Текстуры мультяшных госзданий (полиция, больница): большое здание с башней и подземной парковкой.
 Фасад собирается из секций (окно на этаж, 3.5 x 3.4 м), поэтому на метр приходится много деталей.
 Рисуется в 2x и уменьшается (сглаживание). Обводка — чёрная, как у остального города.
-python3 tools/hq/paint.py police|hospital -> assets/models/city/<имя>.png + tools/hq/uv_<имя>.json"""
+python3 tools/hq/paint.py police|hospital|usb -> assets/models/city/<имя>.png + tools/hq/uv_<имя>.json"""
 import json, math, random, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -26,12 +26,18 @@ THEMES = {
         acc=(28, 160, 150), acc_l=(84, 208, 194), acc_d=(16, 106, 104), navy=(22, 70, 78), base=(46, 120, 124),
         sign=((240, 84, 80), (176, 30, 40)), curtain=(250, 196, 86), lamp=((255, 170, 170), (230, 50, 60), (255, 232, 232)),
         pad=RED, emb=RED),
+    "usb_hq": dict(out="usb_hq", title="SECURITY SERVICE", sign_text="U.S.B.", symbol="shield",
+        wall=((250, 218, 140), (238, 196, 112), (224, 178, 96), (190, 146, 70)), band=((232, 196, 120), (186, 146, 76)),
+        brow=(252, 230, 170), sill=(200, 160, 96), stone=(118, 92, 100), stone_hi=(166, 136, 144), key=(198, 172, 176),
+        acc=(40, 62, 104), acc_l=(70, 98, 150), acc_d=(24, 38, 70), navy=(22, 28, 48), base=(50, 40, 52),
+        sign=((54, 76, 124), (20, 30, 58)), sign_fg=(252, 206, 70), curtain=(40, 110, 80),
+        lamp=((236, 244, 255), (150, 170, 210), (255, 255, 255)), pad=YELLOW, emb=GOLD,
+        glass=((96, 138, 178), (36, 62, 104)), panel=((110, 150, 196), (40, 70, 120))),
 }
 TH = THEMES[sys.argv[1] if len(sys.argv) > 1 else "police"]
 CREAM_T, CREAM_B, CREAM_D, CREAM_L = TH["wall"]
 BLUE, BLUE_L, BLUE_D, NAVY = TH["acc"], TH["acc_l"], TH["acc_d"], TH["navy"]
-GLASS_T = (156, 218, 248)
-GLASS_B = (76, 142, 212)
+GLASS_T, GLASS_B = TH.get("glass", ((156, 218, 248), (76, 142, 212)))
 random.seed(11)
 
 img = Image.new("RGB", (A * S, A * S), (236, 222, 196))
@@ -166,8 +172,22 @@ def cross(cx, cy, r, fill=None):
            (cx + b, cy + a), (cx - b, cy + a), (cx - b, cy + b), (cx - a, cy + b), (cx - a, cy - b), (cx - b, cy - b)]
     d.polygon(pts, fill=fill or RED, outline=INK, width=int(2.2 * S))
 
+def shield(cx, cy, r):
+    """Щит со звездой и мечом (эмблема УСБ)."""
+    pts = [(cx - r * 0.8, cy - r * 0.85), (cx + r * 0.8, cy - r * 0.85), (cx + r * 0.8, cy + r * 0.05),
+           (cx, cy + r * 0.95), (cx - r * 0.8, cy + r * 0.05)]
+    d.polygon(pts, fill=GOLD, outline=INK, width=int(2.4 * S))
+    k = 0.8
+    inner = [(cx + (x - cx) * k, cy - r * 0.05 + (y - cy) * k) for x, y in pts]
+    d.polygon(inner, fill=BLUE_D, outline=INK, width=int(1.6 * S))
+    d.rectangle([cx - r * 0.06, cy - r * 0.55, cx + r * 0.06, cy + r * 0.55], fill=(226, 230, 240), outline=INK, width=S)   # меч
+    d.rectangle([cx - r * 0.3, cy + r * 0.28, cx + r * 0.3, cy + r * 0.38], fill=GOLD, outline=INK, width=S)
+    star(cx, cy - r * 0.15, r * 0.36, GOLD, 0.45)
+
 def emblem(cx, cy, r, on_sign=False):
-    if TH["symbol"] == "star":
+    if TH["symbol"] == "shield":
+        shield(cx, cy, r * 1.05)
+    elif TH["symbol"] == "star":
         star(cx, cy, r, GOLD, 0.48)
         if not on_sign:
             star(cx, cy, r * 0.36, (255, 232, 140), 0.48, outline=False)
@@ -243,7 +263,7 @@ d.line([(gx0, gy0 + P(0.65)), (gx1, gy0 + P(0.65))], fill=BLUE, width=P(0.08))
 ox, oy, w, h = region("glass_panel", 1000, 1030, 225, 255, 150)
 d.rectangle([ox, oy, ox + w, oy + h], fill=BLUE_D)
 g = (ox + P(0.09), oy + P(0.09), ox + w - P(0.09), oy + h - P(0.09))
-vgrad(g, (140, 206, 244), (66, 128, 204))
+vgrad(g, *TH.get("panel", ((140, 206, 244), (66, 128, 204))))
 glints(g, 90, 0.5)
 d.rectangle(g, outline=INK, width=2 * S)
 d.line([(ox, oy + h - P(0.25)), (ox + w, oy + h - P(0.25))], fill=BLUE_D, width=P(0.06))
@@ -256,21 +276,21 @@ text((ox + P(0.3), oy + P(0.15), ox + w - P(0.3), oy + h - P(0.5)), TH["title"],
 ox, oy, w, h = region("sign", 1235, 1030, 800, 110, 100)
 vgrad((ox, oy, ox + w, oy + h), *TH["sign"])
 d.rounded_rectangle([ox + P(0.07), oy + P(0.07), ox + w - P(0.07), oy + h - P(0.07)], radius=P(0.12), outline=WHITE, width=3 * S)
-text((ox + P(1.0), oy, ox + w - P(1.0), oy + h), TH["sign_text"], 0.78 * 100, WHITE, INK, 4)
+text((ox + P(1.0), oy, ox + w - P(1.0), oy + h), TH["sign_text"], 0.78 * 100, TH.get("sign_fg", WHITE), INK, 4)
 for sx in (0.55, 7.45):
     emblem(ox + P(sx), oy + h / 2, P(0.3), True)
 # ===================== значок на башне 4.8 x 1.8 м
 ox, oy, w, h = region("badge", 1235, 1150, 480, 180, 100)
 vgrad((ox, oy, ox + w, oy + h), CREAM_T, CREAM_B)
 cx, cy = ox + w / 2, oy + h / 2 + P(0.05)
-d.ellipse([cx - P(0.75), cy - P(0.75), cx + P(0.75), cy + P(0.75)], fill=BLUE if TH["symbol"] == "star" else WHITE, outline=INK, width=3 * S)
+d.ellipse([cx - P(0.75), cy - P(0.75), cx + P(0.75), cy + P(0.75)], fill=WHITE if TH["symbol"] == "cross" else BLUE, outline=INK, width=3 * S)
 emblem(cx, cy, P(0.66))
 for sx in (-1, 1):
     for k in range(4):
         ex = cx + sx * P(1.0 + k * 0.33); ey = cy + P(0.18 - k * 0.08)
-        d.ellipse([ex - P(0.18), ey - P(0.1), ex + P(0.18), ey + P(0.1)], fill=GOLD if TH["symbol"] == "star" else BLUE_L, outline=INK, width=2 * S)
+        d.ellipse([ex - P(0.18), ey - P(0.1), ex + P(0.18), ey + P(0.1)], fill=BLUE_L if TH["symbol"] == "cross" else GOLD, outline=INK, width=2 * S)
 ox, oy, w, h = region("flag", 1725, 1150, 132, 77, 110)
-d.rectangle([ox, oy, ox + w, oy + h], fill=BLUE if TH["symbol"] == "star" else WHITE)
+d.rectangle([ox, oy, ox + w, oy + h], fill=WHITE if TH["symbol"] == "cross" else BLUE)
 emblem(ox + w / 2, oy + h / 2, P(0.22))
 # ===================== парковка: глубина за воротами 5 x 2.6 м, шапка 5 x 1 м, знак P
 ox, oy, w, h = region("park_inside", 0, 1300, 500, 260, 100)

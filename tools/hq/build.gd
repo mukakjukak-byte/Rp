@@ -88,6 +88,15 @@ func _init() -> void:
 	_box(Vector3(12.0, top + 0.5 + 2.2, -6.0), Vector3(0.14, 4.4, 0.14), {"side": R("sw_grey")})
 	_box(Vector3(12.0, top + 0.5 + 4.45, -6.0), Vector3(0.26, 0.26, 0.26), {"side": R("sw_red")})
 	_box(Vector3(12.0, top + 0.5 + 3.0, -6.0), Vector3(0.9, 0.07, 0.07), {"side": R("sw_grey")})
+	if NAME == "usb_hq":
+		# УСБ: спутниковые тарелки и высокая мачта связи на крыше
+		_dish(Vector3(3.5, top + 0.5, -5.0), 1.1, deg_to_rad(200.0))
+		_dish(Vector3(6.6, top + 0.5, -5.6), 0.8, deg_to_rad(160.0))
+		_dish(Vector3(13.0, top + 0.5, -1.0), 0.9, deg_to_rad(110.0))
+		_box(Vector3(-2.5, top + 0.5 + 3.5, -5.5), Vector3(0.2, 7.0, 0.2), {"side": R("sw_grey")})
+		for k in 3:
+			_box(Vector3(-2.5, top + 0.5 + 2.5 + k * 1.6, -5.5), Vector3(1.4 - k * 0.35, 0.08, 0.08), {"side": R("sw_grey")})
+		_box(Vector3(-2.5, top + 0.5 + 7.1, -5.5), Vector3(0.3, 0.3, 0.3), {"side": R("sw_red")})
 	# ---------------- спуск в подземную парковку (справа от здания)
 	_parking()
 	_st.index()
@@ -205,6 +214,26 @@ func _parking() -> void:
 	for z in [5.0, 0.0, -4.5]:
 		_box(Vector3(x0 + 0.05, -1.0, z), Vector3(0.1, 0.18, 0.6), {"side": R("lamp")})
 		_box(Vector3(x1 - 0.05, -1.0, z), Vector3(0.1, 0.18, 0.6), {"side": R("lamp")})
+
+## Спутниковая тарелка: опора и наклонённая восьмиугольная чаша (видна с обеих сторон).
+func _dish(base: Vector3, r: float, yaw: float) -> void:
+	_box(base + Vector3(0, 0.15, 0), Vector3(0.7, 0.3, 0.7), {"side": R("sw_grey")})
+	_box(base + Vector3(0, 0.3 + r * 0.6, 0), Vector3(0.12, r * 1.2, 0.12), {"side": R("sw_grey")})
+	var c := base + Vector3(0, 0.3 + r * 1.3, 0)
+	var bs := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(-55.0))
+	var n := 10
+	var front := bs * Vector3(0, 0, 1)
+	var cup := c - front * r * 0.25
+	for i in n:
+		var a0 := TAU * i / n
+		var a1 := TAU * (i + 1) / n
+		var p0 := c + bs * Vector3(cos(a0) * r, sin(a0) * r, 0)
+		var p1 := c + bs * Vector3(cos(a1) * r, sin(a1) * r, 0)
+		var w := R("sw_white")
+		var g := R("sw_metal")
+		_tri(cup, p0, p1, w.get_center(), w.get_center(), w.get_center())
+		_tri(cup, p1, p0, g.get_center(), g.get_center(), g.get_center())
+	_box(c + front * r * 0.45, Vector3(0.12, 0.12, 0.12), {"side": R("sw_grey")})
 
 ## Коробка; faces: front/back/left/right/top/bottom, иначе side.
 func _box(c: Vector3, size: Vector3, faces: Dictionary) -> void:
