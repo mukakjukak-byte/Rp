@@ -179,10 +179,10 @@ func _build_collision() -> void:
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, -1))
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, s.y + 1))
 	# у воды: стена с проходом на пирс (пирс в ряду главной улицы)
-	var pier_z := 13 * CELL
-	_box(body, Vector3(2, h, pier_z + 1.0), Vector3(shore + 0.6, h * 0.5, (pier_z + 1.0) * 0.5))
-	var rest := s.y - (pier_z + 11.0)
-	_box(body, Vector3(2, h, rest), Vector3(shore + 0.6, h * 0.5, pier_z + 11.0 + rest * 0.5))
+	var pier_z := 15 * CELL + 1.0
+	_box(body, Vector3(2, h, pier_z), Vector3(shore + 0.6, h * 0.5, pier_z * 0.5))
+	var rest := s.y - (pier_z + 10.0)
+	_box(body, Vector3(2, h, rest), Vector3(shore + 0.6, h * 0.5, pier_z + 10.0 + rest * 0.5))
 
 func _box(body: StaticBody3D, sz: Vector3, pos: Vector3) -> void:
 	var cs := CollisionShape3D.new()

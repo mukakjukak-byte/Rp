@@ -3,17 +3,17 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cylinder_002_0.res" id="1_etegd"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_x40gq"]
-height = 24.3308
-radius = 1.0
+height = 35.5603
+radius = 2.0
 
 [node name="neon_Cylinder_002" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.29539, 0, 0, 0, -2.11046e-07, 1.29539, 0, -1.29539, -2.11046e-07, 0, 1.29539, 0.0641441)
+transform = Transform3D(1.89326, 0, 0, 0, -3.08451e-07, 1.89326, 0, -1.89326, -3.08451e-07, 0, 1.89326, 0.0937481)
 mesh = ExtResource("1_etegd")
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.1654, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.7802, 0)
 shape = SubResource("CylinderShape3D_x40gq")

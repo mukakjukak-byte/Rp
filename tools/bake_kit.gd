@@ -14,15 +14,16 @@ func _go():
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "/meshes"))
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT + "/materials"))
 	var cat: Dictionary = load("res://tools/kit_catalog.gd").CATALOG
+	for f in DirAccess.get_files_at(OUT + "/meshes"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(OUT + "/meshes/" + f))
 	for pack in cat.packs:
-		var info: Dictionary = cat.packs[pack]
-		var root: Node3D = (load(info.path) as PackedScene).instantiate()
+		var root: Node3D = (load(cat.packs[pack]) as PackedScene).instantiate()
 		var rn := root.find_child("RootNode", true, false)
 		for c in rn.get_children():
 			var key: String = pack + "_" + str(c.name).replace(" ", "_")
 			if not cat.pieces.has(key):
 				continue
-			_bake(root, c, key, info.scale, cat.pieces[key])
+			_bake(root, c, key, cat.pieces[key].get("s", 1.0), cat.pieces[key])
 		root.free()
 	var f := FileAccess.open(OUT + "/sizes.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(sizes, "\t"))

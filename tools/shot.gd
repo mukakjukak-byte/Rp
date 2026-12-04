@@ -28,15 +28,16 @@ func _go():
 	cam.fov = 60
 	cam.current = true
 	var views := {
-		"10_overview": [Vector3(-60, 170, 420), Vector3(170, 0, 170)],
-		"11_plaza": [Vector3(186, 5, 160), Vector3(186, 14, 100)],
-		"12_avenue": [Vector3(30, 4, 162), Vector3(150, 6, 162)],
-		"13_downtown": [Vector3(150, 3, 240), Vector3(130, 14, 190)],
-		"14_beach": [Vector3(318, 3.5, 120), Vector3(345, 1, 165)],
-		"18_pier": [Vector3(395, 6, 185), Vector3(320, 2, 160)],
-		"15_residential": [Vector3(20, 6, 20), Vector3(60, 2, 60)],
-		"16_park": [Vector3(100, 4, 30), Vector3(118, 4, 56)],
-		"17_port": [Vector3(250, 10, 312), Vector3(282, 2, 262)],
+		"10_overview": [Vector3(-90, 210, 560), Vector3(200, 0, 190)],
+		"11_plaza": [Vector3(228, 4, 186), Vector3(228, 26, 120)],
+		"12_avenue": [Vector3(20, 4, 186), Vector3(170, 8, 186)],
+		"13_mainstreet": [Vector3(186, 4, 368), Vector3(186, 12, 200)],
+		"14_downtown": [Vector3(150, 3, 270), Vector3(130, 32, 230)],
+		"15_beach": [Vector3(362, 4, 140), Vector3(392, 1, 186)],
+		"16_pier": [Vector3(450, 9, 220), Vector3(370, 6, 180)],
+		"17_residential": [Vector3(14, 9, 14), Vector3(60, 3, 60)],
+		"18_park": [Vector3(104, 5, 104), Vector3(144, 6, 60)],
+		"19_port": [Vector3(270, 14, 365), Vector3(312, 2, 312)],
 	}
 	for k in views:
 		cam.look_at_from_position(views[k][0], views[k][1])

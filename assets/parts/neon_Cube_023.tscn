@@ -3,16 +3,16 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cube_023_0.res" id="1_demn1"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_yomac"]
-size = Vector3(4.37622, 11.736, 2.26218)
+size = Vector3(14.8118, 39.7219, 7.6566)
 
 [node name="neon_Cube_023" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.30064, 0, 0, 0, -1.84278e-07, 0.778956, 0, -1.13109, -1.26908e-07, 0.88747, 0.778956, 9.53674e-07)
+transform = Transform3D(4.40217, 0, 0, 0, -6.23709e-07, 2.63647, 0, -3.8283, -4.29535e-07, 3.00374, 2.63647, 0)
 mesh = ExtResource("1_demn1")
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.868, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.8609, 0)
 shape = SubResource("BoxShape3D_yomac")

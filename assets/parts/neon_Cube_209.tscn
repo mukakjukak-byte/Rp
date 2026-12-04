@@ -3,19 +3,19 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cube_209_0.res" id="1_kqyta"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_u7anx"]
-height = 3.61231
+height = 4.72379
 radius = 0.2
 
 [node name="neon_Cube_209" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.139256, 5.42283e-08, -4.07707e-15, 1.70539e-17, 1.05135e-08, 0.139256, 5.42283e-08, 0.139256, -1.05135e-08, -0.00797081, 0.125817, 0.635948)
-visibility_range_end = 160.0
+transform = Transform3D(-0.182104, 7.0914e-08, -5.33156e-15, 2.23013e-17, 1.37485e-08, 0.182104, 7.0914e-08, 0.182104, -1.37485e-08, -0.0104237, 0.164531, 0.831627)
+visibility_range_end = 180.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_kqyta")
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.80616, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3619, 0)
 shape = SubResource("CylinderShape3D_u7anx")

@@ -3,12 +3,12 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Cube_028_0.res" id="1_e1g42"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_blxgo"]
-size = Vector3(0.543625, 1.22098, 1.00391)
+size = Vector3(0.62726, 1.40882, 1.15836)
 
 [node name="neon_Cube_028" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.00155e-08, 0.0514387, 8.38042e-09, -1.14217e-17, -8.38042e-09, 0.0514387, 0.0514387, -1.00155e-08, -1.6333e-15, -0.00474846, 0.331071, -0.397736)
+transform = Transform3D(1.15563e-08, 0.0593523, 9.66972e-09, -1.31789e-17, -9.66972e-09, 0.0593523, 0.0593523, -1.15563e-08, -1.88458e-15, -0.0054791, 0.382005, -0.458931)
 cast_shadow = 0
 visibility_range_end = 140.0
 visibility_range_end_margin = 10.0
@@ -17,5 +17,5 @@ mesh = ExtResource("1_e1g42")
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.610491, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.704412, 0)
 shape = SubResource("BoxShape3D_blxgo")

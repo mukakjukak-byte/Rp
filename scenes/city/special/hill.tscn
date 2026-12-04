@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
+albedo_color = Color(0.4, 0.62, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 1.0
+height = 1.0
+radial_segments = 16
+rings = 8
+is_hemisphere = true
+material = SubResource("StandardMaterial3D_0")
+
+[node name="Hill" type="Node3D"]
+
+[node name="Hill" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_1")
+cast_shadow = 0

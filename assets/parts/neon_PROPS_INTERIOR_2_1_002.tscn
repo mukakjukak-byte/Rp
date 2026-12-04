@@ -3,12 +3,12 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_PROPS_INTERIOR_2_1_002_0.res" id="1_r47f6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_q14u1"]
-size = Vector3(8.23631, 1.92002, 4.77608)
+size = Vector3(4.68836, 1.09294, 2.7187)
 
 [node name="neon_PROPS_INTERIOR_2_1_002" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.15883e-09, -0.00266537, -0.015116, -0.0153492, 1.26289e-09, -1.39939e-09, 1.48671e-09, 0.015116, -0.00266537, -0.0149984, 0.610277, 0.0974197)
+transform = Transform3D(6.59644e-10, -0.00151721, -0.00860451, -0.00873725, 7.18879e-10, -7.96578e-10, 8.46282e-10, 0.00860451, -0.00151721, -0.00853753, 0.347389, 0.0554543)
 visibility_range_end = 220.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_r47f6")
@@ -16,5 +16,5 @@ mesh = ExtResource("1_r47f6")
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.960012, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.546468, 0)
 shape = SubResource("BoxShape3D_q14u1")

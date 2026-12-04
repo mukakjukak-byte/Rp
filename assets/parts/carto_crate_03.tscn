@@ -3,19 +3,19 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/carto_crate_03_0.res" id="1_siiye"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_eso35"]
-size = Vector3(0.820763, 0.820759, 0.820763)
+size = Vector3(0.853592, 0.853589, 0.853588)
 
 [node name="carto_crate_03" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.94432, 0, 0, 0, -5.48552e-07, 1.94432, 0, -1.94432, -5.48552e-07, -0.0368652, -0.0154082, 0.0517235)
+transform = Transform3D(2.0221, 0, 0, 0, -5.70494e-07, 2.0221, 0, -2.0221, -5.70494e-07, -0.0383415, -0.0160246, 0.053791)
 cast_shadow = 0
-visibility_range_end = 140.0
+visibility_range_end = 120.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_siiye")
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.410379, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.426794, 0)
 shape = SubResource("BoxShape3D_eso35")

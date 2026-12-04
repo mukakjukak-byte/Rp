@@ -3,12 +3,13 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/carto_Cylinder_006_0.res" id="1_1vw7n"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_3q565"]
-height = 1.18926
+height = 0.761128
+radius = 0.35
 
 [node name="carto_Cylinder_006" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.484053, 0, 0, 0, -1.36566e-07, 0.484053, 0, -0.484053, -1.36566e-07, 0, 0.593935, 0)
+transform = Transform3D(0.309794, 0, 0, 0, -8.74022e-08, 0.309794, 0, -0.309794, -8.74022e-08, 0, 0.380119, 0)
 visibility_range_end = 140.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_1vw7n")
@@ -16,5 +17,5 @@ mesh = ExtResource("1_1vw7n")
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.594631, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.380564, 0)
 shape = SubResource("CylinderShape3D_3q565")

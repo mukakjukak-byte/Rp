@@ -5,5 +5,5 @@
 [node name="carto_Cube_021" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.27184, 0, 0, 0, -3.58824e-07, 1.27184, 0, -1.27184, -3.58824e-07, -0.105663, 0.076336, 0.925264)
+transform = Transform3D(2.03494, 0, 0, 0, -5.74118e-07, 2.03494, 0, -2.03494, -5.74118e-07, -0.16906, 0.122138, 1.48042)
 mesh = ExtResource("1_b46bx")

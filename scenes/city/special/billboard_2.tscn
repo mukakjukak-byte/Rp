@@ -1,0 +1,57 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/ad_2.png" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
+albedo_color = Color(0.3, 0.32, 0.36, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.95, 0.95, 0.95, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_texture = ExtResource("1")
+roughness = 0.7
+emission_enabled = true
+emission_texture = ExtResource("1")
+emission_energy_multiplier = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.3
+bottom_radius = 0.3
+height = 7.0
+radial_segments = 12
+material = SubResource("StandardMaterial3D_0")
+
+[sub_resource type="BoxMesh" id="BoxMesh_4"]
+size = Vector3(10.4, 5.4, 0.4)
+material = SubResource("StandardMaterial3D_1")
+
+[sub_resource type="QuadMesh" id="QuadMesh_5"]
+size = Vector2(10, 5)
+material = SubResource("StandardMaterial3D_2")
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6"]
+radius = 0.35
+height = 7.0
+
+[node name="Billboard" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_3")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 3.5, 0)
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_4")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 9.2, 0)
+
+[node name="Ad" type="MeshInstance3D" parent="."]
+mesh = SubResource("QuadMesh_5")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 9.2, 0.21)
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Body"]
+shape = SubResource("CylinderShape3D_6")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 3.5, 0)

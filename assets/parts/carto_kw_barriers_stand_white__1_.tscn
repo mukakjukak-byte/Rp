@@ -3,12 +3,12 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/carto_kw_barriers_stand_white__1__0.res" id="1_cn3r6"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_e52rk"]
-size = Vector3(5.68455, 1.54358, 1.59132)
+size = Vector3(3.63811, 0.98789, 1.01844)
 
 [node name="carto_kw_barriers_stand_white__1_" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(4.8045e-08, -1.09914, -3.10101e-07, 0, -3.10101e-07, 1.09914, -1.09914, -4.8045e-08, -1.36673e-14, 0.35976, 0.131774, -0.0435753)
+transform = Transform3D(3.07488e-08, -0.70345, -1.98464e-07, 0, -1.98464e-07, 0.70345, -0.70345, -3.07488e-08, -8.74705e-15, 0.230246, 0.0843355, -0.0278873)
 cast_shadow = 0
 visibility_range_end = 140.0
 visibility_range_end_margin = 10.0
@@ -17,5 +17,5 @@ mesh = ExtResource("1_cn3r6")
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.771789, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.493945, 0)
 shape = SubResource("BoxShape3D_e52rk")

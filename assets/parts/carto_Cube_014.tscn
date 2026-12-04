@@ -3,16 +3,16 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/carto_Cube_014_0.res" id="1_vcero"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_csuw6"]
-size = Vector3(13.0543, 19.6412, 13.0349)
+size = Vector3(19.8425, 29.8546, 19.813)
 
 [node name="carto_Cube_014" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.27184, 3.0323e-07, 4.72097e-14, 3.83406e-14, -3.58824e-07, 1.27184, 3.0323e-07, -1.27184, -3.58824e-07, -7.82013e-05, -0.0364183, -2.58129)
+transform = Transform3D(1.9332, 4.6091e-07, 7.17588e-14, 5.82777e-14, -5.45412e-07, 1.9332, 4.6091e-07, -1.9332, -5.45412e-07, -0.00012207, -0.0553558, -3.92355)
 mesh = ExtResource("1_vcero")
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.82058, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.9273, 0)
 shape = SubResource("BoxShape3D_csuw6")

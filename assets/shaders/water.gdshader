@@ -32,9 +32,9 @@ void fragment() {
 	float shore_foam = (1.0 - smoothstep(0.0, 0.06, dist)) * (0.6 + 0.4 * sin(TIME * 1.5 + world_pos.z * 0.3));
 	col = mix(col, foam_color, clamp(shore_foam, 0.0, 1.0) * 0.6);
 	ALBEDO = col;
-	ROUGHNESS = 0.18;
+	ROUGHNESS = 0.32;
 	METALLIC = 0.0;
-	SPECULAR = 0.45;
+	SPECULAR = 0.22;
 	vec3 nrm = normalize(vec3((n1 - 0.5) * 0.6, 1.0, (n2 - 0.5) * 0.6));
 	NORMAL = normalize((VIEW_MATRIX * vec4(nrm, 0.0)).xyz);
 }

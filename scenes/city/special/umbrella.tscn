@@ -1,0 +1,46 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
+albedo_color = Color(0.9, 0.9, 0.9, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.95, 0.35, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 2.5
+radial_segments = 8
+material = SubResource("StandardMaterial3D_0")
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.05
+bottom_radius = 1.6
+height = 0.6
+radial_segments = 10
+material = SubResource("StandardMaterial3D_1")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+albedo_color = Color(0.3, 0.6, 0.95, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(0.9, 0.02, 1.8)
+material = SubResource("StandardMaterial3D_4")
+
+[node name="Umbrella" type="Node3D"]
+
+[node name="Pole" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_2")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 1.25, 0)
+
+[node name="Top" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_3")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 0, 2.5, 0)
+
+[node name="Towel" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_5")
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, 1.2, 0.02, 0.4)
+cast_shadow = 0

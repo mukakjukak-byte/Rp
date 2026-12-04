@@ -49,48 +49,54 @@ func _environment() -> void:
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
-	# мягкий рассеянный свет: тени не чёрные, но без пересвета
+	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.70, 0.84)
-	env.ambient_light_energy = 0.55
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 0.95
-	env.tonemap_white = 2.2
+	env.ambient_light_energy = 0.5
+	env.ambient_light_sky_contribution = 1.0
+	env.ambient_light_color = Color(0.55, 0.65, 0.85)
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 1.0
+	env.glow_enabled = true
+	env.glow_intensity = 0.1
+	env.glow_strength = 1.0
+	env.glow_bloom = 0.06
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.12
-	env.adjustment_contrast = 1.04
-	# лёгкая дымка у горизонта
+	env.adjustment_saturation = 1.18
+	env.adjustment_contrast = 1.07
+	env.adjustment_brightness = 1.0
+	# воздушная перспектива — дальние дома голубеют
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.78, 0.87, 0.97)
-	env.fog_depth_begin = 220.0
-	env.fog_depth_end = 1100.0
-	env.fog_depth_curve = 1.6
+	env.fog_light_color = Color(0.70, 0.81, 0.95)
+	env.fog_density = 1.0
+	env.fog_depth_begin = 120.0
+	env.fog_depth_end = 950.0
+	env.fog_depth_curve = 1.3
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
-	# солнце — тёплое, не в зените
+	# солнце: тёплое, яркое, ~40° над горизонтом
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-42, -128, 0)
-	sun.light_energy = 1.05
-	sun.light_color = Color(1.0, 0.94, 0.84)
+	sun.rotation_degrees = Vector3(-40, -140, 0)
+	sun.light_energy = 1.0
+	sun.light_color = Color(1.0, 0.92, 0.80)
+	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
-	sun.shadow_blur = 1.5
-	sun.shadow_opacity = 0.75
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 1.0
+	sun.shadow_opacity = 0.85
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 80.0
+	sun.directional_shadow_split_1 = 0.25
+	sun.directional_shadow_max_distance = 130.0
+	sun.directional_shadow_fade_start = 0.85
 	add_child(sun)
-	# голубая подсветка с противоположной стороны (без теней) — объём для теней
-	var fill := DirectionalLight3D.new()
-	fill.name = "SkyFill"
-	fill.rotation_degrees = Vector3(-35, 52, 0)
-	fill.light_energy = 0.28
-	fill.light_color = Color(0.62, 0.75, 1.0)
-	fill.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
-	add_child(fill)
 
 func _ui() -> void:
 	var layer := CanvasLayer.new()

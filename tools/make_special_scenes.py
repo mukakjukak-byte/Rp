@@ -120,3 +120,103 @@ sc.node("Body", "StaticBody3D")
 collider_cyl(sc, "Shape", 7.0, 0.8, (0, 0.4, 0))
 sc.save("scenes/city/special/pond.tscn")
 print("ok")
+
+# ======================= городские мелочи =======================
+def simple(name, build, path):
+    sc = Scene(name); build(sc); sc.save(path)
+
+# ---------------- светофор (на углу, смотрит в +Z)
+def traffic(sc):
+    pole = mat(sc, col(0.22, 0.24, 0.28), 0.6)
+    box_m = mat(sc, col(0.15, 0.16, 0.18), 0.6)
+    red = mat(sc, col(0.9, 0.1, 0.1), 0.4, emis=col(1.0, 0.15, 0.1))
+    amber = mat(sc, col(0.35, 0.28, 0.08), 0.4)
+    green = mat(sc, col(0.08, 0.35, 0.15), 0.4)
+    cyl(sc, "Pole", 0.12, 5.2, (0, 2.6, 0), pole, segs=10)
+    box(sc, "Arm", (0.14, 0.14, 4.2), (0, 5.0, 2.0), pole)
+    box(sc, "Head", (0.55, 1.6, 0.45), (0, 4.4, 3.9), box_m)
+    for i, (m_, y) in enumerate([(red, 4.9), (amber, 4.4), (green, 3.9)]):
+        cyl(sc, f"L{i}", 0.17, 0.08, (0, y, 4.14), m_, segs=12)
+    box(sc, "SmallHead", (0.45, 1.3, 0.4), (0, 2.6, 0.3), box_m)
+    sc.nodes[-1] = sc.nodes[-1]
+    sc.node("Body", "StaticBody3D")
+    collider_cyl(sc, "Shape", 0.15, 5.2, (0, 2.6, 0))
+simple("TrafficLight", traffic, "scenes/city/special/traffic_light.tscn")
+
+# ---------------- гидрант
+def hydrant(sc):
+    r = mat(sc, col(0.85, 0.12, 0.1), 0.5)
+    cyl(sc, "Body", 0.17, 0.75, (0, 0.375, 0), r, segs=12)
+    cyl(sc, "Cap", 0.21, 0.12, (0, 0.8, 0), r, segs=12)
+    box(sc, "Side", (0.55, 0.12, 0.12), (0, 0.5, 0), r)
+    sc.node("Body", "StaticBody3D")
+    collider_cyl(sc, "Shape", 0.22, 0.9, (0, 0.45, 0))
+simple("Hydrant", hydrant, "scenes/city/special/hydrant.tscn")
+
+# ---------------- клумба-кустарник 4x1.4 м
+def planter(sc):
+    stone = mat(sc, col(0.72, 0.70, 0.68))
+    hedge = mat(sc, col(0.30, 0.62, 0.28), 1.0)
+    flowers = mat(sc, col(0.95, 0.45, 0.6), 1.0)
+    box(sc, "Box", (4.0, 0.6, 1.4), (0, 0.3, 0), stone)
+    box(sc, "Hedge", (3.7, 0.7, 1.1), (0, 0.95, 0), hedge)
+    for i, x in enumerate([-1.2, 0, 1.2]):
+        box(sc, f"F{i}", (0.5, 0.18, 0.5), (x, 1.36, 0), flowers, shadow=False)
+    sc.node("Body", "StaticBody3D")
+    collider_box(sc, "Shape", (4.0, 1.3, 1.4), (0, 0.65, 0))
+simple("Planter", planter, "scenes/city/special/planter.tscn")
+
+# ---------------- живая изгородь 6 м
+def hedge(sc):
+    h = mat(sc, col(0.28, 0.58, 0.26), 1.0)
+    box(sc, "Hedge", (6.0, 1.3, 1.0), (0, 0.65, 0), h)
+    sc.node("Body", "StaticBody3D")
+    collider_box(sc, "Shape", (6.0, 1.3, 1.0), (0, 0.65, 0))
+simple("Hedge", hedge, "scenes/city/special/hedge.tscn")
+
+# ---------------- рекламные щиты (5 вариантов), смотрят в +Z
+for i in range(5):
+    def billboard(sc, i=i):
+        tex = sc.ext_res("Texture2D", f"res://assets/textures/ad_{i}.png")
+        pole = mat(sc, col(0.3, 0.32, 0.36), 0.6)
+        frame = mat(sc, col(0.95, 0.95, 0.95), 0.6)
+        ad = sc.sub("StandardMaterial3D", albedo_texture=tex, roughness=0.7, emission_enabled="true", emission_texture=tex, emission_energy_multiplier=0.25)
+        cyl(sc, "Pole", 0.3, 7.0, (0, 3.5, 0), pole, segs=12)
+        box(sc, "Frame", (10.4, 5.4, 0.4), (0, 9.2, 0), frame)
+        quad = sc.sub("QuadMesh", size="Vector2(10, 5)", material=ad)
+        sc.node("Ad", "MeshInstance3D", ".", mesh=quad, transform=xf(0, 9.2, 0.21))
+        sc.node("Body", "StaticBody3D")
+        collider_cyl(sc, "Shape", 0.35, 7.0, (0, 3.5, 0))
+    simple("Billboard", billboard, f"scenes/city/special/billboard_{i}.tscn")
+
+# ---------------- киоск с навесом 3x2.5
+def kiosk(sc):
+    wall = mat(sc, col(0.95, 0.85, 0.55))
+    roof = mat(sc, col(0.85, 0.25, 0.25))
+    glass = mat(sc, col(0.55, 0.8, 0.95), 0.1)
+    box(sc, "Body", (3.2, 2.6, 2.4), (0, 1.3, 0), wall)
+    box(sc, "Window", (2.6, 1.1, 0.05), (0, 1.6, 1.22), glass)
+    box(sc, "Roof", (3.8, 0.3, 3.2), (0, 2.75, 0.3), roof)
+    box(sc, "Counter", (3.0, 0.12, 0.5), (0, 1.0, 1.4), roof)
+    sc.node("Body", "StaticBody3D")
+    collider_box(sc, "Shape", (3.2, 2.8, 2.4), (0, 1.4, 0))
+simple("Kiosk", kiosk, "scenes/city/special/kiosk.tscn")
+
+# ---------------- зонтик на пляже
+def umbrella(sc):
+    pole = mat(sc, col(0.9, 0.9, 0.9))
+    cloth = mat(sc, col(0.95, 0.35, 0.3))
+    cyl(sc, "Pole", 0.05, 2.5, (0, 1.25, 0), pole, segs=8)
+    mesh = sc.sub("CylinderMesh", top_radius=0.05, bottom_radius=1.6, height=0.6, radial_segments=10, material=cloth)
+    sc.node("Top", "MeshInstance3D", ".", mesh=mesh, transform=xf(0, 2.5, 0))
+    box(sc, "Towel", (0.9, 0.02, 1.8), (1.2, 0.02, 0.4), mat(sc, col(0.3, 0.6, 0.95)), shadow=False)
+umbrella_path = "scenes/city/special/umbrella.tscn"
+simple("Umbrella", umbrella, umbrella_path)
+
+# ---------------- гора на горизонте
+def hill(sc):
+    g = mat(sc, col(0.40, 0.62, 0.36), 1.0)
+    mesh = sc.sub("SphereMesh", radius=1.0, height=1.0, radial_segments=16, rings=8, is_hemisphere="true", material=g)
+    sc.node("Hill", "MeshInstance3D", ".", mesh=mesh, cast_shadow=0)
+simple("Hill", hill, "scenes/city/special/hill.tscn")
+print("extras ok")

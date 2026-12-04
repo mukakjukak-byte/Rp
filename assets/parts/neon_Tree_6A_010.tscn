@@ -4,25 +4,25 @@
 [ext_resource type="ArrayMesh" path="res://assets/parts/meshes/neon_Tree_6A_010_1.res" id="2_qb1uv"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_dnd7w"]
-height = 9.10046
-radius = 0.3
+height = 10.9206
+radius = 0.35
 
 [node name="neon_Tree_6A_010" type="Node3D"]
 
 [node name="Mesh0" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.00727304, 4.77171e-10, 0.00292885, 5.99068e-16, 0.00784061, -1.2774e-09, -0.00292885, -1.18493e-09, -0.00727304, 0.324178, 0.0228827, -0.0990639)
-visibility_range_end = 260.0
+transform = Transform3D(-0.00872765, 5.72605e-10, 0.00351462, 7.18882e-16, 0.00940874, -1.53288e-09, -0.00351462, -1.42191e-09, -0.00872765, 0.389013, 0.0274594, -0.118874)
+visibility_range_end = 280.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("1_5fjpw")
 
 [node name="Mesh1" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.00727304, 4.77171e-10, 0.00292885, 5.99068e-16, 0.00784061, -1.2774e-09, -0.00292885, -1.18493e-09, -0.00727304, 0.324178, 0.0228827, -0.0990639)
-visibility_range_end = 260.0
+transform = Transform3D(-0.00872765, 5.72605e-10, 0.00351462, 7.18882e-16, 0.00940874, -1.53288e-09, -0.00351462, -1.42191e-09, -0.00872765, 0.389013, 0.0274594, -0.118874)
+visibility_range_end = 280.0
 visibility_range_end_margin = 10.0
 mesh = ExtResource("2_qb1uv")
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55023, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.46028, 0)
 shape = SubResource("CylinderShape3D_dnd7w")
