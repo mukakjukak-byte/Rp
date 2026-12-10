@@ -66,6 +66,7 @@ func _ready() -> void:
 	player.name = "Player"
 	add_child(player)
 	player.global_position = spawn
+	player.reset_physics_interpolation()
 	player.spawn_point = spawn
 	props.player = player
 	life.follow = player
@@ -178,6 +179,7 @@ func _spawn_cars(city: Node) -> void:
 		holder.add_child(c)
 		# модель машины развёрнута на 180° (перед VehicleBody3D = +Z), точка — от стоящей машины города
 		c.global_transform = (m as Node3D).global_transform.translated(Vector3(0, 0.15, 0)) * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		c.reset_physics_interpolation()
 		Toon.convert_tree(c)
 
 func _ui() -> void:

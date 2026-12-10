@@ -11,6 +11,8 @@ static var dance_requested := false
 # машина
 static var interact_requested := false   # сесть / выйти (F, кнопка «Сесть»/«Выйти»)
 static var handbrake := false            # кнопка «Ручник» удерживается
+static var gas := false                  # педаль «Газ» на экране
+static var brake_pedal := false          # педаль «Тормоз» на экране
 static var horn_requested := false
 static var in_car := false               # сейчас за рулём (меняет кнопки на экране)
 static var near_car := false             # рядом машина — показать кнопку «Сесть»

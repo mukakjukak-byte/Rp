@@ -11,6 +11,7 @@ const BRAKE := 38.0
 const MAX_STEER := 0.55
 const GEAR_TOP := [0.0, 4.5, 10.0, 16.5, 23.5, 30.0, 999.0]   # м/с — верх каждой передачи
 const IDLE_RPM := 850.0
+const TORQUE := [1.3, 1.05, 0.85, 0.7, 0.6, 0.52]   # тяга на передачах: низкие — резвее
 const RED_RPM := 7000.0
 
 var driver: Node3D = null
@@ -33,6 +34,14 @@ var _skid_k := 0.0
 var _wheels: Array[VehicleWheel3D] = []
 var _rear: Array[VehicleWheel3D] = []
 var _last_hit := 0.0
+var _prev_v := Vector3.ZERO
+var _rev_t := 0.0
+var _shift_t := 0.0
+var _safe_pos := Vector3.ZERO
+var _safe_yaw := 0.0
+var _safe_t := 1.0
+var _wb := 2.6            # колёсная база
+var shake := 0.0          # встряска камеры после удара (0..1)
 
 static var _sounds := {}
 
@@ -44,9 +53,13 @@ func _ready() -> void:
 			if not (c as VehicleWheel3D).use_as_steering:
 				_rear.append(c)
 	can_sleep = true
-	contact_monitor = true
-	max_contacts_reported = 2
-	body_entered.connect(_on_hit)
+	var zf := -99.0
+	var zr := 99.0
+	for w in _wheels:
+		if w.use_as_steering: zf = maxf(zf, w.position.z)
+		else: zr = minf(zr, w.position.z)
+	if zf - zr > 1.5:
+		_wb = zf - zr
 	# у каждой машины свой голос: вариант записи и высота тона
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(name) ^ int(global_position.x * 13.0 + global_position.z * 7.0)
@@ -118,69 +131,146 @@ func horn() -> void:
 
 func _physics_process(delta: float) -> void:
 	var v := linear_velocity
-	var fwd := global_transform.basis.z   # у VehicleBody3D перед = +Z
-	var fspeed := v.dot(fwd)                   # вперёд > 0
+	var b := global_transform.basis
+	var fwd := b.z                       # у VehicleBody3D перед = +Z
+	var right := -b.x
+	var fspeed := v.dot(fwd)             # вперёд > 0
 	var speed := v.length()
 	speed_kmh = speed * 3.6
+	var grounded := 0
+	for w in _wheels:
+		if w.is_in_contact():
+			grounded += 1
+	_detect_hit(v, delta)
+	_check_upright(delta, speed, fwd)
 	if driver == null:
 		engine_force = 0.0
 		brake = 40.0       # без водителя — на ручнике, не катится
 		steering = move_toward(steering, 0.0, delta)
 		_audio(delta, 0.0, speed)
 		return
-	# руль: плавно, на скорости меньше угол
-	var steer_max := MAX_STEER * lerpf(1.0, 0.32, clampf(speed / 30.0, 0.0, 1.0))
-	_steer = move_toward(_steer, steer_in * steer_max, delta * (2.6 if absf(steer_in) > 0.05 else 3.6))
+	# руль: плавно, на скорости угол меньше (на телефоне легко не перекрутить)
+	var steer_max := MAX_STEER * lerpf(1.0, 0.3, clampf(speed / 30.0, 0.0, 1.0))
+	var steer_rate := 2.4 if absf(steer_in) > 0.05 else 4.0
+	if signf(steer_in) != signf(_steer) and absf(steer_in) > 0.05:
+		steer_rate = 4.5                 # перекладка руля в другую сторону — быстрее
+	_steer = move_toward(_steer, steer_in * steer_max, delta * steer_rate)
 	steering = _steer
+	# газ / тормоз / задний ход (назад — только если подержать тормоз на месте)
 	var ef := 0.0
 	var br := 0.0
 	if throttle > 0.05:
+		_rev_t = 0.0
 		if fspeed < -1.0:
-			br = BRAKE * throttle           # едем назад — сначала тормозим
+			br = BRAKE * throttle
 		elif fspeed < MAX_SPEED:
-			ef = ENGINE * throttle * lerpf(1.0, 0.45, clampf(fspeed / MAX_SPEED, 0.0, 1.0))
+			ef = ENGINE * throttle * TORQUE[clampi(gear, 1, 6) - 1]
 	elif throttle < -0.05:
-		if fspeed > 1.0:
+		if fspeed > 0.8:
 			br = BRAKE * -throttle
-		elif fspeed > -MAX_REVERSE:
-			ef = ENGINE * 0.55 * throttle
+			_rev_t = 0.0
+		else:
+			_rev_t += delta
+			if _rev_t > 0.25 and fspeed > -MAX_REVERSE:
+				ef = ENGINE * 0.6 * throttle
+			elif _rev_t <= 0.25:
+				br = BRAKE
 	else:
-		br = 1.2                             # накат: машина плавно замедляется
+		_rev_t = 0.0
+		br = 1.4                         # накат: машина плавно замедляется
+	if _shift_t > 0.0:                   # переключение передачи — короткий провал тяги
+		_shift_t -= delta
+		ef *= 0.35
+	# антипробуксовка на старте
+	if ef > 0.0 and not handbrake:
+		var slip := 0.0
+		for w in _rear:
+			slip = maxf(slip, 1.0 - w.get_skidinfo())
+		ef *= lerpf(1.0, 0.55, clampf((slip - 0.4) * 2.0, 0.0, 1.0))
 	engine_force = ef
 	brake = br
 	for w in _rear:
-		w.brake = 60.0 if handbrake else 0.0
-		w.wheel_friction_slip = 1.5 if handbrake else 2.9
-	# прижим и стабилизация: аркадно, чтобы на телефоне не переворачивалась
-	apply_central_force(-global_transform.basis.y * speed * 22.0)
-	angular_velocity.x *= 0.985
-	angular_velocity.z *= 0.985
-	# перевернулась — через 2 с ставим на колёса
-	if global_transform.basis.y.y < 0.3 and speed < 2.0:
-		_flip_time += delta
-		if _flip_time > 2.0:
-			_flip_time = 0.0
-			var yaw := atan2(fwd.x, fwd.z)
-			global_transform = Transform3D(Basis(Vector3.UP, yaw), global_position + Vector3(0, 1.2, 0))
-			linear_velocity = Vector3.ZERO
-			angular_velocity = Vector3.ZERO
+		w.brake = 55.0 if handbrake else 0.0
+		w.wheel_friction_slip = 1.35 if handbrake else 2.9
+	if grounded >= 2:
+		# прижим
+		apply_central_force(-b.y * speed * 20.0)
+		# сцепление: гасим боковой занос (с ручником — даём дрифтовать)
+		var lat := v.dot(right)
+		var grip := 0.9 if handbrake else 3.2
+		apply_central_force(-right * lat * mass * grip * clampf(speed / 4.0, 0.0, 1.0))
+		# помощь рулю: угловая скорость тянется к «правильной» для угла колёс
+		var want := fspeed * tan(steering) / _wb
+		var k := (1.2 if handbrake else 5.0) * delta
+		angular_velocity.y = lerpf(angular_velocity.y, want, clampf(k, 0.0, 1.0) * clampf(speed / 3.0, 0.0, 1.0))
+		angular_velocity.x *= 0.985
+		angular_velocity.z *= 0.985
 	else:
-		_flip_time = 0.0
+		# в воздухе: не кувыркаемся, мягко выравниваемся
+		angular_velocity.x *= 0.95
+		angular_velocity.z *= 0.95
+		var up_err := b.y.cross(Vector3.UP)
+		apply_torque(up_err * mass * 6.0)
 	# коробка: передача по скорости, обороты внутри передачи
 	var a := absf(fspeed)
-	gear = 1
-	while gear < 6 and a > GEAR_TOP[gear]:
-		gear += 1
-	var lo: float = GEAR_TOP[gear - 1]
-	var hi: float = GEAR_TOP[gear] if gear < 6 else MAX_SPEED + 4.0
+	var g := 1
+	while g < 6 and a > GEAR_TOP[g]:
+		g += 1
+	if g > gear and gear > 0 and throttle > 0.3:
+		_shift_t = 0.16
+		rpm -= 1400.0                    # стрелка оборотов падает при переключении
+	var lo: float = GEAR_TOP[g - 1]
+	var hi: float = GEAR_TOP[g] if g < 6 else MAX_SPEED + 4.0
 	var t := clampf((a - lo) / maxf(hi - lo, 0.1), 0.0, 1.0)
-	var target := lerpf(IDLE_RPM + (1800.0 if gear > 1 else 0.0), RED_RPM * 0.92, t)
+	var target := lerpf(IDLE_RPM + (1800.0 if g > 1 else 0.0), RED_RPM * 0.92, t)
 	if absf(throttle) < 0.05:
 		target = lerpf(IDLE_RPM, target, 0.7)
-	if fspeed < -0.5:
-		gear = -1
+	elif a < 1.0:
+		target = IDLE_RPM + 1500.0 * absf(throttle)   # газуем на месте
+	gear = -1 if fspeed < -0.5 else g
+	if a >= MAX_SPEED - 0.5 and throttle > 0.5:
+		target = RED_RPM * (0.93 + 0.04 * sin(Time.get_ticks_msec() * 0.06))   # отсечка
 	rpm = lerpf(rpm, target + absf(throttle) * 300.0, minf(1.0, 7.0 * delta))
 	_audio(delta, throttle, speed)
+
+## Удар: резкое изменение скорости — звук и встряска камеры (сильнее удар — громче).
+func _detect_hit(v: Vector3, delta: float) -> void:
+	var dv := (v - _prev_v).length() - 9.8 * delta * 1.5
+	_prev_v = v
+	if dv > 3.0:
+		var now := Time.get_ticks_msec() / 1000.0
+		if now - _last_hit > 0.4:
+			_last_hit = now
+			shake = clampf(dv / 10.0, 0.25, 1.0)
+			play_once("hit", lerpf(-10.0, 0.0, clampf(dv / 12.0, 0.0, 1.0)))
+	shake = move_toward(shake, 0.0, delta * 2.5)
+
+## Перевернулась или упала за карту — ставим на колёса / на последнее безопасное место.
+func _check_upright(delta: float, speed: float, fwd: Vector3) -> void:
+	var up := global_transform.basis.y.y
+	if global_position.y < -6.0:
+		_reset_to(_safe_pos, _safe_yaw)
+		return
+	if up > 0.85 and speed < 25.0:
+		_safe_t += delta
+		if _safe_t > 1.0:
+			_safe_t = 0.0
+			_safe_pos = global_position
+			_safe_yaw = atan2(fwd.x, fwd.z)
+	if up < 0.3 and speed < 2.0:
+		_flip_time += delta
+		if _flip_time > 2.0:
+			_reset_to(global_position, atan2(fwd.x, fwd.z))
+	else:
+		_flip_time = 0.0
+
+func _reset_to(pos: Vector3, yaw: float) -> void:
+	_flip_time = 0.0
+	global_transform = Transform3D(Basis(Vector3.UP, yaw), pos + Vector3(0, 1.0, 0))
+	linear_velocity = Vector3.ZERO
+	angular_velocity = Vector3.ZERO
+	_prev_v = Vector3.ZERO
+	reset_physics_interpolation()
 
 func _audio(delta: float, thr: float, speed: float) -> void:
 	if not engine_on:
@@ -203,9 +293,3 @@ func _audio(delta: float, thr: float, speed: float) -> void:
 		elif _skid_k <= 0.02 and _snd_skid.playing:
 			_snd_skid.stop()
 		_snd_skid.volume_db = linear_to_db(maxf(_skid_k, 0.001)) - 4.0
-
-func _on_hit(_b: Node) -> void:
-	var now := Time.get_ticks_msec() / 1000.0
-	if linear_velocity.length() > 5.0 and now - _last_hit > 0.6:
-		_last_hit = now
-		play_once("hit", -3.0)

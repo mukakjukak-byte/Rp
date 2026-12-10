@@ -74,6 +74,7 @@ func _physics_process(delta: float) -> void:
 			return
 	if global_position.y < -40.0:
 		global_position = spawn_point + Vector3(0, 1.0, 0)
+		reset_physics_interpolation()
 		velocity = Vector3.ZERO
 	var input := _read_move()
 	var running := Input.is_action_pressed("run") or GameInput.run_toggle or GameInput.touch_move.length() > 0.92
@@ -315,6 +316,8 @@ func exit_car() -> void:
 	car = null
 	GameInput.in_car = false
 	GameInput.handbrake = false
+	GameInput.gas = false
+	GameInput.brake_pedal = false
 	# выходим со стороны водителя (слева); если там стена — справа, иначе на крышу
 	var half: float = float(c.get_meta("width", 1.9)) * 0.5 + 0.75
 	var spot := c.global_position + Vector3.UP * 0.4
@@ -328,6 +331,7 @@ func exit_car() -> void:
 			break
 		spot = c.global_position + Vector3.UP * 2.0
 	global_position = spot
+	reset_physics_interpolation()
 	velocity = Vector3.ZERO
 	# пока выходим, машина и игрок не толкают друг друга (иначе физика «выстреливает» машину)
 	c.add_collision_exception_with(self)
@@ -346,7 +350,12 @@ func exit_car() -> void:
 ## За рулём: джойстик вверх/вниз — газ/тормоз, влево/вправо — руль; Пробел/«Ручник», Q/«Сигнал», F/«Выйти».
 func _drive(_delta: float) -> void:
 	var input := _read_move()
-	car.throttle = input.y
+	var thr := input.y
+	if GameInput.gas:
+		thr = 1.0
+	if GameInput.brake_pedal:
+		thr = -1.0
+	car.throttle = thr
 	car.steer_in = -input.x
 	car.handbrake = Input.is_action_pressed("jump") or GameInput.handbrake
 	if Input.is_action_just_pressed("horn") or GameInput.horn_requested:

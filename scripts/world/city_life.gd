@@ -53,6 +53,7 @@ var _birds := []   # [стая, угол, смещение по радиусу, 
 var _t := 0.0
 
 func setup(city: Node3D) -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF   # птицы/листья двигаются в _process
 	_make_birds()
 	_make_leaves()
 	var fx := city.get_node_or_null("FX")
