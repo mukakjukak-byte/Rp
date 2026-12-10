@@ -67,10 +67,10 @@ void fragment() {
 		col *= 1.0 + leaf * 0.16 * smoothstep(3.0, 7.0, wpos.y);
 	}
 	if (facade) {
-		col *= mix(0.7, 1.0, smoothstep(0.0, 2.4, wpos.y));        // грязь/тень у земли
+		col *= mix(0.8, 1.0, smoothstep(0.0, 1.8, wpos.y));        // грязь/тень у земли
 		col *= 1.0 + 0.07 * smoothstep(3.0, 30.0, wpos.y);           // верх светлее
 		float n = facade_noise(vec2(wpos.x + wpos.z, wpos.y) * 1.7) * 0.6 + facade_noise(vec2(wpos.x - wpos.z, wpos.y) * 7.0) * 0.4;
-		col *= 0.95 + 0.1 * n;                                        // штукатурка
+		col *= 0.975 + 0.05 * n;                                        // штукатурка
 		col = cartoon_facade(col, wpos, wnrm);
 	}
 	ALBEDO = col;

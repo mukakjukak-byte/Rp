@@ -12,7 +12,7 @@ const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
 const HQ := ["police_station", "hospital", "usb_hq", "villa_1", "villa_2", "villa_3", "station"]   # tools/hq: остаются отдельными сценами
-const SMALL_GROUPS := ["Props", "Vehicles", "Lamps"]
+const SMALL_GROUPS := ["Props", "Vehicles", "Lamps", "Bushes"]
 ## Лёгкие предметы, которые не склеиваются: в игре они становятся физическими телами (scripts/world/physics_props.gd).
 const DYNAMIC := ["neon_Can", "carto_crate_03", "carto_Cube", "carto_Cylinder_002", "carto_Cylinder_005",
 	"mega_trashcontainer01_242", "mega_trashcontainer02_245", "cone", "ball", "beachball"]   # мелочь: без теней и не видна издалека
@@ -99,7 +99,7 @@ func _go() -> void:
 					tint = absi(int(hp.x * 7.0) * 31 + int(hp.z * 7.0) * 17) % PALETTE.size()
 				for mi in inst.find_children("*", "MeshInstance3D", true, false):
 					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS, tint,
-						g.name == "Buildings" or g.name == "Landmarks", g.name == "Trees")
+						g.name == "Buildings" or g.name == "Landmarks", g.name == "Trees" or g.name == "Bushes")
 			for cs in inst.find_children("*", "CollisionShape3D", true, false):
 				var c := cs as CollisionShape3D
 				var p: Vector3 = c.global_position

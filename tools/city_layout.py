@@ -87,10 +87,14 @@ def GAP_GREEN(face, line, along, gap):
     inward = {"N": 1, "S": -1, "E": -1, "W": 1}[face]
     if face in ("N", "S"):
         TREE(along, line + inward * 3.5, 0.7, int(along) % 2 == 0)
-        if gap > 5.5: SP("hedge", along, line + inward * 1.0, 0, min(gap - 1.5, 6) / 6)
+        if gap > 4.5:
+            BUSH(along - 1.7, line + inward * 3.6, int(along) % 3 == 0, 0.75); BUSH(along + 1.7, line + inward * 3.4, False, 0.7)
+        if gap > 5.5: HEDGE(along, line + inward * 1.0, 0, min(gap - 1.5, 6) / 6)
     else:
         TREE(line + inward * 3.5, along, 0.7, int(along) % 2 == 0)
-        if gap > 5.5: SP("hedge", line + inward * 1.0, along, 90, min(gap - 1.5, 6) / 6)
+        if gap > 4.5:
+            BUSH(line + inward * 3.6, along - 1.7, int(along) % 3 == 0, 0.75); BUSH(line + inward * 3.4, along + 1.7, False, 0.7)
+        if gap > 5.5: HEDGE(line + inward * 1.0, along, 90, min(gap - 1.5, 6) / 6)
 
 def O(key, x, z, yaw_deg=0.0, s=1.0, group="Props", kind="prop", y=0.0):
     add(group, key, x, z, math.radians(yaw_deg), s, kind, y)
@@ -104,7 +108,53 @@ def CAR(key, x, z, heading):
     add("Vehicles", key, x, z, yaw, 1.0, "car")
 
 def TREE(x, z, s=1.0, alt=False):
-    O("neon_Tree_6A_010" if alt else "neon_Tree_6A_007", x, z, (x * 37 + z * 11) % 360, s, "Trees", "tree")
+    """Дерево города: мои мультяшные круглые (tools/veg), два вида крон; размер как у прежних деревьев пака."""
+    O("veg_tree2" if alt else "veg_tree", x, z, (x * 37 + z * 11) % 360, s * 1.25, "Trees", "tree")
+
+# своя мультяшная зелень (tools/veg): куст, цветущий куст, кипарис, круглое дерево
+S.update({"veg_bush": [1.72, 1.13, 1.54], "veg_bush_flower": [1.47, 0.96, 1.31],
+          "veg_cypress": [1.13, 2.79, 1.15], "veg_tree": [3.76, 5.35, 3.06], "veg_hedge": [6.0, 0.85, 1.0], "veg_tree2": [2.6, 6.4, 2.5]})
+def HEDGE(x, z, yaw=0.0, s=1.0):
+    """Живая изгородь из комков листвы (tools/veg) — в одном стиле с кустами."""
+    O("veg_hedge", x, z, yaw, s, "Bushes", "bush")
+def BUSH(x, z, flower=False, s=1.0):
+    O("veg_bush_flower" if flower else "veg_bush", x, z, (x * 53 + z * 29) % 360, s, "Bushes", "bush")
+
+def CYPRESS(x, z, s=1.0):
+    O("veg_cypress", x, z, (x * 17 + z * 7) % 360, s, "Bushes", "tree")
+
+def RTREE(x, z, s=0.85):
+    O("veg_tree", x, z, (x * 37 + z * 11) % 360, s, "Trees", "tree")
+
+def FREE(x, z, r=1.0):
+    """Место свободно: рядом нет предметов, и оно не внутри здания/ориентира."""
+    for it in items:
+        if it["kind"] in ("flat", "hill"): continue
+        if it["kind"] in ("building",) or it["group"] == "Landmarks":
+            if "fp" in it: f = it["fp"]
+            else:
+                w, h, d = size(it["key"], it["s"])
+                if abs(math.sin(it["yaw"])) > 0.7: w, d = d, w
+                f = (it["x"] - w / 2, it["z"] - d / 2, it["x"] + w / 2, it["z"] + d / 2)
+            if f[0] - r < x < f[2] + r and f[1] - r < z < f[3] + r: return False
+        elif math.hypot(it["x"] - x, it["z"] - z) < r + 0.4:
+            return False
+    return True
+
+def PARK_GREEN(x0, z0, x1, z1):
+    """Парк: цветущие кусты по углам, кипарисы по сторонам входов, кусты у деревьев."""
+    for (x, z) in [(x0 + 1.8, z0 + 1.8), (x1 - 1.8, z0 + 1.8), (x0 + 1.8, z1 - 1.8), (x1 - 1.8, z1 - 1.8)]:
+        if FREE(x, z, 0.8): BUSH(x, z, True)
+    mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+    for d in (-3.4, 3.4):
+        CYPRESS(mx + d, z0 + 1.2, 0.9); CYPRESS(mx + d, z1 - 1.2, 0.9)
+        CYPRESS(x0 + 1.2, mz + d, 0.9); CYPRESS(x1 - 1.2, mz + d, 0.9)
+    for it in [i for i in items if i["kind"] == "tree" and i["key"].startswith("veg_tree")
+               and x0 + 3 < i["x"] < x1 - 3 and z0 + 3 < i["z"] < z1 - 3]:
+        k = int(it["x"] + it["z"])
+        bx, bz = it["x"] + (1.7 if k % 2 else -1.7), it["z"] + 0.9
+        if FREE(bx, bz, 0.8):
+            BUSH(bx, bz, k % 3 == 0, 0.8)
 
 def LAMP(x, z, toward):
     O("neon_Light_01_001", x, z, {"N": 90, "S": -90, "E": 0, "W": 180}[toward], 1.0, "Lamps", "lamp")
@@ -252,8 +302,9 @@ def YARD(r, kind="garden"):
     # сад: деревья по углам, клумбы, скамейки, живая изгородь
     for (fx, fz) in [(0.18, 0.2), (0.82, 0.2), (0.18, 0.8), (0.82, 0.8)]:
         TREE(ix0 + w * fx, iz0 + d * fz, 0.75 + (fx + fz) * 0.1, fx > 0.5)
+        BUSH(ix0 + w * fx + (1.6 if fx < 0.5 else -1.6), iz0 + d * fz + (1.4 if fz < 0.5 else -1.4), fz > 0.5, 0.8)
     if w > 14:
-        SP("hedge", cx, cz - 1.5, 0); BENCH(cx - 2, cz + 1.2, "S"); BENCH(cx + 2, cz + 1.2, "S")
+        HEDGE(cx, cz - 1.5, 0); BENCH(cx - 2, cz + 1.2, "S"); BENCH(cx + 2, cz + 1.2, "S")
     else:
         BENCH(cx, cz, "E")
     if d > 14:
@@ -274,6 +325,8 @@ def HQ(key, bx, bz, north, s=0.93):
     if cz + mz0 * s - (z0 + dn) > 4:
         for k, x in enumerate((x0 + 4, x0 + 13, x1 - 13, x1 - 4)):
             TREE(x, yz, 0.7, k % 2 == 1)
+        for k, x in enumerate((x0 + 8.5, x1 - 8.5)):
+            BUSH(x, yz, k == 0, 0.85)
     return cx, cz
 
 # вилла ОПГ (tools/villa/build.gd): участок 35 x 34 м за кованым забором — весь квартал; ворота к улице face
@@ -298,10 +351,10 @@ def PARK_EDGE(x0, z0, x1, z1):
     """Живая изгородь по краю парка с проходами посередине."""
     for zz in (z0 + 1.2, z1 - 1.2):
         for xx in (x0 + 5, x0 + 11, x1 - 11, x1 - 5):
-            SP("hedge", xx, zz, 0)
+            HEDGE(xx, zz, 0)
     for xx in (x0 + 1.2, x1 - 1.2):
         for zz in (z0 + 5, z0 + 11, z1 - 11, z1 - 5):
-            SP("hedge", xx, zz, 90)
+            HEDGE(xx, zz, 90)
 
 # ======================================================================
 # Ряд 0 (север)
@@ -318,6 +371,7 @@ for (x, z) in [(127, 31), (149, 31), (127, 53), (149, 53), (131, 44), (145, 40),
 for (x, z, f) in [(138, 33, "S"), (138, 51, "N"), (130, 42, "E"), (146, 42, "W")]:
     BENCH(x, z, f)
 SP("planter", 138, 35.3, 0); SP("planter", 138, 48.7, 0)
+PARK_GREEN(x0, z0, x1, z1)
 LAMP(131.5, 35.5, "E"); LAMP(144.5, 48.5, "W")
 SP("kiosk", 150, 56, 180); SP("umbrella", 145, 56)
 # (3,0) спортзал, пекарня, ресторан + баскетбольная площадка во дворе
@@ -350,6 +404,7 @@ for (x, z) in [(29, 125), (55, 125), (29, 151), (55, 151), (42, 125), (29, 138),
 for (x, z, f) in [(42, 129, "S"), (42, 147, "N"), (33, 138, "E"), (51, 138, "W")]:
     BENCH(x, z, f)
 LAMP(33, 129, "E"); LAMP(51, 147, "W")
+PARK_GREEN(x0, z0, x1, z1)
 YARD(BLK(1, 2, P(MAPT, 12, 4), P(MAPT, 16, 4), P(MAPT, 20, 2), P(MAPT, 1, 2)), "playground")
 # (2,2)+(3,2) центральная площадь 84x36 м (проспект перекрыт)
 PX0, PZ0, PX1, PZ1 = 120, 120, 204, 156
@@ -438,6 +493,7 @@ for (x, z) in [(127, 270), (149, 270), (127, 294), (149, 294), (126, 282), (146.
     TREE(x, z, 0.9, x % 2 == 0)
 for (x, z, f) in [(138, 272, "S"), (129, 282, "E"), (147, 282, "W")]:
     BENCH(x, z, f)
+PARK_GREEN(x0, z0, x1, z1)
 SP("billboard_4", 122.5, 266, 135, 1.0, "Props")
 # (3,5) частный сектор у порта
 YARD(BLK(3, 5, P(GR_HOUSE, 3, 4), P(DH, 2, 5), P(IC_HOUSE, 1, 2), P(GR_HOUSE, 6, 2)), "picnic")
@@ -460,6 +516,8 @@ for rz in ROADS:
         if rz == MAIN:
             for dx in (12, 24):
                 TREE(sx + dx, rz + 1.0, 0.7, True); TREE(sx + dx - 3, rz + 11.0, 0.7)
+        else:   # деревья вдоль всех улиц, между фонарями (как в CRMP-городах)
+            RTREE(sx + 15, rz + 1.0, 0.8); RTREE(sx + 6, rz + 11.0, 0.8); RTREE(sx + 27, rz + 11.0, 0.8)
         for dx in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue   # половина мест у тротуара свободна
@@ -476,6 +534,8 @@ for rx in ROADS[:-1]:
         if rx == MAIN:
             for dz in (12, 24):
                 TREE(rx + 1.0, sz + dz, 0.7); TREE(rx + 11.0, sz + dz - 3, 0.7, True)
+        else:
+            RTREE(rx + 1.0, sz + 15, 0.8); RTREE(rx + 11.0, sz + 6, 0.8); RTREE(rx + 11.0, sz + 27, 0.8)
         for dz in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue
@@ -529,6 +589,9 @@ for (x, z, r, h) in [(-260, -180, 180, 55), (-300, 160, 200, 70), (-260, 480, 19
 
 # машины не паркуются перед воротами вилл
 items[:] = [it for it in items if not (it["kind"] == "car" and any(math.hypot(it["x"] - gx, it["z"] - gz) < 8.0 for gx, gz in GATES))]
+# куст не ставим вплотную к тому, что расставлено позже (рекламные щиты, скамейки и т.п.)
+_props = [it for it in items if it["group"] in ("Props", "Lamps") and it["kind"] not in ("flat",)]
+items[:] = [it for it in items if not (it["kind"] == "bush" and any(math.hypot(it["x"] - p["x"], it["z"] - p["z"]) < 1.2 for p in _props))]
 # машин было ~390 (больше половины треугольников города): каждая третья убрана — для телефона
 _cars = [it for it in items if it["kind"] == "car"]
 _drop = {id(it) for i, it in enumerate(_cars) if i % 3 == 2}

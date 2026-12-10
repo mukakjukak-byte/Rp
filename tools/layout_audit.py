@@ -35,7 +35,7 @@ def rep(kind,msg):
     issues[kind]+=1; ex.setdefault(kind,[]).append(msg)
 blds=[i for i in items if i["kind"]=="building"]
 cars=[i for i in items if i["kind"]=="car"]
-solid=[i for i in items if i["kind"] in ("tree","lamp")]
+solid=[i for i in items if i["kind"] in ("tree","lamp","bush")]
 props=[i for i in items if i["group"]=="Props" and i["kind"] not in ("flat",)]
 for c in cars:
     f=fp(c,0.15)
@@ -60,7 +60,7 @@ pts=solid+props
 for i,a in enumerate(pts):
     for b in pts[i+1:]:
         if abs(a["x"]-b["x"])<0.6 and abs(a["z"]-b["z"])<0.6 and a["y"]==b["y"] and a["kind"]!="stack" and b["kind"]!="stack" \
-                and not ("Tree" in a["key"] and b["key"]=="carto_Cube_041") and not ("Tree" in b["key"] and a["key"]=="carto_Cube_041"): rep("в одной точке",(a["key"],b["key"],round(a["x"],1),round(a["z"],1)))
+                and not ("ree" in a["key"] and b["key"]=="carto_Cube_041") and not ("ree" in b["key"] and a["key"]=="carto_Cube_041"): rep("в одной точке",(a["key"],b["key"],round(a["x"],1),round(a["z"],1)))
 # фасады: +Z повернутый на yaw должен смотреть к ближайшей дороге
 FLIP=g["FLIP"]
 for b in blds:

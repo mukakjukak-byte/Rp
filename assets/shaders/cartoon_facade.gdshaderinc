@@ -33,7 +33,7 @@ vec3 cartoon_facade(vec3 col, vec3 wp, vec3 wn) {
 		vec2 cell = floor(b);
 		vec2 f = fract(b);
 		float patch = cf_noise(pl * 0.55 + vec2(wp.x * 0.013, 0.0)) + cf_hash(cell) * 0.12;
-		float show = smoothstep(0.80, 0.83, patch) * step(0.45, wp.y);   // не у самой земли
+		float show = smoothstep(0.90, 0.93, patch) * step(0.45, wp.y);   // редкие аккуратные пятна кладки — стены чистые   // не у самой земли
 		float mortar = 1.0 - smoothstep(0.035, 0.07, min(min(f.x, 1.0 - f.x) * 0.62, min(f.y, 1.0 - f.y) * 0.26) / 0.26 * 3.0);
 		vec3 brick = col * mix(0.86, 0.94, cf_hash(cell + 7.0)) * vec3(1.03, 0.97, 0.94);
 		vec3 bc = mix(brick, col * 0.7, mortar);
