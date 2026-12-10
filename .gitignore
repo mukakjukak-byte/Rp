@@ -5,3 +5,4 @@ export_credentials.cfg
 .import/
 apk/
 gallery/
+__pycache__/
