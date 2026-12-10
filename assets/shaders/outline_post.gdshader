@@ -6,10 +6,10 @@ render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec4 line_color : source_color = vec4(0.02, 0.02, 0.025, 1.0);
-uniform float thickness = 1.6;
-uniform float sensitivity = 0.035;
-uniform float fade_start = 70.0;
-uniform float fade_end = 150.0;
+uniform float thickness = 1.8;
+uniform float sensitivity = 0.022;
+uniform float fade_start = 90.0;
+uniform float fade_end = 210.0;
 // лёгкая виньетка в том же проходе (бесплатно): края кадра чуть темнее — взгляд к центру
 uniform float vignette = 0.22;
 

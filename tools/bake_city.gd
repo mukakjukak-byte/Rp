@@ -188,7 +188,10 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 	for s in mesh.get_surface_count():
 		if (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 			continue
-		var src := _canon(mi.get_active_material(s))
+		var raw := mi.get_active_material(s)
+		if wind and raw is BaseMaterial3D and (raw as BaseMaterial3D).shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+			raw = _lit(raw as BaseMaterial3D)   # листва была «без света» — плоская; в общем мультяшном свете у кроны объём и тени
+		var src := _canon(raw)
 		var arr: Array = (mesh as ArrayMesh).surface_get_arrays(s)
 		var mat: Material
 		var amesh: Mesh = mesh
@@ -203,6 +206,8 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 			asurf = 0
 		else:
 			mat = _tint(Toon.material(src), tint, facade)
+			if wind:
+				mat = _wind_mat(mat)   # текстура деревьев повторяется (UV за 0..1) — в атлас не идёт, но ветер и свежая листва нужны
 			_non_atlas[mat] = true
 		var key := "%d_%d_%d_%d_%d" % [ck.x, ck.y, mat.get_instance_id() if mat else 0, shadow, int(small)]
 		if not groups.has(key):
@@ -211,6 +216,24 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 			groups[key] = st
 			gmeta[key] = [mat, shadow, small, ck]
 		(groups[key] as SurfaceTool).append_from(amesh, asurf, xf)
+
+var _litm := {}
+func _lit(b: BaseMaterial3D) -> BaseMaterial3D:
+	if not _litm.has(b):
+		var c: BaseMaterial3D = b.duplicate()
+		c.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+		_litm[b] = c
+	return _litm[b]
+
+var _wmats := {}
+func _wind_mat(m: Material) -> Material:
+	if not (m is ShaderMaterial):
+		return m
+	if not _wmats.has(m):
+		var w: ShaderMaterial = m.duplicate()
+		w.set_shader_parameter("wind", true)
+		_wmats[m] = w
+	return _wmats[m]
 
 var _bmats := {}
 ## Материал здания: та же текстура, но шейдер с окнами на глухих стенах.

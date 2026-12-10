@@ -27,6 +27,12 @@ func _ready() -> void:
 		(gi as GeometryInstance3D).material_override = hill_mat
 	if city.has_node("HQ"):
 		Toon.convert_tree(city.get_node("HQ"))   # госздания (tools/hq) не склеены — свой мультяшный материал
+		# тот же «фасадный» вид, что у склеенных домов: тень у земли, светлый верх, блики на стёклах
+		for mi in city.get_node("HQ").find_children("*", "MeshInstance3D", true, false):
+			for k in (mi as MeshInstance3D).mesh.get_surface_count():
+				var m := (mi as MeshInstance3D).get_active_material(k)
+				if m is ShaderMaterial:
+					(m as ShaderMaterial).set_shader_parameter("facade", true)
 	_add_outlines()
 	# физические предметы: урны, ящики, бочки, конусы, мячи
 	var props := PhysicsProps.new()
@@ -94,13 +100,13 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.82
+	env.ambient_light_energy = 0.88
 	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_color = Color(0.70, 0.74, 0.92)   # тени голубоватые, но не чёрно-синие
+	env.ambient_light_color = Color(0.72, 0.80, 0.98)   # тени голубоватые, но не чёрно-синие
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
 	# мягкое «плечо» тонмаппинга: белые стены и тротуары не выгорают в чистый белый
 	env.tonemap_mode = Environment.TONE_MAPPER_REINHARDT
-	env.tonemap_exposure = 1.12
+	env.tonemap_exposure = 1.15
 	env.tonemap_white = 2.6
 	env.glow_enabled = true
 	env.glow_intensity = 0.1
@@ -109,15 +115,15 @@ func _environment() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.14
-	env.adjustment_contrast = 1.03
+	env.adjustment_saturation = 1.2
+	env.adjustment_contrast = 1.06
 	env.adjustment_brightness = 1.0
 	# воздушная перспектива — дальние дома голубеют
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.70, 0.81, 0.95)
+	env.fog_light_color = Color(0.66, 0.82, 0.98)
 	env.fog_density = 1.0
-	env.fog_depth_begin = 120.0
+	env.fog_depth_begin = 150.0
 	env.fog_depth_end = 950.0
 	env.fog_depth_curve = 1.3
 	env.fog_sky_affect = 0.0
@@ -127,15 +133,15 @@ func _environment() -> void:
 	# солнце: тёплое, яркое, ~40° над горизонтом
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-40, -140, 0)
-	sun.light_energy = 0.85
-	sun.light_color = Color(1.0, 0.92, 0.80)
+	sun.rotation_degrees = Vector3(-46, -140, 0)
+	sun.light_energy = 0.95
+	sun.light_color = Color(1.0, 0.95, 0.86)   # свежее утреннее солнце, без оранжевого
 	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 1.0
-	sun.shadow_opacity = 0.85
+	sun.shadow_opacity = 0.78
 	# ПК: 4 каскада — у персонажа и рядом тени чёткие, вдали — дешёвые
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_split_1 = 0.06

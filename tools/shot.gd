@@ -59,7 +59,10 @@ func _go():
 		"34_brick": [Vector3(210, 2.5, 18), Vector3(236, 4, 42)],
 		"35_gov": [Vector3(210, 2.5, 66), Vector3(236, 4, 92)],
 	}
+	var pick: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray()
 	for k in views:
+		if not pick.is_empty() and not String(k).left(2) in pick:
+			continue
 		cam.look_at_from_position(views[k][0], views[k][1])
 		await _snap(k)
 	quit()
