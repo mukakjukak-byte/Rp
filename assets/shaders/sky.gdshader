@@ -2,14 +2,14 @@ shader_type sky;
 // Мультяшное небо: сочный градиент, облака в два тона с чёткой границей и тонкой обводкой,
 // солнце-диск с ореолом, два слоя гор-силуэтов на горизонте.
 
-uniform vec3 top_color : source_color = vec3(0.20, 0.47, 0.92);
-uniform vec3 mid_color : source_color = vec3(0.42, 0.71, 0.98);
-uniform vec3 horizon_color : source_color = vec3(0.84, 0.93, 1.0);
+uniform vec3 top_color : source_color = vec3(0.12, 0.38, 0.88);
+uniform vec3 mid_color : source_color = vec3(0.33, 0.64, 0.98);
+uniform vec3 horizon_color : source_color = vec3(0.80, 0.92, 1.0);
 uniform vec3 ground_color : source_color = vec3(0.62, 0.74, 0.80);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.95, 0.76);
 uniform float sun_size = 0.045;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap;
-uniform float cloud_cover = 0.54;
+uniform float cloud_cover = 0.68;   // редкие мелкие облачка; большие — картинки (sky_clouds.gd)
 uniform float cloud_speed = 0.004;
 uniform vec3 cloud_light : source_color = vec3(1.0, 1.0, 1.0);
 uniform vec3 cloud_shade : source_color = vec3(0.76, 0.82, 0.96);

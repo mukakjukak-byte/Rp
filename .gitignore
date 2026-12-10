@@ -4,3 +4,4 @@ build/
 export_credentials.cfg
 .import/
 apk/
+gallery/

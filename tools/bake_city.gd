@@ -4,8 +4,8 @@ extends SceneTree
 ## коллизии — в одно тело на квадрат. Тысячи объектов -> пара сотен вызовов отрисовки.
 ## Результат: scenes/city/city_baked.scn (его загружает игра).
 ## Запуск: godot --headless -s tools/bake_city.gd
-const SRC := "res://scenes/city/city.tscn"
-const OUT := "res://scenes/city/city_baked.scn"
+var SRC := OS.get_environment("MC_SRC") if OS.get_environment("MC_SRC") != "" else "res://scenes/city/city.tscn"
+var OUT := OS.get_environment("MC_OUT") if OS.get_environment("MC_OUT") != "" else "res://scenes/city/city_baked.scn"
 const CHUNK := 64.0   # кусок поменьше: телефон точнее отсекает невидимое и не попавшее в тени
 const SMALL_VIS := 105.0   # мелочь (машины, фонари, урны) дальше не рисуется
 const KEEP := ["Ground", "Spawn", "Hills"]
@@ -97,7 +97,14 @@ func _go() -> void:
 			var is_bld: bool = g.name == "Buildings" and inst.scene_file_path.contains("/carto_Cube_0") \
 				and not inst.scene_file_path.get_file().get_basename() in NO_WINDOWS
 			var is_tower: bool = g.name == "Buildings" and inst.scene_file_path.get_file().begins_with("neon_Cube")
-			if is_bld:
+			var rp := _repaint_rule(inst.scene_file_path.get_file().get_basename()) if g.name == "Buildings" else {}
+			if not rp.is_empty():
+				# паки с плоскими цветами: перекраска в общий мультяшный стиль (стёкла, окна, двери по росту)
+				var hp: Vector3 = (inst as Node3D).position
+				if rp.get("tint", false):
+					rp["tint_idx"] = absi(int(hp.x * 7.0) * 31 + int(hp.z * 7.0) * 17) % PALETTE.size()
+				_add_building(inst, groups, gmeta, false, rp)
+			elif is_bld:
 				_add_building(inst, groups, gmeta)
 			elif is_tower:
 				_add_building(inst, groups, gmeta, true)
@@ -157,16 +164,38 @@ func _go() -> void:
 		n_inst, n, _tex_entries, _sw_entries, _non_atlas.size(), bodies.size(), error_string(err)])
 	quit()
 
-## Пары (стены, отделка) для домов мегапака; первая — родные бело-красные.
+## Пары (стены, отделка) для перекрашиваемых домов: сочные мультяшные цвета, как у пака carto.
 const PALETTE := [
-	[Color(1, 1, 1), Color(0.86, 0.25, 0.17)],
-	[Color(1.0, 0.87, 0.64), Color(0.10, 0.58, 0.64)],
-	[Color(0.74, 0.95, 0.80), Color(0.24, 0.58, 0.34)],
-	[Color(0.70, 0.83, 1.0), Color(0.26, 0.42, 0.85)],
-	[Color(1.0, 0.78, 0.66), Color(0.60, 0.34, 0.22)],
-	[Color(0.85, 0.77, 1.0), Color(0.55, 0.32, 0.75)],
-	[Color(1.0, 0.93, 0.56), Color(0.95, 0.50, 0.15)],
+	[Color(1.0, 0.92, 0.76), Color(0.88, 0.30, 0.22)],    # сливочный + коралл
+	[Color(1.0, 0.84, 0.42), Color(0.10, 0.55, 0.60)],    # солнечный + бирюза
+	[Color(0.58, 0.85, 0.62), Color(0.16, 0.46, 0.30)],   # мятный + тёмно-зелёный
+	[Color(0.52, 0.73, 0.96), Color(0.17, 0.29, 0.64)],   # небесный + синий
+	[Color(1.0, 0.67, 0.47), Color(0.55, 0.27, 0.17)],    # персик + коричневый
+	[Color(0.77, 0.66, 0.96), Color(0.43, 0.25, 0.66)],   # сиреневый + фиолетовый
+	[Color(0.98, 0.58, 0.52), Color(0.99, 0.95, 0.86)],   # коралловый + белый
+	[Color(0.36, 0.76, 0.78), Color(0.99, 0.80, 0.32)],   # бирюзовый + жёлтый
 ]
+
+## Перекраска паков с плоскими цветами (см. tools/facade_probe.gd — цвета паков).
+##   glass — цвета стёкол (ключ: r,g,b по 16 уровней в hex), tint — стены в цвет палитры,
+##   door — у модели нет двери: рисуем дверь в рост человека посередине фасада.
+const REPAINT := {
+	"mega_": {"glass": ["cff"], "tint": true},
+	"urban_": {"glass": ["cef"]},
+	"simple_": {"glass": ["8ce"]},
+	"town_": {"glass": ["0ff", "44c", "9ee", "469", "999", "777"], "door": true},
+	"gr_Commercial_11": {"glass": ["acd", "dff", "546"], "door": true},
+	"gr_Commercial_6": {"glass": ["444", "000"], "door": true},
+	"gr_Commercial_7": {"glass": ["112", "000", "334"], "door": true},
+	"gr_Modern": {"glass": ["000", "455"], "door": true},
+	"gr_Residential": {"glass": ["229", "004", "fff", "dcc"], "door": true},
+	"icity_vetro": {"glass": ["588"], "door": true, "tint": true},
+}
+static func _repaint_rule(key: String) -> Dictionary:
+	for pre in REPAINT:
+		if key.begins_with(pre):
+			return (REPAINT[pre] as Dictionary).duplicate()
+	return {}
 var _tinted := {}
 func _tint(mat: Material, idx: int, facade := false) -> Material:
 	if (idx <= 0 and not facade) or not (mat is ShaderMaterial):
@@ -265,11 +294,13 @@ func _building_mat(m: Material) -> Material:
 ## большие) и размечаем их для шейдера: COLOR = (0.5+высота_окна/2, верх/64, этаж/4, (сдвиг+2)/4),
 ## UV2 = (вдоль стены, длина). Все части здания разбираются вместе: карнизы и пояски часто
 ## отдельные куски модели, а окна должны их обходить.
-func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := false) -> void:
+func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := false, rp: Dictionary = {}) -> void:
 	var wv := PackedVector3Array()   # все треугольники здания (мир), по 3 вершины
 	var wuv := PackedVector2Array()
 	var tmat := []                   # материал каждого треугольника
 	var tshadow := []
+	var tglass := []                 # перекраска: треугольник — стекло
+	var tq := []                     # перекраска: цвет треугольника (ключ)
 	var ck := Vector2i.ZERO
 	for m in inst.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
@@ -292,6 +323,32 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 			tmp_arr.resize(Mesh.ARRAY_MAX)
 			tmp_arr[Mesh.ARRAY_VERTEX] = v
 			tmp_arr[Mesh.ARRAY_TEX_UV] = uv.duplicate()
+			if not rp.is_empty():
+				# перекраска: каждый треугольник — плашка своего цвета; стёкла отмечаются
+				mat = _building_atlas_mat()
+				var tint: int = rp.get("tint_idx", -1)
+				for t in idx.size() / 3:
+					var c := _tri_color(src, uv, idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2])
+					var a := xf * v[idx[t * 3]]; var b := xf * v[idx[t * 3 + 1]]; var cc := xf * v[idx[t * 3 + 2]]
+					var nrm := (b - a).cross(cc - a).normalized()
+					var q := "%x%x%x" % [int(c.r * 15.99), int(c.g * 15.99), int(c.b * 15.99)]
+					var is_glass: bool = q in rp["glass"]
+					tq.append(q)
+					if OS.get_environment("BAKE_DEBUG") == String(inst.name) and t < 12:
+						print("tri ", q, " ", c, " -> ", _grade(_recolor(c, tint)), " tint ", tint, " tex ", (src as BaseMaterial3D).albedo_texture)
+					var sw: Vector2
+					if is_glass and absf(nrm.y) < 0.3:
+						sw = _swatch_uv(GLASS_SWATCH)
+						tglass.append(true)
+					else:
+						if is_glass:
+							c = Color(0.55, 0.62, 0.72)   # торцы и крыши стеклянных частей — серо-голубой металл
+						sw = _swatch_uv(_grade(_recolor(c, tint)))
+						tglass.append(false)
+					for k in 3:
+						wv.append([a, b, cc][k]); wuv.append(sw)
+					tmat.append(mat); tshadow.append(mi.cast_shadow)
+				continue
 			if not tower and _atlas_remap(src, tmp_arr, -1):
 				uv = tmp_arr[Mesh.ARRAY_TEX_UV]
 				mat = _building_atlas_mat()
@@ -301,7 +358,7 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 			for i in idx:
 				wv.append(xf * v[i]); wuv.append(uv[i])
 			for t in idx.size() / 3:
-				tmat.append(mat); tshadow.append(mi.cast_shadow)
+				tmat.append(mat); tshadow.append(mi.cast_shadow); tglass.append(false); tq.append("")
 	var tri := wv.size() / 3
 	var wn := PackedVector3Array(); wn.resize(wv.size())
 	var plane_key := []
@@ -316,7 +373,7 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 		var u0 := wuv[t * 3]; var u1 := wuv[t * 3 + 1]; var u2 := wuv[t * 3 + 2]
 		var uvarea := absf((u1 - u0).cross(u2 - u0)) * 0.5
 		var key := ""
-		if absf(n.y) < 0.15 and area > 1e-4 and uvarea / area < 1e-6:
+		if absf(n.y) < 0.15 and area > 1e-4 and uvarea / area < 1e-6 and not tglass[t]:
 			key = "%d_%d_%d" % [roundi(n.x * 20), roundi(n.z * 20), roundi(n.dot(a) / 0.05)]
 			if not fine.has(key):
 				fine[key] = [0.0, INF, -INF, n.dot(a), n]
@@ -415,6 +472,169 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 						pl[10] = ws
 		if pl.size() < 11:
 			pl.append(1.0)
+	# перекраска: стёкла — связные куски в одной плоскости; маленькие — окна, большие — витражи;
+	# стена, перед которой уже есть стёкла, нарисованных окон не получает
+	var gcomp := PackedInt32Array(); gcomp.resize(tri); gcomp.fill(-1)
+	var comps := []    # [a0, a1, y0, y1, касательная, нормаль, площадь, дверь]
+	var no_win := {}
+	var split_rect := {}
+	var door_plane := ""
+	var door_comp := -1
+	if not rp.is_empty():
+		var gkeys := {}
+		for t in tri:
+			if not tglass[t]:
+				continue
+			var n: Vector3 = wn[t * 3]
+			var gk := "%d_%d_%d" % [roundi(n.x * 20), roundi(n.z * 20), roundi(n.dot(wv[t * 3]) / 0.1)]
+			if not gkeys.has(gk): gkeys[gk] = []
+			gkeys[gk].append(t)
+		for gk in gkeys:
+			# связность по общим вершинам (округление 1 см)
+			var parent := {}
+			var vown := {}
+			var lst: Array = gkeys[gk]
+			for t in lst: parent[t] = t
+			var find := func(x):
+				while parent[x] != x:
+					parent[x] = parent[parent[x]]
+					x = parent[x]
+				return x
+			for t in lst:
+				for k in 3:
+					var q: Vector3 = wv[t * 3 + k]
+					var vk := Vector3i(roundi(q.x * 100), roundi(q.y * 100), roundi(q.z * 100))
+					if vown.has(vk):
+						var ra = find.call(vown[vk]); var rb = find.call(t)
+						if ra != rb: parent[ra] = rb
+					else:
+						vown[vk] = t
+			var byroot := {}
+			for t in lst:
+				var r = find.call(t)
+				if not byroot.has(r): byroot[r] = []
+				byroot[r].append(t)
+			for r in byroot:
+				var n: Vector3 = wn[(byroot[r][0] as int) * 3]
+				var tg := Vector3.UP.cross(n).normalized()
+				var cm := [INF, -INF, INF, -INF, tg, n, 0.0, false, n.dot(wv[(byroot[r][0] as int) * 3])]
+				for t in byroot[r]:
+					var a := wv[t * 3]; var b := wv[t * 3 + 1]; var c := wv[t * 3 + 2]
+					cm[6] += ((b - a).cross(c - a)).length() * 0.5
+					for q in [a, b, c]:
+						var al: float = q.dot(tg)
+						cm[0] = minf(cm[0], al); cm[1] = maxf(cm[1], al)
+						cm[2] = minf(cm[2], q.y); cm[3] = maxf(cm[3], q.y)
+					gcomp[t] = comps.size()
+				comps.append(cm)
+		for key in planes:
+			var pl: Array = planes[key]
+			var ga := 0.0
+			var rects := []   # рамки стёкол на этой стене (вдоль, высота)
+			var rarea := 0.0
+			for cm in comps:
+				var nd: float = (cm[5] as Vector3).dot(pl[6])
+				if absf(nd) < 0.9:
+					continue
+				var mid: float = (float(cm[0]) + float(cm[1])) * 0.5 * signf(nd)
+				if mid < pl[1] - 0.3 or mid > pl[2] + 0.3 or absf(float(cm[8]) * signf(nd) - float(pl[7])) > 1.5:
+					continue
+				ga += cm[6]
+				var c0: float = float(cm[0]) * signf(nd); var c1: float = float(cm[1]) * signf(nd)
+				var r := [minf(c0, c1) - 1.0, maxf(c0, c1) + 1.0, float(cm[2]) - 0.8, float(cm[3]) + 0.8]
+				rects.append(r)
+				rarea += (r[1] - r[0]) * (r[3] - r[2])
+			if ga > 1.5:
+				if rects.size() > 6 or rarea > 0.45 * (pl[2] - pl[1]) * (pl[4] - pl[3]):
+					no_win[key] = true      # у модели много своих окон — нарисованные не нужны
+				else:
+					# стекло занимает часть стены: стену режем, окна рисуются вокруг стёкол
+					split_rect[key] = rects
+		# дверь: самая большая стена фасада (локальный +Z модели) у земли
+		if rp.get("door", false):
+			var front: Vector3 = ((inst as Node3D).global_transform.basis.z).normalized()
+			# нормали у некоторых моделей смотрят внутрь, поэтому фасад — самая передняя по положению стена
+			var amax := 0.0
+			for key in planes:
+				var pl: Array = planes[key]
+				if absf((pl[6] as Vector3).dot(front)) > 0.9 and pl[3] < 0.6 and pl[2] - pl[1] > 2.6:
+					amax = maxf(amax, pl[0])
+			var best := 0.0
+			var bpos := -INF
+			for key in planes:
+				var pl: Array = planes[key]
+				var nf: float = (pl[6] as Vector3).dot(front)
+				if absf(nf) > 0.9 and pl[3] < 0.6 and pl[2] - pl[1] > 2.6 and pl[0] >= amax * 0.3:
+					var pos: float = float(pl[7]) * signf(nf)
+					if pos > bpos + 0.2 or (absf(pos - bpos) <= 0.2 and pl[0] > best):
+						bpos = pos; best = pl[0]; door_plane = key
+			var bestg := 0.0
+			var gpos := -INF
+			for i in comps.size():
+				var cm: Array = comps[i]
+				var nf: float = (cm[5] as Vector3).dot(front)
+				if absf(nf) > 0.9 and cm[2] < 0.9 and cm[1] - cm[0] > 2.4 and cm[3] - cm[2] > 2.6:
+					var pos: float = float(cm[8]) * signf(nf)
+					if pos > gpos + 0.2 or (absf(pos - gpos) <= 0.2 and cm[6] > bestg):
+						gpos = pos; bestg = cm[6]; door_comp = i
+			if door_comp >= 0 and door_plane != "" and gpos < bpos - 0.5:
+				door_comp = -1       # витраж глубже стены — дверь на стене
+			if OS.get_environment("BAKE_DEBUG") == String(inst.name):
+				print("front ", front, " door_plane ", door_plane, " best ", best, " comp ", door_comp, " ", bestg)
+				for key in planes:
+					print("  plane ", key, " d ", planes[key][7], " n ", planes[key][6], " area ", planes[key][0], " y ", planes[key][3], "..", planes[key][4], " al ", planes[key][1], "..", planes[key][2])
+			if door_comp >= 0 and (door_plane == "" or gpos > bpos - 0.5) and bestg > best * 0.3:
+				door_plane = ""          # фасад стеклянный — дверь в витраже
+			else:
+				door_comp = -1
+	# кривые стены (круглые башни из узких граней): основной цвет стен, высокие треугольники вдали от стёкол
+	var free := {}
+	if not rp.is_empty():
+		var qa := {}
+		for t in tri:
+			if not tglass[t] and absf(wn[t * 3].y) < 0.15:
+				var a := wv[t * 3]; var b := wv[t * 3 + 1]; var c := wv[t * 3 + 2]
+				qa[tq[t]] = qa.get(tq[t], 0.0) + ((b - a).cross(c - a)).length() * 0.5
+		var tot := 0.0
+		for q in qa:
+			tot += qa[q]
+		var wall_qs := []
+		for q in qa:
+			if qa[q] > tot * 0.25:
+				wall_qs.append(q)
+		for t in tri:
+			if tglass[t] or not (tq[t] in wall_qs) or absf(wn[t * 3].y) > 0.15:
+				continue
+			var key: String = plane_key[t]
+			if key != "":
+				var pl: Array = planes[key]
+				if pl[0] > 6.0 and pl[4] - pl[3] > 2.5 and pl[2] - pl[1] > 2.0:
+					continue
+			var a := wv[t * 3]; var b := wv[t * 3 + 1]; var c := wv[t * 3 + 2]
+			var y0 := minf(a.y, minf(b.y, c.y)); var y1 := maxf(a.y, maxf(b.y, c.y))
+			if y1 - y0 < 2.6:
+				continue
+			# режем на полосы по этажу: окна только в полосах вдали от стёкол модели
+			var bands := []
+			var yb := floorf(y0 / 3.1) * 3.1
+			while yb < y1:
+				var pc := _clip(_clip([a, b, c], Vector3.ZERO, false, yb, false), Vector3.ZERO, false, yb + 3.1, true)
+				if pc.size() >= 3:
+					var ctr := Vector3.ZERO
+					for q in pc:
+						ctr += q
+					ctr /= pc.size()
+					var near_glass := false
+					for cm in comps:
+						var tg: Vector3 = cm[4]
+						var al := ctr.dot(tg)
+						if absf((cm[5] as Vector3).dot(wn[t * 3])) > 0.5 and al > cm[0] - 1.2 and al < cm[1] + 1.2 \
+								and ctr.y > cm[2] - 1.0 and ctr.y < cm[3] + 1.0 and absf((cm[5] as Vector3).dot(ctr) - cm[8]) < 2.0:
+							near_glass = true
+							break
+					bands.append([pc, not near_glass])
+				yb += 3.1
+			free[t] = [y1, bands]
 	# вывод: по куску сетки на материал
 	var outs := {}
 	for t in tri:
@@ -426,14 +646,40 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 		var pl: Array = planes[key] if key != "" else []
 		var ok: bool = key != "" and pl[0] > 6.0 and pl[4] - pl[3] > 2.5 and pl[2] - pl[1] > 2.0
 		var glass: bool = tower and absf(wn[t * 3].y) < 0.15
+		var gi: int = gcomp[t] if not rp.is_empty() else -1
+		if free.has(t):
+			var fr: Array = free[t]
+			for bd in fr[1]:
+				var pg: Array = bd[0]
+				var colr := Color(0.0, float(fr[0]) / 64.0, 3.1 / 4.0, (0.0 + 2.0) / 4.0) if bd[1] else Color(0, 0, 0, 1)
+				for k in range(1, pg.size() - 1):
+					for q in [pg[0], pg[k], pg[k + 1]]:
+						o[0].append(q); o[1].append(wn[t * 3]); o[2].append(wuv[t * 3]); o[3].append(Vector2.ZERO)
+						o[4].append(colr)
+			continue
+		if gi < 0 and ok and split_rect.has(key) and not tower:
+			_emit_split(o, [wv[t * 3], wv[t * 3 + 1], wv[t * 3 + 2]], wn[t * 3], wuv[t * 3], pl, split_rect[key], key == door_plane)
+			continue
 		for k in 3:
 			var i := t * 3 + k
 			o[0].append(wv[i]); o[1].append(wn[i]); o[2].append(wuv[i])
-			if glass:
+			if gi >= 0:
+				# стекло: окно (0.1) или витраж (0.4); UV2 = (от левого края, ширина; < 0 — дверь посередине)
+				var cm: Array = comps[gi]
+				var big: bool = cm[3] - cm[2] > 3.6 or cm[1] - cm[0] > 3.6
+				var w: float = cm[1] - cm[0]
+				o[3].append(Vector2(wv[i].dot(cm[4]) - cm[0], -w if gi == door_comp else w))
+				o[4].append(Color(0.4 if big else 0.1, cm[2] / 64.0, cm[3] / 64.0, 1.0))
+			elif not rp.is_empty() and ok and no_win.has(key):
+				# стена без нарисованных окон (у модели свои); 0.47 — с дверью
+				var len: float = pl[2] - pl[1]
+				o[3].append(Vector2(wv[i].dot(pl[5]) - pl[1], -len if key == door_plane else len))
+				o[4].append(Color(0.47 if key == door_plane else 0.0, 0.0, 0.0, 1.0))
+			elif glass:
 				o[3].append(Vector2.ZERO)
 				o[4].append(Color(0.25, 0, 0, 1))
 			elif ok and not tower:
-				o[3].append(Vector2(wv[i].dot(pl[5]) - pl[1], pl[2] - pl[1]))
+				o[3].append(Vector2(wv[i].dot(pl[5]) - pl[1], (pl[1] - pl[2]) if key == door_plane else (pl[2] - pl[1])))
 				o[4].append(Color(0.5 + 0.5 * pl[10], pl[4] / 64.0, pl[8] / 4.0, (pl[9] + 2.0) / 4.0))
 			else:
 				o[3].append(Vector2.ZERO)
@@ -453,6 +699,56 @@ func _add_building(inst: Node, groups: Dictionary, gmeta: Dictionary, tower := f
 			groups[key] = st
 			gmeta[key] = [mat, o[5], false, ck]
 		(groups[key] as SurfaceTool).append_from(am, 0, Transform3D.IDENTITY)
+
+## Стена с частью стекла: треугольник режется прямоугольником стёкол r = [a0, a1, y0, y1];
+## снаружи — нарисованные окна, внутри — гладкая стена (у модели там свои стёкла).
+func _emit_split(o: Array, tri3: Array, n: Vector3, uv: Vector2, pl: Array, rects: Array, door: bool) -> void:
+	var tg: Vector3 = pl[5]
+	var pieces := [[tri3, true]]   # [полигон, с окнами]
+	for r in rects:
+		var nxt := []
+		for pc in pieces:
+			if not pc[1]:
+				nxt.append(pc)
+				continue
+			var poly: Array = pc[0]
+			nxt.append([_clip(poly, tg, true, r[0], true), true])
+			nxt.append([_clip(poly, tg, true, r[1], false), true])
+			var mid := _clip(_clip(poly, tg, true, r[0], false), tg, true, r[1], true)
+			nxt.append([_clip(mid, tg, false, r[2], true), true])
+			nxt.append([_clip(mid, tg, false, r[3], false), true])
+			nxt.append([_clip(_clip(mid, tg, false, r[2], false), tg, false, r[3], true), false])
+		pieces = []
+		for pc in nxt:
+			if (pc[0] as Array).size() >= 3:
+				pieces.append(pc)
+	var len: float = pl[2] - pl[1]
+	for pc in pieces:
+		var pg: Array = pc[0]
+		var col := Color(0.5 + 0.5 * pl[10], pl[4] / 64.0, pl[8] / 4.0, (pl[9] + 2.0) / 4.0) if pc[1] \
+			else Color(0.47 if door else 0.0, 0.0, 0.0, 1.0)
+		for k in range(1, pg.size() - 1):
+			for q in [pg[0], pg[k], pg[k + 1]]:
+				o[0].append(q); o[1].append(n); o[2].append(uv)
+				o[3].append(Vector2((q as Vector3).dot(tg) - pl[1], -len if door else len))
+				o[4].append(col)
+
+## Отсечение выпуклого многоугольника: оставить часть, где координата (вдоль tg или высота) < v (less) или > v.
+static func _clip(poly: Array, tg: Vector3, along: bool, v: float, less: bool) -> Array:
+	var out := []
+	var m := poly.size()
+	for i in m:
+		var a: Vector3 = poly[i]
+		var b: Vector3 = poly[(i + 1) % m]
+		var fa := (a.dot(tg) if along else a.y) - v
+		var fb := (b.dot(tg) if along else b.y) - v
+		if less:
+			fa = -fa; fb = -fb
+		if fa >= 0.0:
+			out.append(a)
+		if (fa >= 0.0) != (fb >= 0.0):
+			out.append(a.lerp(b, fa / (fa - fb)))
+	return out
 
 var _mats := {}
 ## Одинаковые материалы (та же текстура, цвет, прозрачность) -> один объект, чтобы склеивать больше.
@@ -507,7 +803,7 @@ static func _grade(c: Color) -> Color:
 
 ## То же, что recolor в toon.gdshaderinc: белые стены -> стены, красная отделка -> отделка.
 static func _recolor(c: Color, tint: int) -> Color:
-	if tint <= 0:
+	if tint < 0:
 		return c
 	var wall: Color = PALETTE[tint][0]
 	var trim: Color = PALETTE[tint][1]
@@ -554,6 +850,33 @@ func _atlas_remap(src: Material, arr: Array, tint: int) -> bool:
 		uv[i] = rect.position + Vector2(clampf(uv[i].x, 0, 1), clampf(uv[i].y, 0, 1)) * rect.size
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	return true
+
+const GLASS_SWATCH := Color(0.30, 0.60, 0.88)
+var _img_cache := {}
+## Цвет треугольника: текстура в центре треугольника (паки с палитрой) или цвет материала.
+func _tri_color(src: Material, uv: PackedVector2Array, i0: int, i1: int, i2: int) -> Color:
+	var b := src as BaseMaterial3D
+	if b == null:
+		return Color(0.8, 0.8, 0.8)
+	var col := b.albedo_color
+	if b.albedo_texture and not uv.is_empty():
+		if not _img_cache.has(b.albedo_texture):
+			var im := b.albedo_texture.get_image().duplicate()
+			if im.is_compressed():
+				im.decompress()
+			_img_cache[b.albedo_texture] = im
+		var img: Image = _img_cache[b.albedo_texture]
+		var q := (uv[i0] + uv[i1] + uv[i2]) / 3.0
+		var px := clampi(int(fposmod(q.x, 1.0) * img.get_width()), 0, img.get_width() - 1)
+		var py := clampi(int(fposmod(q.y, 1.0) * img.get_height()), 0, img.get_height() - 1)
+		col = img.get_pixel(px, py) * col
+	return col
+
+func _swatch_uv(c: Color) -> Vector2:
+	var key := "s|" + c.to_html(false)
+	if not _entries.has(key):
+		_entries[key] = _add_swatch(c)
+	return _entries[key]
 
 func _add_swatch(c: Color) -> Vector2:
 	var per_row := ATLAS_W / SW

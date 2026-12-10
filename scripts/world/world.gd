@@ -19,7 +19,8 @@ var _q_warmup := 4.0
 func _ready() -> void:
 	GameInput.setup_actions()
 	_environment()
-	var city: Node3D = load(CITY).instantiate()
+	var city_path := OS.get_environment("MC_CITY")   # для инструментов (галерея зданий); в игре пусто
+	var city: Node3D = load(city_path if city_path != "" else CITY).instantiate()
 	add_child(city)
 	# холмы — та же трава, что и на земле, светлее к вершине
 	var hill_mat := CityGround.ground_material(load("res://assets/textures/grass.png"))
@@ -37,6 +38,9 @@ func _ready() -> void:
 				if m is ShaderMaterial:
 					(m as ShaderMaterial).set_shader_parameter("facade", true)
 	_add_outlines()
+	var clouds := SkyClouds.new()
+	clouds.name = "SkyClouds"
+	add_child(clouds)
 	# физические предметы: урны, ящики, бочки, конусы, мячи
 	var props := PhysicsProps.new()
 	props.name = "PhysicsProps"
