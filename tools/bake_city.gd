@@ -60,11 +60,21 @@ func _go() -> void:
 	hq_node.name = "HQ"
 	out.add_child(hq_node)
 	var holes: Array[Rect2] = []
+	var drive := Node3D.new()   # точки машин, в которые можно сесть (их создаёт world.gd из assets/vehicles)
+	drive.name = "Drive"
+	out.add_child(drive)
 	for g in src.get_children():
 		if g.name in KEEP:
 			continue
 		for inst in g.get_children():
 			n_inst += 1
+			if g.name == "DriveCars":
+				var mk := Marker3D.new()
+				mk.name = "Car%d" % drive.get_child_count()
+				mk.transform = (inst as Node3D).transform
+				mk.set_meta("car", inst.scene_file_path.get_file().get_basename())
+				drive.add_child(mk)
+				continue
 			if inst.scene_file_path.get_file().get_basename() in HQ:
 				# большие госздания не склеиваются: своя текстура 2048 (в атласе было бы 512) и дыра в земле над спуском
 				var hq_inst: Node3D = inst.duplicate()

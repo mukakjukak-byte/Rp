@@ -8,6 +8,12 @@ static var jump_requested := false
 static var run_toggle := false           # кнопка «Бег» на телефоне
 static var wave_requested := false
 static var dance_requested := false
+# машина
+static var interact_requested := false   # сесть / выйти (F, кнопка «Сесть»/«Выйти»)
+static var handbrake := false            # кнопка «Ручник» удерживается
+static var horn_requested := false
+static var in_car := false               # сейчас за рулём (меняет кнопки на экране)
+static var near_car := false             # рядом машина — показать кнопку «Сесть»
 
 static func consume_look() -> Vector2:
 	var d := look_delta
@@ -19,6 +25,7 @@ static func setup_actions() -> void:
 		"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 		"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 		"jump": [KEY_SPACE], "run": [KEY_SHIFT], "wave": [KEY_G], "dance": [KEY_H],
+		"interact": [KEY_F], "horn": [KEY_Q],
 	}
 	for action in map:
 		if InputMap.has_action(action):

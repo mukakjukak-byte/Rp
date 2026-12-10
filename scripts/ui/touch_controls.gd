@@ -30,18 +30,37 @@ static func safe_insets(vp: Viewport) -> Vector2:
 	var right := maxf(0.0, win.x - float(safe.end.x)) * k
 	return Vector2(minf(left, 120.0), minf(right, 120.0))
 
+var _mode := ""
+
+func _process(_d: float) -> void:
+	var m := "car" if GameInput.in_car else ("near" if GameInput.near_car else "foot")
+	if m != _mode:
+		_mode = m
+		_layout()
+
 func _layout() -> void:
 	var s := get_viewport_rect().size
 	var inset := safe_insets(get_viewport())
 	_joy_center = Vector2(190 + inset.x, s.y - 190)
 	if _joy_finger < 0:
 		_joy_pos = _joy_center
+	if GameInput.in_car:
+		# за рулём: ручник большой под большим пальцем, сигнал и выход выше
+		_buttons = {
+			"hand": {"pos": Vector2(s.x - 140 - inset.y, s.y - 150), "r": 72.0, "label": "Ручник"},
+			"horn": {"pos": Vector2(s.x - 300 - inset.y, s.y - 105), "r": 54.0, "label": "Сигнал"},
+			"exit": {"pos": Vector2(s.x - 120 - inset.y, s.y - 330), "r": 52.0, "label": "Выйти"},
+		}
+		queue_redraw()
+		return
 	_buttons = {
 		"jump": {"pos": Vector2(s.x - 140 - inset.y, s.y - 150), "r": 72.0, "label": "Прыжок"},
 		"run": {"pos": Vector2(s.x - 300 - inset.y, s.y - 105), "r": 54.0, "label": "Бег"},
 		"wave": {"pos": Vector2(s.x - 120 - inset.y, s.y - 330), "r": 48.0, "label": "Привет"},
 		"dance": {"pos": Vector2(s.x - 240 - inset.y, s.y - 290), "r": 48.0, "label": "Танец"},
 	}
+	if GameInput.near_car:
+		_buttons["car"] = {"pos": Vector2(s.x - 330 - inset.y, s.y - 250), "r": 60.0, "label": "Сесть"}
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -85,6 +104,8 @@ func _touch_up(i: int) -> void:
 		_layout()
 	_look_fingers.erase(i)
 	if _button_fingers.has(i):
+		if _button_fingers[i] == "hand":
+			GameInput.handbrake = false
 		_button_fingers.erase(i)
 		queue_redraw()
 
@@ -94,6 +115,9 @@ func _press(name: String) -> void:
 		"run": GameInput.run_toggle = not GameInput.run_toggle
 		"wave": GameInput.wave_requested = true
 		"dance": GameInput.dance_requested = true
+		"car", "exit": GameInput.interact_requested = true
+		"hand": GameInput.handbrake = true
+		"horn": GameInput.horn_requested = true
 
 func _update_joy() -> void:
 	var d := _joy_pos - _joy_center
@@ -115,6 +139,8 @@ func _draw() -> void:
 		var b: Dictionary = _buttons[name]
 		var active: bool = name in _button_fingers.values() or (name == "run" and GameInput.run_toggle)
 		var col := Color(1.0, 0.78, 0.25, 0.75) if active else Color(1, 1, 1, 0.22)
+		if name == "car" and not active:
+			col = Color(0.35, 0.85, 0.45, 0.6)   # «Сесть» — заметная зелёная
 		draw_circle(b.pos, b.r, col)
 		draw_arc(b.pos, b.r, 0, TAU, 40, Color(1, 1, 1, 0.6), 3.0, true)
 		var fs := 22 if b.r > 60 else 18

@@ -198,6 +198,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 162, 0.2, 152)
 
 [node name="Lamps" type="Node3D" parent="."]
 
+[node name="DriveCars" type="Node3D" parent="."]
+
 [node name="Vehicles" type="Node3D" parent="."]
 
 [node name="Hills" type="Node3D" parent="."]
@@ -1030,7 +1032,7 @@ transform = Transform3D(0.00000, 0, -8.91000, 0, 0.32000, 0, 12.46000, 0, 0.0000
 [node name="steps_54" parent="Props" instance=ExtResource("143")]
 transform = Transform3D(0.00000, 0, -1.00000, 0, 1.00000, 0, 4.00000, 0, 0.00000, 24.40, 0.00, 89.34)
 
-[node name="cars_Ford_1" parent="Vehicles" instance=ExtResource("6")]
+[node name="cars_Ford_1" parent="DriveCars" instance=ExtResource("6")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 36.81, 0.00, 84.84)
 
 [node name="cars_Land_Rover_1" parent="Vehicles" instance=ExtResource("8")]
@@ -2671,7 +2673,7 @@ transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.000
 [node name="cars_Land_Rover_001_1" parent="Vehicles" instance=ExtResource("9")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 38.45, 0.00, 229.74)
 
-[node name="cars_Ferrari_1" parent="Vehicles" instance=ExtResource("4")]
+[node name="cars_Ferrari_1" parent="DriveCars" instance=ExtResource("4")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 44.25, 0.00, 229.74)
 
 [node name="cars_Sterrato_001_1" parent="Vehicles" instance=ExtResource("13")]
@@ -2689,7 +2691,7 @@ transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000
 [node name="cars_Ferrari_001_1" parent="Vehicles" instance=ExtResource("5")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 44.25, 0.00, 238.95)
 
-[node name="cars_Sterrato_2" parent="Vehicles" instance=ExtResource("12")]
+[node name="cars_Sterrato_2" parent="DriveCars" instance=ExtResource("12")]
 transform = Transform3D(1.00000, 0, -0.00000, 0, 1.00000, 0, 0.00000, 0, 1.00000, 50.05, 0.00, 238.95)
 
 [node name="billboard_3_1" parent="Props" instance=ExtResource("130")]
@@ -3034,7 +3036,7 @@ transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.000
 [node name="cars_Zenvo_1" parent="Vehicles" instance=ExtResource("14")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 233.45, 0.00, 230.84)
 
-[node name="cars_Mercedes_2" parent="Vehicles" instance=ExtResource("10")]
+[node name="cars_Mercedes_2" parent="DriveCars" instance=ExtResource("10")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 239.25, 0.00, 230.84)
 
 [node name="cars_Ford_2" parent="Vehicles" instance=ExtResource("6")]
@@ -3346,7 +3348,7 @@ transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000
 [node name="Cube_043_22" parent="Props" instance=ExtResource("42")]
 transform = Transform3D(1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, 1.00000, 249.20, 2.48, 279.50)
 
-[node name="cars_Artura_001_2" parent="Vehicles" instance=ExtResource("3")]
+[node name="cars_Artura_001_2" parent="DriveCars" instance=ExtResource("3")]
 transform = Transform3D(-0.00000, 0, -1.00000, 0, 1.00000, 0, 1.00000, 0, -0.00000, 226.00, 0.00, 291.00)
 
 [node name="cars_Ferrari_2" parent="Vehicles" instance=ExtResource("4")]
@@ -3985,7 +3987,7 @@ transform = Transform3D(0.57547, 0, -0.55573, 0, 0.80000, 0, 0.55573, 0, 0.57547
 [node name="cars_Land_Rover_3" parent="Vehicles" instance=ExtResource("8")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 81.50, 0.00, 15.30)
 
-[node name="cars_Artura_3" parent="Vehicles" instance=ExtResource("2")]
+[node name="cars_Artura_3" parent="DriveCars" instance=ExtResource("2")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 105.50, 0.00, 15.30)
 
 [node name="Cube_041_1" parent="Props" instance=ExtResource("40")]
@@ -4069,7 +4071,7 @@ transform = Transform3D(-0.35070, 0, -0.71904, 0, 0.80000, 0, 0.71904, 0, -0.350
 [node name="cars_Sterrato_001_3" parent="Vehicles" instance=ExtResource("13")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 219.50, 0.00, 15.30)
 
-[node name="cars_Zenvo_001_3" parent="Vehicles" instance=ExtResource("15")]
+[node name="cars_Zenvo_001_3" parent="DriveCars" instance=ExtResource("15")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 243.50, 0.00, 15.30)
 
 [node name="hydrant_3" parent="Props" instance=ExtResource("136")]
@@ -4174,7 +4176,7 @@ transform = Transform3D(0.58508, 0, 0.54560, 0, 0.80000, 0, -0.54560, 0, 0.58508
 [node name="veg_tree_80" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.13892, 0, 0.78785, 0, 0.80000, 0, -0.78785, 0, -0.13892, 147.00, 0.00, 71.00)
 
-[node name="cars_Artura_001_3" parent="Vehicles" instance=ExtResource("3")]
+[node name="cars_Artura_001_3" parent="DriveCars" instance=ExtResource("3")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 123.50, 0.00, 63.30)
 
 [node name="cars_Ferrari_4" parent="Vehicles" instance=ExtResource("4")]
@@ -4258,7 +4260,7 @@ transform = Transform3D(0.69970, 0, -0.38785, 0, 0.80000, 0, 0.38785, 0, 0.69970
 [node name="veg_tree_89" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.70636, 0, 0.37558, 0, 0.80000, 0, -0.37558, 0, 0.70636, 291.00, 0.00, 71.00)
 
-[node name="cars_Artura_4" parent="Vehicles" instance=ExtResource("2")]
+[node name="cars_Artura_4" parent="DriveCars" instance=ExtResource("2")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 273.50, 0.00, 63.30)
 
 [node name="cars_Sterrato_4" parent="Vehicles" instance=ExtResource("12")]
@@ -4342,7 +4344,7 @@ transform = Transform3D(-0.68573, 0, -0.41203, 0, 0.80000, 0, 0.41203, 0, -0.685
 [node name="veg_tree_98" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.02792, 0, -0.79951, 0, 0.80000, 0, 0.79951, 0, -0.02792, 147.00, 0.00, 119.00)
 
-[node name="cars_Zenvo_001_5" parent="Vehicles" instance=ExtResource("15")]
+[node name="cars_Zenvo_001_5" parent="DriveCars" instance=ExtResource("15")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 123.50, 0.00, 111.30)
 
 [node name="cars_Mercedes_4" parent="Vehicles" instance=ExtResource("10")]
@@ -4426,7 +4428,7 @@ transform = Transform3D(-0.60377, 0, 0.52485, 0, 0.80000, 0, -0.52485, 0, -0.603
 [node name="veg_tree_107" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.76901, 0, -0.22051, 0, 0.80000, 0, 0.22051, 0, -0.76901, 291.00, 0.00, 119.00)
 
-[node name="cars_Land_Rover_001_5" parent="Vehicles" instance=ExtResource("9")]
+[node name="cars_Land_Rover_001_5" parent="DriveCars" instance=ExtResource("9")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 273.50, 0.00, 111.30)
 
 [node name="cars_Artura_001_4" parent="Vehicles" instance=ExtResource("3")]
@@ -4519,7 +4521,7 @@ transform = Transform3D(-0.71676, 0, -0.50188, 0, 0.87500, 0, 0.50188, 0, -0.716
 [node name="veg_tree_113" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.72541, 0, -0.48929, 0, 0.87500, 0, 0.48929, 0, -0.72541, 141.00, 0.00, 167.00)
 
-[node name="cars_Ferrari_001_5" parent="Vehicles" instance=ExtResource("5")]
+[node name="cars_Ferrari_001_5" parent="DriveCars" instance=ExtResource("5")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 123.50, 0.00, 159.30)
 
 [node name="cars_Artura_5" parent="Vehicles" instance=ExtResource("2")]
@@ -4552,7 +4554,7 @@ transform = Transform3D(-0.85892, 0, -0.16696, 0, 0.87500, 0, 0.16696, 0, -0.858
 [node name="veg_tree_115" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.86171, 0, -0.15194, 0, 0.87500, 0, 0.15194, 0, -0.86171, 189.00, 0.00, 167.00)
 
-[node name="cars_Mercedes_001_5" parent="Vehicles" instance=ExtResource("11")]
+[node name="cars_Mercedes_001_5" parent="DriveCars" instance=ExtResource("11")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 177.50, 0.00, 159.30)
 
 [node name="cars_Ford_001_6" parent="Vehicles" instance=ExtResource("7")]
@@ -4612,7 +4614,7 @@ transform = Transform3D(-0.69881, 0, 0.52659, 0, 0.87500, 0, -0.52659, 0, -0.698
 [node name="veg_tree_119" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.68951, 0, 0.53870, 0, 0.87500, 0, -0.53870, 0, -0.68951, 285.00, 0.00, 167.00)
 
-[node name="cars_Zenvo_5" parent="Vehicles" instance=ExtResource("14")]
+[node name="cars_Zenvo_5" parent="DriveCars" instance=ExtResource("14")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 273.50, 0.00, 159.30)
 
 [node name="cars_Zenvo_001_6" parent="Vehicles" instance=ExtResource("15")]
@@ -4696,7 +4698,7 @@ transform = Transform3D(-0.79404, 0, -0.09750, 0, 0.80000, 0, 0.09750, 0, -0.794
 [node name="veg_tree_128" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.35070, 0, -0.71904, 0, 0.80000, 0, 0.71904, 0, -0.35070, 147.00, 0.00, 215.00)
 
-[node name="cars_Ford_001_7" parent="Vehicles" instance=ExtResource("7")]
+[node name="cars_Ford_001_7" parent="DriveCars" instance=ExtResource("7")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 123.50, 0.00, 207.30)
 
 [node name="cars_Land_Rover_001_6" parent="Vehicles" instance=ExtResource("9")]
@@ -4780,7 +4782,7 @@ transform = Transform3D(-0.33809, 0, 0.72505, 0, 0.80000, 0, -0.72505, 0, -0.338
 [node name="veg_tree_137" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.79221, 0, 0.11134, 0, 0.80000, 0, -0.11134, 0, -0.79221, 291.00, 0.00, 215.00)
 
-[node name="cars_Land_Rover_8" parent="Vehicles" instance=ExtResource("8")]
+[node name="cars_Land_Rover_8" parent="DriveCars" instance=ExtResource("8")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 273.50, 0.00, 207.30)
 
 [node name="cars_Ferrari_001_6" parent="Vehicles" instance=ExtResource("5")]
@@ -4864,7 +4866,7 @@ transform = Transform3D(0.79696, 0, -0.06972, 0, 0.80000, 0, 0.06972, 0, 0.79696
 [node name="veg_tree_146" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.49253, 0, 0.63041, 0, 0.80000, 0, -0.63041, 0, 0.49253, 147.00, 0.00, 263.00)
 
-[node name="cars_Zenvo_6" parent="Vehicles" instance=ExtResource("14")]
+[node name="cars_Zenvo_6" parent="DriveCars" instance=ExtResource("14")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 135.50, 0.00, 255.30)
 
 [node name="cars_Zenvo_001_8" parent="Vehicles" instance=ExtResource("15")]
@@ -4948,7 +4950,7 @@ transform = Transform3D(0.17996, 0, -0.77950, 0, 0.80000, 0, 0.77950, 0, 0.17996
 [node name="veg_tree_155" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.75175, 0, -0.27362, 0, 0.80000, 0, 0.27362, 0, 0.75175, 291.00, 0.00, 263.00)
 
-[node name="cars_Ford_001_8" parent="Vehicles" instance=ExtResource("7")]
+[node name="cars_Ford_001_8" parent="DriveCars" instance=ExtResource("7")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 285.50, 0.00, 255.30)
 
 [node name="cars_Land_Rover_001_8" parent="Vehicles" instance=ExtResource("9")]
@@ -5032,7 +5034,7 @@ transform = Transform3D(-0.76504, 0, 0.23390, 0, 0.80000, 0, -0.23390, 0, -0.765
 [node name="veg_tree_164" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.61284, 0, -0.51423, 0, 0.80000, 0, 0.51423, 0, -0.61284, 147.00, 0.00, 311.00)
 
-[node name="cars_Land_Rover_10" parent="Vehicles" instance=ExtResource("8")]
+[node name="cars_Land_Rover_10" parent="DriveCars" instance=ExtResource("8")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 135.50, 0.00, 303.30)
 
 [node name="cars_Ferrari_001_7" parent="Vehicles" instance=ExtResource("5")]
@@ -5116,7 +5118,7 @@ transform = Transform3D(-0.01396, 0, 0.79988, 0, 0.80000, 0, -0.79988, 0, -0.013
 [node name="veg_tree_173" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.67844, 0, 0.42394, 0, 0.80000, 0, -0.42394, 0, -0.67844, 291.00, 0.00, 311.00)
 
-[node name="cars_Sterrato_001_8" parent="Vehicles" instance=ExtResource("13")]
+[node name="cars_Sterrato_001_8" parent="DriveCars" instance=ExtResource("13")]
 transform = Transform3D(0.00000, 0, 1.00000, 0, 1.00000, 0, -1.00000, 0, 0.00000, 285.50, 0.00, 303.30)
 
 [node name="cars_Zenvo_7" parent="Vehicles" instance=ExtResource("14")]
@@ -5200,7 +5202,7 @@ transform = Transform3D(0.17996, 0, 0.77950, 0, 0.80000, 0, -0.77950, 0, 0.17996
 [node name="veg_tree_182" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.49253, 0, -0.63041, 0, 0.80000, 0, 0.63041, 0, 0.49253, 23.00, 0.00, 147.00)
 
-[node name="cars_Mercedes_001_8" parent="Vehicles" instance=ExtResource("11")]
+[node name="cars_Mercedes_001_8" parent="DriveCars" instance=ExtResource("11")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 15.30, 0.00, 135.00)
 
 [node name="cars_Ford_001_9" parent="Vehicles" instance=ExtResource("7")]
@@ -5281,7 +5283,7 @@ transform = Transform3D(-0.60377, 0, -0.52485, 0, 0.80000, 0, 0.52485, 0, -0.603
 [node name="veg_tree_191" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.02792, 0, 0.79951, 0, 0.80000, 0, -0.79951, 0, -0.02792, 23.00, 0.00, 291.00)
 
-[node name="cars_Ford_9" parent="Vehicles" instance=ExtResource("6")]
+[node name="cars_Ford_9" parent="DriveCars" instance=ExtResource("6")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 15.30, 0.00, 285.00)
 
 [node name="cars_Land_Rover_11" parent="Vehicles" instance=ExtResource("8")]
@@ -5362,7 +5364,7 @@ transform = Transform3D(0.48145, 0, 0.63891, 0, 0.80000, 0, -0.63891, 0, 0.48145
 [node name="veg_tree_200" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.19354, 0, -0.77624, 0, 0.80000, 0, 0.77624, 0, 0.19354, 71.00, 0.00, 147.00)
 
-[node name="cars_Ferrari_11" parent="Vehicles" instance=ExtResource("4")]
+[node name="cars_Ferrari_11" parent="DriveCars" instance=ExtResource("4")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 63.30, 0.00, 135.00)
 
 [node name="cars_Sterrato_001_9" parent="Vehicles" instance=ExtResource("13")]
@@ -5443,7 +5445,7 @@ transform = Transform3D(-0.76504, 0, -0.23390, 0, 0.80000, 0, 0.23390, 0, -0.765
 [node name="veg_tree_209" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.29969, 0, 0.74175, 0, 0.80000, 0, -0.74175, 0, 0.29969, 71.00, 0.00, 291.00)
 
-[node name="cars_Sterrato_11" parent="Vehicles" instance=ExtResource("12")]
+[node name="cars_Sterrato_11" parent="DriveCars" instance=ExtResource("12")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 63.30, 0.00, 285.00)
 
 [node name="cars_Mercedes_001_9" parent="Vehicles" instance=ExtResource("11")]
@@ -5524,7 +5526,7 @@ transform = Transform3D(0.69970, 0, 0.38785, 0, 0.80000, 0, -0.38785, 0, 0.69970
 [node name="veg_tree_218" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.13892, 0, -0.78785, 0, 0.80000, 0, 0.78785, 0, -0.13892, 119.00, 0.00, 147.00)
 
-[node name="cars_Mercedes_10" parent="Vehicles" instance=ExtResource("10")]
+[node name="cars_Mercedes_10" parent="DriveCars" instance=ExtResource("10")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 111.30, 0.00, 135.00)
 
 [node name="cars_Ford_10" parent="Vehicles" instance=ExtResource("6")]
@@ -5605,7 +5607,7 @@ transform = Transform3D(-0.79404, 0, 0.09750, 0, 0.80000, 0, -0.09750, 0, -0.794
 [node name="veg_tree_227" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.57547, 0, 0.55573, 0, 0.80000, 0, -0.55573, 0, 0.57547, 119.00, 0.00, 291.00)
 
-[node name="cars_Artura_001_9" parent="Vehicles" instance=ExtResource("3")]
+[node name="cars_Artura_001_9" parent="DriveCars" instance=ExtResource("3")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 111.30, 0.00, 285.00)
 
 [node name="cars_Ferrari_12" parent="Vehicles" instance=ExtResource("4")]
@@ -5695,7 +5697,7 @@ transform = Transform3D(0.87487, 0, 0.01527, 0, 0.87500, 0, -0.01527, 0, 0.87487
 [node name="veg_tree2_76" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(0.81129, 0, -0.32778, 0, 0.87500, 0, 0.32778, 0, 0.81129, 167.00, 0.00, 189.00)
 
-[node name="cars_Artura_11" parent="Vehicles" instance=ExtResource("2")]
+[node name="cars_Artura_11" parent="DriveCars" instance=ExtResource("2")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 159.30, 0.00, 183.00)
 
 [node name="cars_Sterrato_12" parent="Vehicles" instance=ExtResource("12")]
@@ -5782,7 +5784,7 @@ transform = Transform3D(0.79696, 0, 0.06972, 0, 0.80000, 0, -0.06972, 0, 0.79696
 [node name="veg_tree_240" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.44735, 0, -0.66323, 0, 0.80000, 0, 0.66323, 0, -0.44735, 215.00, 0.00, 51.00)
 
-[node name="cars_Zenvo_001_13" parent="Vehicles" instance=ExtResource("15")]
+[node name="cars_Zenvo_001_13" parent="DriveCars" instance=ExtResource("15")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 207.30, 0.00, 45.00)
 
 [node name="cars_Mercedes_11" parent="Vehicles" instance=ExtResource("10")]
@@ -5863,7 +5865,7 @@ transform = Transform3D(-0.68573, 0, 0.41203, 0, 0.80000, 0, -0.41203, 0, -0.685
 [node name="veg_tree_249" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.75175, 0, 0.27362, 0, 0.80000, 0, -0.27362, 0, 0.75175, 215.00, 0.00, 195.00)
 
-[node name="cars_Land_Rover_001_13" parent="Vehicles" instance=ExtResource("9")]
+[node name="cars_Land_Rover_001_13" parent="DriveCars" instance=ExtResource("9")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 207.30, 0.00, 183.00)
 
 [node name="cars_Artura_001_10" parent="Vehicles" instance=ExtResource("3")]
@@ -5944,7 +5946,7 @@ transform = Transform3D(0.75641, 0, -0.26045, 0, 0.80000, 0, 0.26045, 0, 0.75641
 [node name="veg_tree_258" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.67844, 0, -0.42394, 0, 0.80000, 0, 0.42394, 0, -0.67844, 263.00, 0.00, 51.00)
 
-[node name="cars_Ferrari_001_12" parent="Vehicles" instance=ExtResource("5")]
+[node name="cars_Ferrari_001_12" parent="DriveCars" instance=ExtResource("5")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 255.30, 0.00, 45.00)
 
 [node name="cars_Artura_12" parent="Vehicles" instance=ExtResource("2")]
@@ -6025,7 +6027,7 @@ transform = Transform3D(0.79805, 0, -0.05581, 0, 0.80000, 0, 0.05581, 0, 0.79805
 [node name="cars_Sterrato_001_13" parent="Vehicles" instance=ExtResource("13")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 255.30, 0.00, 171.00)
 
-[node name="cars_Zenvo_001_14" parent="Vehicles" instance=ExtResource("15")]
+[node name="cars_Zenvo_001_14" parent="DriveCars" instance=ExtResource("15")]
 transform = Transform3D(-1.00000, 0, 0.00000, 0, 1.00000, 0, -0.00000, 0, -1.00000, 255.30, 0.00, 195.00)
 
 [node name="hydrant_38" parent="Props" instance=ExtResource("136")]

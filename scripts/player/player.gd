@@ -31,6 +31,11 @@ var _lean := Vector2.ZERO        # x — наклон вперёд/назад, y
 var _glance := Vector2.ZERO      # случайный взгляд в сторону, пока стоим
 var _glance_t := 2.0
 var _blob: MeshInstance3D         # контактная тень под ногами
+var car: Car = null               # машина, в которой сидим
+var _near: Car = null
+var _near_t := 0.0
+var _layers := Vector2i(1, 1)
+const ENTER_DIST := 3.2
 
 func _ready() -> void:
 	var cs := CollisionShape3D.new()
@@ -58,6 +63,15 @@ func _ready() -> void:
 	add_child(_blob)
 
 func _physics_process(delta: float) -> void:
+	if car:
+		_drive(delta)
+		return
+	_find_car(delta)
+	if Input.is_action_just_pressed("interact") or GameInput.interact_requested:
+		GameInput.interact_requested = false
+		if _near:
+			enter_car(_near)
+			return
 	if global_position.y < -40.0:
 		global_position = spawn_point + Vector3(0, 1.0, 0)
 		velocity = Vector3.ZERO
@@ -262,3 +276,84 @@ func _idle_living(delta: float) -> void:
 		model.play(pick, 0.35)
 		return
 	model.play("idle", 0.3)
+
+## Ближайшая машина в паре шагов — для кнопки «Сесть».
+func _find_car(delta: float) -> void:
+	_near_t -= delta
+	if _near_t > 0.0:
+		return
+	_near_t = 0.2
+	_near = null
+	var best := ENTER_DIST
+	for c in get_tree().get_nodes_in_group("cars"):
+		var d := (c as Node3D).global_position.distance_to(global_position)
+		if d < best:
+			best = d
+			_near = c
+	GameInput.near_car = _near != null
+
+func enter_car(c: Car) -> void:
+	car = c
+	_near = null
+	GameInput.near_car = false
+	GameInput.in_car = true
+	GameInput.run_toggle = false
+	_dancing = false
+	velocity = Vector3.ZERO
+	_layers = Vector2i(collision_layer, collision_mask)
+	collision_layer = 0
+	collision_mask = 0
+	model.visible = false
+	_blob.visible = false
+	c.enter(self)
+	if camera_rig:
+		camera_rig.set_target(c, 7.0, 1.05)
+
+func exit_car() -> void:
+	var c := car
+	c.leave()
+	car = null
+	GameInput.in_car = false
+	GameInput.handbrake = false
+	# выходим со стороны водителя (слева); если там стена — справа, иначе на крышу
+	var half: float = float(c.get_meta("width", 1.9)) * 0.5 + 0.75
+	var spot := c.global_position + Vector3.UP * 0.4
+	var space := get_world_3d().direct_space_state
+	for side in [-1.0, 1.0]:
+		var p: Vector3 = c.global_transform * Vector3(side * half, 0.6, 0.0)
+		var q := PhysicsRayQueryParameters3D.create(c.global_position + Vector3.UP * 0.6, p)
+		q.exclude = [c.get_rid()]
+		if space.intersect_ray(q).is_empty():
+			spot = p
+			break
+		spot = c.global_position + Vector3.UP * 2.0
+	global_position = spot
+	velocity = Vector3.ZERO
+	# пока выходим, машина и игрок не толкают друг друга (иначе физика «выстреливает» машину)
+	c.add_collision_exception_with(self)
+	add_collision_exception_with(c)
+	get_tree().create_timer(1.2).timeout.connect(func():
+		if is_instance_valid(c):
+			c.remove_collision_exception_with(self)
+			remove_collision_exception_with(c))
+	collision_layer = _layers.x
+	collision_mask = _layers.y
+	model.visible = true
+	model.rotation.y = c.global_rotation.y + PI
+	if camera_rig:
+		camera_rig.set_target(self, 4.2, 1.55)
+
+## За рулём: джойстик вверх/вниз — газ/тормоз, влево/вправо — руль; Пробел/«Ручник», Q/«Сигнал», F/«Выйти».
+func _drive(_delta: float) -> void:
+	var input := _read_move()
+	car.throttle = input.y
+	car.steer_in = -input.x
+	car.handbrake = Input.is_action_pressed("jump") or GameInput.handbrake
+	if Input.is_action_just_pressed("horn") or GameInput.horn_requested:
+		car.horn()
+	GameInput.horn_requested = false
+	GameInput.jump_requested = false
+	global_position = car.global_position          # игрок «едет» в машине (для мира и сети)
+	if Input.is_action_just_pressed("interact") or GameInput.interact_requested:
+		GameInput.interact_requested = false
+		exit_car()

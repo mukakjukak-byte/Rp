@@ -75,6 +75,7 @@ func _ready() -> void:
 	add_child(rig)
 	player.camera_rig = rig
 	rig.snap()
+	_spawn_cars(city)
 	_ui()
 
 func _environment() -> void:
@@ -159,6 +160,26 @@ func _environment() -> void:
 	add_child(sun)
 	_sun = sun
 
+var _speedo: Speedometer
+
+## Машины, в которые можно сесть: точки из склеенного города (узел Drive), сцены — assets/vehicles.
+func _spawn_cars(city: Node) -> void:
+	var drive := city.get_node_or_null("Drive")
+	if drive == null:
+		return
+	var holder := Node3D.new()
+	holder.name = "Cars"
+	add_child(holder)
+	for m in drive.get_children():
+		var path := "res://assets/vehicles/%s.tscn" % String(m.get_meta("car", ""))
+		if not ResourceLoader.exists(path):
+			continue
+		var c: Node3D = (load(path) as PackedScene).instantiate()
+		holder.add_child(c)
+		# модель машины развёрнута на 180° (перед VehicleBody3D = +Z), точка — от стоящей машины города
+		c.global_transform = (m as Node3D).global_transform.translated(Vector3(0, 0.15, 0)) * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		Toon.convert_tree(c)
+
 func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -178,9 +199,11 @@ func _ui() -> void:
 	layer.add_child(_fps_label)
 	if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
 		layer.add_child(TouchControls.new())
-	else:
+	_speedo = Speedometer.new()
+	layer.add_child(_speedo)
+	if not (DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")):
 		var hint := Label.new()
-		hint.text = "WASD — ходьба, Shift — бег, Пробел — прыжок, G — привет, H — танец, клик — мышь-камера, Esc — отпустить мышь"
+		hint.text = "WASD — ходьба, Shift — бег, Пробел — прыжок, G — привет, H — танец, F — сесть/выйти, Q — сигнал, Пробел в машине — ручник, клик — мышь-камера"
 		hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		hint.position = Vector2(16, get_viewport().get_visible_rect().size.y - 30)
 		hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -188,6 +211,8 @@ func _ui() -> void:
 		layer.add_child(hint)
 
 func _process(_d: float) -> void:
+	if _speedo and player:
+		_speedo.car = player.car
 	if _fps_label:
 		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "")
 	_auto_quality(_d)
