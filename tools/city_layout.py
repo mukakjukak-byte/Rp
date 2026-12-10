@@ -96,13 +96,16 @@ def ROW(face, line, a, b, keys, s=1.0):
 def GAP_GREEN(face, line, along, gap):
     """Промежуток между домами — маленький сквер: дерево и изгородь вдоль тротуара."""
     inward = {"N": 1, "S": -1, "E": -1, "W": 1}[face]
+    big = gap > 5.0      # крупное дерево влезает только в широкий промежуток
     if face in ("N", "S"):
-        TREE(along, line + inward * 3.5, 0.7, int(along) % 2 == 0)
+        if big: TREE(along, line + inward * 4.0, 0.6, int(along) % 2 == 0)
+        else: BUSH(along, line + inward * 3.5, True, 0.8)
         if gap > 4.5:
             BUSH(along - 1.7, line + inward * 3.6, int(along) % 3 == 0, 0.75); BUSH(along + 1.7, line + inward * 3.4, False, 0.7)
         if gap > 5.5: HEDGE(along, line + inward * 1.0, 0, min(gap - 1.5, 6) / 6)
     else:
-        TREE(line + inward * 3.5, along, 0.7, int(along) % 2 == 0)
+        if big: TREE(line + inward * 4.0, along, 0.6, int(along) % 2 == 0)
+        else: BUSH(line + inward * 3.5, along, True, 0.8)
         if gap > 4.5:
             BUSH(line + inward * 3.6, along - 1.7, int(along) % 3 == 0, 0.75); BUSH(line + inward * 3.4, along + 1.7, False, 0.7)
         if gap > 5.5: HEDGE(line + inward * 1.0, along, 90, min(gap - 1.5, 6) / 6)
@@ -120,7 +123,7 @@ def CAR(key, x, z, heading):
 
 def TREE(x, z, s=1.0, alt=False):
     """Дерево города: мои мультяшные круглые (tools/veg), два вида крон; размер как у прежних деревьев пака."""
-    O("veg_tree2" if alt else "veg_tree", x, z, (x * 37 + z * 11) % 360, s * 1.25, "Trees", "tree")
+    O("veg_tree2" if alt else "veg_tree", x, z, (x * 37 + z * 11) % 360, s * 1.8, "Trees", "tree")
 
 # своя мультяшная зелень (tools/veg): куст, цветущий куст, кипарис, круглое дерево
 S.update({"veg_bush": [1.72, 1.13, 1.54], "veg_bush_flower": [1.47, 0.96, 1.31],
@@ -298,7 +301,7 @@ def YARD(r, kind="garden"):
         return
     if kind == "parking":
         PARKING(ix0 + 1, cz - 7.5, ix1 - 1, cz + 7.5, rows=2)
-        TREE(ix0 + 2.5, cz, 0.7); TREE(ix1 - 2.5, cz, 0.7, True)
+        if w > 14: TREE(ix0 + 3.5, cz, 0.7); TREE(ix1 - 3.5, cz, 0.7, True)
         for dx in (-1.2, 0.0, 1.2):   # конусы на проезде парковки (их можно сбить)
             SP("cone", cx + dx, cz)
         return
@@ -316,15 +319,16 @@ def YARD(r, kind="garden"):
         O("mega_playground_slide_251", cx - 4, cz - 2, 90); O("mega_playground_swing_252", cx + 3, cz - 2.5, 0)
         O("mega_playground_seesaw_249", cx - 3, cz + 3, 0); O("mega_trashcontainer02_245", cx + 3.5, cz + 3, 0)
         BENCH(ix0 + 2, cz, "E"); BENCH(ix1 - 2, cz, "W")
-        TREE(ix0 + 2.5, iz0 + 2.5, 0.75); TREE(ix1 - 2.5, iz1 - 2.5, 0.75, True)
+        TREE(ix0 + 3.5, iz0 + 3.5, 0.75)
+        if w > 18: TREE(ix1 - 3.5, iz1 - 3.5, 0.75, True)
         O("mega_trashcontainer01_242", ix1 - 1.5, iz0 + 1.5, 0)
         SP("ball", cx + 0.5, cz + 0.4)
         return
     if kind == "picnic" and w > 10 and d > 10:
         O("mega_picnictable01_254", cx - 3, cz, 0); O("mega_picnictable01_254", cx + 3, cz, 0)
         O("mega_sunshade01_260", cx, cz - 3.5, 0); O("mega_hot_dog_seller_259", cx, cz + 4, 180)
-        TREE(ix0 + 2.5, iz0 + 2.5, 0.75); TREE(ix1 - 2.5, iz1 - 2.5, 0.75, True)
-        TREE(ix0 + 2.5, iz1 - 2.5, 0.7, True); TREE(ix1 - 2.5, iz0 + 2.5, 0.7)
+        TREE(ix0 + 3.5, iz0 + 3.5, 0.75); TREE(ix1 - 3.5, iz1 - 3.5, 0.75, True)
+        TREE(ix0 + 3.5, iz1 - 3.5, 0.7, True); TREE(ix1 - 3.5, iz0 + 3.5, 0.7)
         return
     # сад: деревья по углам, клумбы, скамейки, живая изгородь
     for (fx, fz) in [(0.18, 0.2), (0.82, 0.2), (0.18, 0.8), (0.82, 0.8)]:
@@ -547,11 +551,7 @@ for rz in ROADS:
             continue
         # фонари: по два с одной стороны, один с другой
         LAMP(sx + 6, rz + 1.0, "S"); LAMP(sx + 30, rz + 1.0, "S"); LAMP(sx + 18, rz + 11.0, "N")
-        if rz == MAIN:
-            for dx in (12, 24):
-                TREE(sx + dx, rz + 1.0, 0.7, True); TREE(sx + dx - 3, rz + 11.0, 0.7)
-        else:   # деревья вдоль всех улиц, между фонарями (как в CRMP-городах)
-            RTREE(sx + 15, rz + 1.0, 0.8); RTREE(sx + 6, rz + 11.0, 0.8); RTREE(sx + 27, rz + 11.0, 0.8)
+        # деревьев на тротуаре нет — не мешают ходить; зелень во дворах, скверах между домами и парках
         for dx in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue   # половина мест у тротуара свободна
@@ -565,11 +565,6 @@ for rx in ROADS[:-1]:
         if not is_road(rx + 6, sz + 18):
             continue
         LAMP(rx + 1.0, sz + 6, "E"); LAMP(rx + 1.0, sz + 30, "E"); LAMP(rx + 11.0, sz + 18, "W")
-        if rx == MAIN:
-            for dz in (12, 24):
-                TREE(rx + 1.0, sz + dz, 0.7); TREE(rx + 11.0, sz + dz - 3, 0.7, True)
-        else:
-            RTREE(rx + 1.0, sz + 15, 0.8); RTREE(rx + 11.0, sz + 6, 0.8); RTREE(rx + 11.0, sz + 27, 0.8)
         for dz in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue
