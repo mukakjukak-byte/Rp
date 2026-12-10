@@ -61,7 +61,8 @@ void fragment() {
 	}
 	if (wind) {
 		// листва: оливковый -> сочный свежий зелёный, верх кроны светлее (объём под солнцем)
-		float leaf = smoothstep(0.03, 0.12, col.g - col.b) * (1.0 - smoothstep(0.12, 0.3, col.r - col.g));
+		float leaf = smoothstep(0.03, 0.12, col.g - col.b) * (1.0 - smoothstep(0.12, 0.3, col.r - col.g))
+			* smoothstep(-0.02, 0.05, col.g - col.r);   // ствол (коричневый: красного больше зелёного) не зеленеет
 		vec3 fresh = vec3(col.g * 0.52, col.g * 1.1 + 0.02, col.b * 0.7 + col.g * 0.2);
 		col = mix(col, fresh, leaf);
 		col *= 1.0 + leaf * 0.16 * smoothstep(3.0, 7.0, wpos.y);

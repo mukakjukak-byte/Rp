@@ -127,7 +127,11 @@ def TREE(x, z, s=1.0, alt=False):
 
 # своя мультяшная зелень (tools/veg): куст, цветущий куст, кипарис, круглое дерево
 S.update({"veg_bush": [1.72, 1.13, 1.54], "veg_bush_flower": [1.47, 0.96, 1.31],
-          "veg_cypress": [1.13, 2.79, 1.15], "veg_tree": [3.76, 5.35, 3.06], "veg_hedge": [6.0, 0.85, 1.0], "veg_tree2": [2.6, 6.4, 2.5]})
+          "veg_cypress": [1.13, 2.79, 1.15], "veg_tree": [3.76, 5.35, 3.06], "veg_hedge": [6.0, 0.85, 1.0], "veg_tree2": [2.6, 6.4, 2.5], "veg_palm": [1.0, 7.0, 1.0]})
+def PALM(x, z, s=1.0):
+    """Пальма (tools/veg/palm.gd) — пляж и набережная."""
+    O("veg_palm", x, z, (x * 41 + z * 13) % 360, s, "Trees", "tree")
+
 def HEDGE(x, z, yaw=0.0, s=1.0):
     """Живая изгородь из комков листвы (tools/veg) — в одном стиле с кустами."""
     O("veg_hedge", x, z, yaw, s, "Bushes", "bush")
@@ -596,7 +600,8 @@ for z in range(18, 320, 16):
         LAMP(313, z, "W"); BENCH(315, z + 8, "E")
 for z in range(26, 320, 22):
     if abs(z - PIER_Z) > 14:
-        SP("umbrella", 326, z, z * 7 % 360); TREE(320, z + 11, 0.9, z % 2 == 0)
+        SP("umbrella", 326, z, z * 7 % 360); PALM(320, z + 11, 0.9 + (z % 3) * 0.1)
+        if z % 44 == 4: PALM(331, z + 6, 0.85)
 SP("kiosk", 322, PIER_Z - 16, -90); SP("kiosk", 322, PIER_Z + 16, -90)
 for z in (60, 110, 215, 268):   # пляжные мячи
     SP("beachball", 329 + (z % 3), z)
