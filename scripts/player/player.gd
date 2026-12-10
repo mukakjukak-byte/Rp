@@ -283,12 +283,19 @@ func _find_car(delta: float) -> void:
 	_near_t -= delta
 	if _near_t > 0.0:
 		return
-	_near_t = 0.2
+	_near_t = 0.15
 	_near = null
-	var best := ENTER_DIST
+	# расстояние до кузова (а не до центра машины): сесть можно, подойдя с любой стороны
+	var best := 1.7
 	for c in get_tree().get_nodes_in_group("cars"):
-		var d := (c as Node3D).global_position.distance_to(global_position)
-		if d < best:
+		var n := c as Node3D
+		if n.global_position.distance_squared_to(global_position) > 64.0:
+			continue
+		var lp := n.to_local(global_position)
+		var dx := maxf(absf(lp.x) - float(n.get_meta("width", 1.9)) * 0.5, 0.0)
+		var dz := maxf(absf(lp.z) - float(n.get_meta("length", 4.5)) * 0.5, 0.0)
+		var d := sqrt(dx * dx + dz * dz)
+		if d < best and absf(lp.y) < 3.0:
 			best = d
 			_near = c
 	GameInput.near_car = _near != null

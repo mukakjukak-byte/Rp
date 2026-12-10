@@ -107,7 +107,22 @@ func play_once(prefix: String, db := 0.0) -> void:
 	p.finished.connect(p.queue_free)
 	p.play()
 
+var parked := false
+
+## Стоянка вдали от игрока: тело спит (физика его не считает), скрипт не крутится — почти бесплатно.
+## (freeze у VehicleBody3D ломает подвеску — координаты становятся NaN, поэтому только сон.)
+func park(on: bool) -> void:
+	parked = on
+	set_physics_process(not on)
+	if on:
+		sleeping = true
+	else:
+		_prev_v = linear_velocity
+		_safe_t = 1.0
+
 func enter(d: Node3D) -> void:
+	if parked:
+		park(false)
 	driver = d
 	sleeping = false
 	play_once("door", -2.0)

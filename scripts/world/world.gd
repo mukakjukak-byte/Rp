@@ -5,6 +5,9 @@ const CITY := "res://scenes/city/city_baked.scn"   # склеенный горо
 
 var player: Player
 var rig: CameraRig
+var _cars: Array[Car] = []
+var _car_t := 0.0
+var _car_age := 0.0
 var _fps_label: Label
 var _sun: DirectionalLight3D
 # автокачество для телефонов: при просадке FPS снижаем нагрузку ступенями
@@ -181,6 +184,14 @@ func _spawn_cars(city: Node) -> void:
 		c.global_transform = (m as Node3D).global_transform.translated(Vector3(0, 0.15, 0)) * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 		c.reset_physics_interpolation()
 		Toon.convert_tree(c)
+		# стоящая машина рисуется как склеенный город: кузов до 110 м, колёса до 45 м
+		var body := c.get_node_or_null("Body") as GeometryInstance3D
+		if body:
+			body.visibility_range_end = 110.0
+		for w in c.get_children():
+			if w is VehicleWheel3D and w.get_child_count() > 0:
+				(w.get_child(0) as GeometryInstance3D).visibility_range_end = 45.0
+		_cars.append(c)   # сперва машина встаёт на колёса, потом _stream_cars её «усыпит»
 
 func _ui() -> void:
 	var layer := CanvasLayer.new()
@@ -212,7 +223,23 @@ func _ui() -> void:
 		hint.add_theme_constant_override("outline_size", 4)
 		layer.add_child(hint)
 
+## Машины рядом с игроком — живые (физика, звук), дальние — «заморожены» (как статичный город).
+func _stream_cars(d: float) -> void:
+	_car_t -= d
+	if _car_t > 0.0 or player == null:
+		return
+	_car_t = 0.25
+	_car_age += 0.25
+	var pp := player.global_position
+	for c in _cars:
+		var dist := pp.distance_to(c.global_position)
+		if c.parked and dist < 40.0:
+			c.park(false)
+		elif not c.parked and dist > 55.0 and c.driver == null and c.linear_velocity.length() < 0.3 and _car_age > 2.0:
+			c.park(true)
+
 func _process(_d: float) -> void:
+	_stream_cars(_d)
 	if _speedo and player:
 		_speedo.car = player.car
 	if _fps_label:

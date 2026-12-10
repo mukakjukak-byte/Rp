@@ -596,13 +596,11 @@ items[:] = [it for it in items if not (it["kind"] == "bush" and any(math.hypot(i
 _cars = [it for it in items if it["kind"] == "car"]
 _drop = {id(it) for i, it in enumerate(_cars) if i % 3 == 2}
 items[:] = [it for it in items if id(it) not in _drop]
-# машины, в которые можно сесть (scripts/vehicle/car.gd): каждая шестая + ближайшая к точке появления
-_cars = [it for it in items if it["kind"] == "car" and it["key"].startswith("cars_")]
-for i, it in enumerate(_cars):
-    if i % 6 == 0:
+# в любую машину можно сесть (scripts/vehicle/car.gd): все легковушки — точки DriveCars,
+# world.gd ставит на них настоящие машины (далёкие «заморожены», см. _stream_cars)
+for it in items:
+    if it["kind"] == "car" and it["key"].startswith("cars_"):
         it["group"] = "DriveCars"
-_near = min(_cars, key=lambda it: math.hypot(it["x"] - SPAWN[0], it["z"] - SPAWN[1]))
-_near["group"] = "DriveCars"
 
 # ======================================================================
 # Проверки
