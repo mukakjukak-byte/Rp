@@ -38,6 +38,10 @@ func _ready() -> void:
 				if m is ShaderMaterial:
 					(m as ShaderMaterial).set_shader_parameter("facade", true)
 	_add_outlines()
+	var bridge := Bridge.new()
+	bridge.name = "Bridge"
+	add_child(bridge)
+	bridge.setup(CityGround.BRIDGE_Z)
 	var clouds := SkyClouds.new()
 	clouds.name = "SkyClouds"
 	add_child(clouds)

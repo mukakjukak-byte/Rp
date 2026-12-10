@@ -592,12 +592,15 @@ SP("billboard_2", 318, 110, -90, 1.0, "Props")
 SHORE = 336
 PIER_Z = MAIN + 6
 SP("pier", SHORE - 8, PIER_Z, 0, 1.0, "Landmarks", "pier")
+BRIDGE_Z = 258   # мост на остров (scripts/world/bridge.gd, CityGround.BRIDGE_Z): на въезде пусто
 for z in range(18, 320, 16):
     if abs(z - PIER_Z) > 10:
-        LAMP(313, z, "W"); BENCH(315, z + 8, "E")
+        if abs(z - BRIDGE_Z) > 10: LAMP(313, z, "W")
+        if abs(z + 8 - BRIDGE_Z) > 10: BENCH(315, z + 8, "E")
 for z in range(26, 320, 22):
     if abs(z - PIER_Z) > 14:
-        SP("umbrella", 326, z, z * 7 % 360); PALM(320, z + 11, 0.9 + (z % 3) * 0.1)
+        SP("umbrella", 326, z, z * 7 % 360)
+        if abs(z + 11 - BRIDGE_Z) > 11: PALM(320, z + 11, 0.9 + (z % 3) * 0.1)
         if z % 44 == 4: PALM(331, z + 6, 0.85)
 SP("kiosk", 322, PIER_Z - 16, -90); SP("kiosk", 322, PIER_Z + 16, -90)
 for z in (60, 110, 215, 268):   # пляжные мячи

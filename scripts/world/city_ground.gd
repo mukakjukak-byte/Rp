@@ -6,6 +6,7 @@ extends Node3D
 ## '~' берег (песок с пеной), 'w' море. Работает и в редакторе.
 
 const CELL := 12.0
+const BRIDGE_Z := 258.0   # ось моста на остров (ряд улицы у южного пляжа)
 ## Середина пирса по Z: в береговой стене здесь проход шириной 10 м.
 @export var pier_center := 186.0
 const MAP_PATH := "res://assets/maps/city_map.txt"
@@ -188,11 +189,16 @@ func _build_collision() -> void:
 	_box(body, Vector3(2, h, s.y + 4), Vector3(-1, h * 0.5, s.y * 0.5))
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, -1))
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, s.y + 1))
-	# у воды: стена с проходом на пирс (пирс в ряду главной улицы)
-	var pier_z := pier_center - 5.0
-	_box(body, Vector3(2, h, pier_z), Vector3(shore + 0.6, h * 0.5, pier_z * 0.5))
-	var rest := s.y - (pier_z + 10.0)
-	_box(body, Vector3(2, h, rest), Vector3(shore + 0.6, h * 0.5, pier_z + 10.0 + rest * 0.5))
+	# у воды: стена с проходами на пирс (пирс в ряду главной улицы) и на мост (scripts/world/bridge.gd);
+	# под мостом стенка низкая — до плиты
+	var gaps := [[pier_center - 5.0, pier_center + 5.0, 0.0], [BRIDGE_Z - 8.6, BRIDGE_Z + 8.6, Bridge.y_at(shore) - 1.3]]
+	var z0 := 0.0
+	for g in gaps:
+		_box(body, Vector3(2, h, g[0] - z0), Vector3(shore + 0.6, h * 0.5, (z0 + g[0]) * 0.5))
+		if g[2] > 0.0:
+			_box(body, Vector3(2, g[2], g[1] - g[0]), Vector3(shore + 0.6, g[2] * 0.5, (g[0] + g[1]) * 0.5))
+		z0 = g[1]
+	_box(body, Vector3(2, h, s.y - z0), Vector3(shore + 0.6, h * 0.5, (z0 + s.y) * 0.5))
 
 ## Плита земли толщиной 2 м (верх y = 0), разрезанная сеткой по краям дыр; клетки внутри дыр пропускаются.
 func _ground_boxes(body: StaticBody3D, r: Rect2) -> void:
