@@ -25,6 +25,7 @@ const C_BARK := 36; const C_BIRCH := 37; const C_LEAVES := 38; const C_APPLE := 
 const C_SHOP_WIN := 40; const C_WIN_GREEN := 41; const C_SIGN_BUS := 42; const C_CONC := 43
 const C_PAVE := 44; const C_METAL := 45; const C_FASCIA := 46; const C_MEADOW := 47
 const C_DIRT_ROAD := 48; const C_PEBBLES := 49
+const C_OPG_WIN := 50; const C_OPG_BARS := 51; const C_OPG_DOOR := 52; const C_OPG_EMBLEM := 53; const C_OPG_SIGN := 54
 
 const WHITE := Color(1, 1, 1)
 const INK := Color(0.2, 0.16, 0.28)
@@ -87,6 +88,7 @@ func build(z: float) -> void:
 	_square()
 	_farm()
 	_south()
+	_opg()
 	_lighthouse()
 	_entry_signs()
 	_street_lamps()
@@ -1406,6 +1408,8 @@ func _drive_spots() -> void:
 		["cars_Ford", Vector3(cross_x - 34.0, YI + 0.05, bz + 2.4), -PI / 2],         # у обочины возле магазина
 		["cars_Land_Rover", Vector3(cross_x + 34.0, YI + 0.05, _yard_z + 15.0), PI / 2],     # во дворе фермы
 		["cars_Mercedes", Vector3(x_end - 2.0, YI + 0.05, bz - 2.4), PI / 2],        # у разворота к маяку
+		["cars_Mercedes_001", Vector3(OPG_X + 20.0, YI + 0.05, OPG_Z - 5.5), PI],      # стоянка базы ОПГ
+		["cars_Land_Rover_001", Vector3(OPG_X + 26.0, YI + 0.05, OPG_Z - 5.5), PI],
 	]
 	for sp in spots:
 		var m := Marker3D.new()
@@ -1520,3 +1524,333 @@ func _forest() -> void:
 		var kind := 0 if _rng.randf() < 0.45 else (2 if _rng.randf() < 0.6 else 3)
 		_tree(Vector3(x, YI, z), kind, _rng.randf_range(0.8, 1.2))
 		placed += 1
+
+# ======================================================================= база ОПГ «Северные»
+## Двухэтажное здание за забором из профлиста на кирпичных столбах: ворота, КПП со шлагбаумом,
+## гараж и стоянка, мангал под навесом, флагшток. Внутри — интерьер scripts/world/gang_hq.gd
+## (вход через «пикап» у двери: маркер OpgDoor, его ставит world.gd).
+const OPG_X := 858.0    # центр здания
+const OPG_Z := 330.0
+const OPG_FX0 := 836.0; const OPG_FX1 := 892.0; const OPG_FZ0 := 298.0; const OPG_FZ1 := 346.0
+const OPG_GATE := 880.0
+const OPG_BRICK := Color(1.0, 0.92, 0.88)
+const OPG_PLASTER := Color(1.0, 0.9, 0.7)
+const OPG_FENCE := Color(0.42, 0.56, 0.46)
+
+func _opg() -> void:
+	var c := Vector3(OPG_X, YI, OPG_Z)
+	_mark(OPG_FX0 - 3, OPG_FZ0 - 3, OPG_FX1 + 3, OPG_FZ1 + 3)
+	# подъезд с главной улицы и асфальт двора
+	_road_z(bz + Bridge.ROAD - 0.3, OPG_FZ0 + 0.4, OPG_GATE, 3.4, C_ASPH, false)
+	_mark(OPG_GATE - 5, bz, OPG_GATE + 5, OPG_FZ0)
+	var z := OPG_FZ0
+	while z < OPG_FZ1 - 0.01:
+		var zb := minf(z + 16.0, OPG_FZ1)
+		_rect(OPG_FX0, z, OPG_FX1, zb, YI + 0.03, C_ASPH, Color(0.9, 0.9, 0.94), 6.0)
+		z = zb
+	# дорожка из плитки от ворот к крыльцу и вокруг здания
+	_rect(c.x - 12.5, c.z - 9.6, c.x + 12.5, c.z + 9.6, YI + 0.034, C_PAVE, WHITE, 2.0)
+	_opg_building(c)
+	_opg_fence()
+	_opg_gate()
+	_opg_garage(Vector3(OPG_X + 24.0, YI, OPG_Z + 7.5))
+	_opg_parking()
+	_opg_bbq(Vector3(OPG_FX0 + 5.2, YI, OPG_Z - 2.0))
+	_opg_yard_details()
+	_opg_green()
+
+func _opg_window(p: Vector3, n: Vector3, bars: bool) -> void:
+	var r := Vector3.UP.cross(n)
+	_decal(p + n * 0.04, r, Vector3.UP, 1.5, 1.6, C_OPG_BARS if bars else C_OPG_WIN)
+	_box(p + n * 0.1 - Vector3(0, 0.86, 0), Vector3(1.7, 0.08, 0.2) if absf(n.z) > 0.5 else Vector3(0.2, 0.08, 1.7), Basis.IDENTITY, C_WHITE, TRIM)
+	_box(p + n * 0.05 + Vector3(0, 0.88, 0), Vector3(1.8, 0.14, 0.1) if absf(n.z) > 0.5 else Vector3(0.1, 0.14, 1.8), Basis.IDENTITY, C_WHITE, TRIM)
+
+func _opg_building(c: Vector3) -> void:
+	_at(c)
+	var W := 22.0; var D := 16.0
+	var pl := 0.5; var f1 := 3.9; var f2 := 3.7
+	var y1 := pl + f1       # верх первого этажа
+	var y2 := y1 + 0.2 + f2 # верх стен
+	_box(c + Vector3(0, pl * 0.5, 0), Vector3(W + 0.5, pl, D + 0.5), Basis.IDENTITY, C_STONE, Color(0.86, 0.86, 0.9), 1.6)
+	_box(c + Vector3(0, pl + f1 * 0.5, 0), Vector3(W, f1, D), Basis.IDENTITY, C_BRICK, OPG_BRICK, 1.2)
+	_box(c + Vector3(0, y1 + 0.1, 0), Vector3(W + 0.36, 0.22, D + 0.36), Basis.IDENTITY, C_WHITE, TRIM)
+	_box(c + Vector3(0, y1 + 0.2 + f2 * 0.5, 0), Vector3(W, f2, D), Basis.IDENTITY, C_CONC, OPG_PLASTER, 2.0)
+	# карниз = крыша, парапет
+	_box(c + Vector3(0, y2 + 0.12, 0), Vector3(W + 0.5, 0.24, D + 0.5), Basis.IDENTITY, C_WHITE, TRIM, 1.0, C_CONC, Color(0.62, 0.62, 0.66))
+	for s: float in [-1.0, 1.0]:
+		_box(c + Vector3(0, y2 + 0.55, s * (D * 0.5 + 0.1)), Vector3(W + 0.5, 0.62, 0.3), Basis.IDENTITY, C_BRICK, OPG_BRICK, 1.2, C_WHITE, TRIM)
+		_box(c + Vector3(s * (W * 0.5 + 0.1), y2 + 0.55, 0), Vector3(0.3, 0.62, D + 0.5), Basis.IDENTITY, C_BRICK, OPG_BRICK, 1.2, C_WHITE, TRIM)
+	# белые лопатки по углам и водосточные трубы
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var k := c + Vector3(sx * (W * 0.5 - 0.15), 0, sz * (D * 0.5 - 0.15))
+			_box(k + Vector3(0, (pl + y2) * 0.5, 0), Vector3(0.5, y2 - pl, 0.5), Basis.IDENTITY, C_WHITE, TRIM)
+			var dp := c + Vector3(sx * (W * 0.5 - 0.7), 0, sz * (D * 0.5 + 0.12))
+			_cyl(dp, 0.09, 0.09, y2 + 0.2, C_METAL, Color(0.78, 0.8, 0.84), 8)
+			_box(dp + Vector3(0, y2 + 0.25, 0), Vector3(0.3, 0.2, 0.3), Basis.IDENTITY, C_METAL, Color(0.78, 0.8, 0.84))
+	# окна: первый этаж с решётками, второй — с жалюзи
+	var front := c.z - D * 0.5
+	var back := c.z + D * 0.5
+	for x: float in [-7.5, -3.5, 0.5, 4.5]:
+		_opg_window(Vector3(c.x + x, YI + pl + 1.85, front), Vector3.FORWARD, true)
+	for x: float in [-7.5, -3.5, 4.5, 8.5]:
+		_opg_window(Vector3(c.x + x, YI + y1 + 2.0, front), Vector3.FORWARD, false)
+	for x: float in [-8.0, -4.0, 0.0, 4.0, 8.0]:
+		_opg_window(Vector3(c.x + x, YI + pl + 1.85, back), Vector3.BACK, true)
+		_opg_window(Vector3(c.x + x, YI + y1 + 2.0, back), Vector3.BACK, false)
+	for zz: float in [-4.0, 0.0, 4.0]:
+		for s: float in [-1.0, 1.0]:
+			var n := Vector3(s, 0, 0)
+			_opg_window(Vector3(c.x + s * W * 0.5, YI + pl + 1.85, c.z + zz), n, true)
+			_opg_window(Vector3(c.x + s * W * 0.5, YI + y1 + 2.0, c.z + zz), n, false)
+	# герб на фасаде второго этажа
+	_box(Vector3(c.x + 0.5, YI + y1 + 2.0, front - 0.06), Vector3(2.4, 2.4, 0.1), Basis.IDENTITY, C_WHITE, Color(0.9, 0.72, 0.3))
+	_decal(Vector3(c.x + 0.5, YI + y1 + 2.0, front - 0.115), Vector3.LEFT, Vector3.UP, 2.2, 2.2, C_OPG_EMBLEM)
+	# вход: крыльцо, железная дверь, козырёк с фонарями, вывеска
+	var dx := c.x + 8.0
+	_box(Vector3(dx, YI + pl * 0.5, front - 1.1), Vector3(3.4, pl, 2.2), Basis.IDENTITY, C_CONC, Color(0.82, 0.82, 0.86), 1.5)
+	for k in 2:
+		_box(Vector3(dx, YI + pl * (k + 1) / 3.0 * 0.5, front - 2.45 - (1 - k) * 0.3), Vector3(2.6, pl * (k + 1) / 3.0, 0.32), Basis.IDENTITY, C_CONC, Color(0.86, 0.86, 0.9), 1.5)
+	_solid(Vector3(dx, YI + pl * 0.5, front - 1.1), Vector3(3.4, pl, 2.2))
+	# ступени — пандус для коллизии (персонаж не шагает на уступы)
+	var rp := CollisionShape3D.new()
+	var rb := BoxShape3D.new()
+	rb.size = Vector3(2.6, 0.1, 0.9)
+	rp.shape = rb
+	rp.position = Vector3(dx, YI + pl * 0.5 - 0.05, front - 2.55)
+	rp.rotation.x = -atan2(pl, 0.72)
+	_body.add_child(rp)
+	_box(Vector3(dx, YI + pl + 1.22, front - 0.03), Vector3(1.6, 2.48, 0.06), Basis.IDENTITY, C_WHITE, DARK)
+	_decal(Vector3(dx, YI + pl + 1.17, front - 0.065), Vector3.LEFT, Vector3.UP, 1.36, 2.34, C_OPG_DOOR)
+	_box(Vector3(dx, YI + 3.15, front - 1.25), Vector3(3.8, 0.16, 2.5), Basis.IDENTITY, C_METAL, Color(0.42, 0.44, 0.5), 1.0)
+	_box(Vector3(dx, YI + 3.06, front - 2.48), Vector3(3.8, 0.1, 0.06), Basis.IDENTITY, C_WHITE, Color(0.9, 0.72, 0.3))
+	for s: float in [-1.0, 1.0]:
+		_beam(Vector3(dx + s * 1.88, YI + 4.25, front - 0.05), Vector3(dx + s * 1.88, YI + 3.23, front - 2.4), 0.05, C_WHITE, DARK)
+		_box(Vector3(dx + s * 1.05, YI + pl + 2.0, front - 0.12), Vector3(0.22, 0.32, 0.2), Basis.IDENTITY, C_WHITE, DARK)
+		_box(Vector3(dx + s * 1.05, YI + pl + 1.95, front - 0.17), Vector3(0.16, 0.2, 0.12), Basis.IDENTITY, C_WHITE, GLOW)
+	_box(Vector3(dx, YI + 3.78, front - 0.06), Vector3(3.6, 0.92, 0.1), Basis.IDENTITY, C_WHITE, DARK)
+	_decal(Vector3(dx, YI + 3.78, front - 0.115), Vector3.LEFT, Vector3.UP, 3.44, 0.86, C_OPG_SIGN)
+	# камера над дверью и кондиционеры
+	_box(Vector3(dx - 1.6, YI + 3.9, front - 0.25), Vector3(0.16, 0.16, 0.4), Basis.IDENTITY, C_WHITE, TRIM)
+	for p: Vector3 in [Vector3(c.x - 5.5, YI + y1 + 0.75, front - 0.25), Vector3(c.x + 2.5, YI + y1 + 0.75, front - 0.25), Vector3(c.x - 9.6, YI + 3.2, front - 0.25)]:
+		_box(p, Vector3(0.9, 0.6, 0.3), Basis.IDENTITY, C_WHITE, Color(0.96, 0.96, 0.96))
+		_cyl(p + Vector3(0.12, -0.2, -0.16), 0.2, 0.2, 0.01, C_WHITE, DARK, 12)
+		_box(p + Vector3(0.12, 0, -0.161), Vector3(0.4, 0.4, 0.01), Basis.IDENTITY, C_WHITE, Color(0.5, 0.5, 0.55))
+	# крыша: выход, кондиционеры, тарелка, антенна
+	var rt := YI + y2 + 0.24
+	_box(c + Vector3(-6, rt + 1.1 - YI, 3), Vector3(3.0, 2.2, 2.6), Basis.IDENTITY, C_CONC, OPG_PLASTER, 2.0, C_CONC, Color(0.6, 0.6, 0.64))
+	for k in 3:
+		_box(c + Vector3(2.0 + k * 2.2, rt + 0.45 - YI, 4.5), Vector3(1.6, 0.9, 1.0), Basis.IDENTITY, C_METAL, Color(0.86, 0.87, 0.9))
+		_cyl(c + Vector3(2.0 + k * 2.2, rt + 0.9 - YI, 4.5), 0.38, 0.38, 0.03, C_WHITE, DARK, 12)
+	var sd := c + Vector3(7.5, rt - YI, -4.0)
+	_cyl(sd, 0.05, 0.05, 1.2, C_WHITE, DARK, 6)
+	_blob(sd + Vector3(0, 1.4, 0), Vector3(0.55, 0.55, 0.12), C_WHITE, Color(0.94, 0.94, 0.96), 1.0)
+	_cyl(sd + Vector3(-6.0, 0, 2.0), 0.04, 0.02, 4.0, C_WHITE, DARK, 6)
+	for k in 3:
+		_beam(sd + Vector3(-6.4, 2.6 + k * 0.5, 2.0), sd + Vector3(-5.6, 2.6 + k * 0.5, 2.0), 0.04, C_WHITE, DARK)
+	_solid(c + Vector3(0, (y2 + 0.8) * 0.5, 0), Vector3(W + 0.3, y2 + 0.8, D + 0.3))
+	# маркер двери: снаружи, лицом от здания (-z) — сюда world.gd ставит вход
+	var m := Marker3D.new()
+	m.name = "OpgDoor"
+	m.position = Vector3(dx, YI, front)
+	add_child(m)
+
+func _opg_fence_run(a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	var L := d.length()
+	var n := maxi(1, ceili(L / 4.0))
+	var dir := d / L
+	var yaw := atan2(dir.x, dir.z)
+	var bs := Basis(Vector3.UP, yaw)
+	for k in n + 1:
+		var p := a + d * (float(k) / n)
+		_at(p)
+		_box(p + Vector3(0, 1.35, 0), Vector3(0.5, 2.7, 0.5), Basis.IDENTITY, C_BRICK, OPG_BRICK, 1.0)
+		_box(p + Vector3(0, 2.76, 0), Vector3(0.62, 0.12, 0.62), Basis.IDENTITY, C_WHITE, TRIM)
+		_box(p + Vector3(0, 2.86, 0), Vector3(0.36, 0.1, 0.36), Basis.IDENTITY, C_WHITE, Color(0.9, 0.72, 0.3))
+		if k < n:
+			var q := a + d * ((k + 0.5) / n)
+			var seg := L / n - 0.5
+			_box(q + Vector3(0, 1.25, 0), Vector3(0.06, 2.3, seg), bs, C_SILO, OPG_FENCE, 1.0)
+			_box(q + Vector3(0, 2.44, 0), Vector3(0.1, 0.08, seg), bs, C_WHITE, DARK)
+			_box(q + Vector3(0, 0.12, 0), Vector3(0.1, 0.08, seg), bs, C_WHITE, DARK)
+	_solid((a + b) * 0.5 + Vector3(0, 1.4, 0), Vector3(0.5, 2.8, L), yaw)
+
+func _opg_fence() -> void:
+	var y := YI
+	var g0 := OPG_GATE - 4.2
+	var g1 := OPG_GATE + 4.2
+	_opg_fence_run(Vector3(OPG_FX0, y, OPG_FZ0), Vector3(g0, y, OPG_FZ0))
+	_opg_fence_run(Vector3(g1, y, OPG_FZ0), Vector3(OPG_FX1, y, OPG_FZ0))
+	_opg_fence_run(Vector3(OPG_FX1, y, OPG_FZ0), Vector3(OPG_FX1, y, OPG_FZ1))
+	_opg_fence_run(Vector3(OPG_FX1, y, OPG_FZ1), Vector3(OPG_FX0, y, OPG_FZ1))
+	_opg_fence_run(Vector3(OPG_FX0, y, OPG_FZ1), Vector3(OPG_FX0, y, OPG_FZ0))
+
+func _opg_gate() -> void:
+	var y := YI
+	var z0 := OPG_FZ0
+	_at(Vector3(OPG_GATE, y, z0))
+	# столбы ворот выше забора, с фонарями
+	for s: float in [-1.0, 1.0]:
+		var p := Vector3(OPG_GATE + s * 4.2, y, z0)
+		_box(p + Vector3(0, 1.6, 0), Vector3(0.7, 3.2, 0.7), Basis.IDENTITY, C_BRICK, OPG_BRICK, 1.0)
+		_box(p + Vector3(0, 3.26, 0), Vector3(0.84, 0.14, 0.84), Basis.IDENTITY, C_WHITE, TRIM)
+		_cyl(p + Vector3(0, 3.33, 0), 0.16, 0.12, 0.08, C_WHITE, DARK, 8)
+		_blob(p + Vector3(0, 3.55, 0), Vector3(0.2, 0.24, 0.2), C_WHITE, GLOW, 0.5)
+		_solid(p + Vector3(0, 1.6, 0), Vector3(0.7, 3.2, 0.7))
+		# створки распахнуты внутрь двора
+		var dir := Vector3(-s * 0.2, 0, 0.98).normalized()
+		var yaw := atan2(dir.x, dir.z)
+		var mid := p + dir * 2.05 + Vector3(0, 1.3, 0)
+		_box(mid, Vector3(0.08, 2.4, 3.9), Basis(Vector3.UP, yaw), C_SILO, OPG_FENCE.darkened(0.1), 1.0)
+		for hy: float in [0.15, 1.3, 2.45]:
+			_box(mid + Vector3(0, hy - 1.3, 0), Vector3(0.12, 0.08, 3.9), Basis(Vector3.UP, yaw), C_WHITE, DARK)
+		_solid(mid, Vector3(0.12, 2.4, 3.9), yaw)
+	# КПП: будка охраны справа от ворот
+	var kp := Vector3(OPG_GATE + 7.6, y, z0 + 3.2)
+	_box(kp + Vector3(0, 0.15, 0), Vector3(3.0, 0.3, 3.0), Basis.IDENTITY, C_CONC, Color(0.85, 0.85, 0.88), 1.5)
+	_box(kp + Vector3(0, 1.6, 0), Vector3(2.6, 2.6, 2.6), Basis.IDENTITY, C_CONC, Color(0.96, 0.96, 0.94), 2.0)
+	_box(kp + Vector3(0, 0.75, 0), Vector3(2.64, 0.9, 2.64), Basis.IDENTITY, C_WHITE, Color(0.36, 0.5, 0.78))
+	_box(kp + Vector3(0, 3.0, 0), Vector3(3.3, 0.2, 3.3), Basis.IDENTITY, C_WHITE, TRIM, 1.0, C_METAL, Color(0.5, 0.52, 0.58))
+	_decal(kp + Vector3(0, 1.85, -1.34), Vector3.LEFT, Vector3.UP, 1.6, 1.0, C_OPG_WIN)
+	_decal(kp + Vector3(-1.34, 1.85, 0), Vector3.FORWARD * -1.0, Vector3.UP, 1.6, 1.0, C_OPG_WIN)
+	_decal(kp + Vector3(0, 1.3, 1.34), Vector3.RIGHT, Vector3.UP, 0.9, 2.0, C_OPG_DOOR)
+	_box(kp + Vector3(-1.1, 2.75, -1.45), Vector3(0.2, 0.2, 0.3), Basis.IDENTITY, C_WHITE, GLOW)
+	_solid(kp + Vector3(0, 1.6, 0), Vector3(3.0, 3.2, 3.0))
+	# шлагбаум: поднят
+	var bp := Vector3(OPG_GATE + 3.6, y, z0 - 1.2)
+	_box(bp + Vector3(0, 0.55, 0), Vector3(0.36, 1.1, 0.36), Basis.IDENTITY, C_WHITE, Color(0.95, 0.85, 0.2))
+	_box(bp + Vector3(0, 1.12, 0), Vector3(0.44, 0.12, 0.44), Basis.IDENTITY, C_WHITE, DARK)
+	var arm := Basis(Vector3.FORWARD, deg_to_rad(-72.0))
+	for k in 6:
+		var a := bp + Vector3(0, 1.15, 0) + arm * Vector3(-0.35 - k * 0.8, 0, 0)
+		_box(a, Vector3(0.8, 0.12, 0.12), arm, C_WHITE, Color(0.92, 0.2, 0.2) if k % 2 == 0 else WHITE)
+	_solid(bp + Vector3(0, 0.55, 0), Vector3(0.4, 1.1, 0.4))
+
+func _opg_garage(c: Vector3) -> void:
+	_at(c)
+	var W := 13.0; var D := 9.0; var H := 3.6
+	_box(c + Vector3(0, H * 0.5, 0), Vector3(W, H, D), Basis.IDENTITY, C_BRICK, OPG_BRICK, 1.2)
+	_box(c + Vector3(0, H + 0.12, 0), Vector3(W + 0.4, 0.24, D + 0.4), Basis.IDENTITY, C_WHITE, TRIM, 1.0, C_CONC, Color(0.6, 0.6, 0.64))
+	for k in 2:   # два подъёмных ворот
+		var gx := c.x - 3.1 + k * 6.2
+		_box(Vector3(gx, YI + 1.35, c.z - D * 0.5 - 0.03), Vector3(4.6, 2.7, 0.06), Basis.IDENTITY, C_WHITE, DARK)
+		_box(Vector3(gx, YI + 1.3, c.z - D * 0.5 - 0.06), Vector3(4.3, 2.55, 0.04), Basis.IDENTITY, C_SILO, Color(0.86, 0.86, 0.9) if k == 0 else Color(0.7, 0.72, 0.78), 0.6)
+		_box(Vector3(gx, YI + 2.85, c.z - D * 0.5 - 0.2), Vector3(4.8, 0.3, 0.4), Basis.IDENTITY, C_METAL, Color(0.6, 0.62, 0.68))
+		_box(Vector3(gx, YI + 0.02, c.z - D * 0.5 - 1.2), Vector3(4.4, 0.04, 2.2), Basis.IDENTITY, C_CONC, Color(0.75, 0.75, 0.78), 2.0)
+	_box(Vector3(c.x, YI + 3.25, c.z - D * 0.5 - 0.1), Vector3(0.22, 0.22, 0.2), Basis.IDENTITY, C_WHITE, GLOW)
+	_solid(c + Vector3(0, H * 0.5, 0), Vector3(W, H, D))
+	# у гаража: шины, бочки, канистры
+	var t := Vector3(c.x + W * 0.5 + 0.9, YI, c.z - 2.0)
+	for k in 4:
+		_cyl(t + Vector3(0, k * 0.26, 0), 0.38, 0.38, 0.24, C_WHITE, Color(0.16, 0.16, 0.18), 12, 1.0, true, C_WHITE, Color(0.3, 0.3, 0.32))
+	_solid_cyl(t, 0.4, 1.05)
+	for k in 2:
+		var bp := Vector3(c.x + W * 0.5 + 0.8, YI, c.z + 0.5 + k * 0.85)
+		_cyl(bp, 0.32, 0.32, 0.9, C_METAL, [Color(0.25, 0.45, 0.8), Color(0.85, 0.25, 0.2)][k], 12)
+		_solid_cyl(bp, 0.33, 0.9)
+
+func _opg_parking() -> void:
+	var y := YI + 0.04
+	var z0 := OPG_Z - 9.0
+	_at(Vector3(OPG_X + 23.0, y, z0))
+	for k in 4:
+		var x := OPG_X + 17.0 + k * 6.0
+		_rect(x - 0.06, z0 - 2.6, x + 0.06, z0 + 2.6, y, C_WHITE, WHITE, 1.0)
+	_rect(OPG_X + 17.0, z0 + 2.54, OPG_X + 35.0, z0 + 2.66, y, C_WHITE, WHITE, 1.0)
+
+func _opg_bbq(c: Vector3) -> void:
+	_at(c)
+	# навес на четырёх столбах
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var p := c + Vector3(sx * 2.4, 0, sz * 3.2)
+			_box(p + Vector3(0, 1.3, 0), Vector3(0.16, 2.6, 0.16), Basis.IDENTITY, C_WOOD, WOOD, 1.0)
+			_solid(p + Vector3(0, 1.3, 0), Vector3(0.2, 2.6, 0.2))
+	_box(c + Vector3(0, 2.66, 0), Vector3(5.4, 0.12, 7.0), Basis.IDENTITY, C_WOOD, WOOD.darkened(0.1), 1.0)
+	_box(c + Vector3(0, 2.85, 0), Vector3(5.6, 0.12, 7.2), Basis(Vector3.FORWARD, deg_to_rad(4.0)), C_ROOF, Color(0.42, 0.56, 0.46), 1.4)
+	# стол и лавки
+	var t := c + Vector3(0, 0, -0.8)
+	_box(t + Vector3(0, 0.76, 0), Vector3(1.0, 0.06, 2.6), Basis.IDENTITY, C_WOOD, WOOD, 1.0)
+	for s: float in [-1.0, 1.0]:
+		_box(t + Vector3(0, 0.37, s * 1.0), Vector3(0.8, 0.74, 0.08), Basis.IDENTITY, C_WOOD, WOOD.darkened(0.15), 1.0)
+		_box(t + Vector3(s * 0.95, 0.44, 0), Vector3(0.36, 0.06, 2.4), Basis.IDENTITY, C_WOOD, WOOD, 1.0)
+		_box(t + Vector3(s * 0.95, 0.21, 0), Vector3(0.06, 0.42, 2.0), Basis.IDENTITY, C_WOOD, WOOD.darkened(0.15), 1.0)
+	_solid(t + Vector3(0, 0.4, 0), Vector3(2.3, 0.8, 2.6))
+	# на столе: бутылки, тарелки, шашлык
+	for k in 3:
+		_cyl(t + Vector3(0.15 * (k - 1), 0.79, -0.6 + k * 0.5), 0.05, 0.05, 0.26, C_WHITE, [Color(0.3, 0.55, 0.35), Color(0.6, 0.35, 0.2), Color(0.85, 0.9, 0.95)][k], 8)
+		_cyl(t + Vector3(-0.25, 0.79, -0.8 + k * 0.7), 0.16, 0.16, 0.02, C_WHITE, WHITE, 12)
+	# мангал на ножках, шампуры
+	var g := c + Vector3(0, 0, 2.4)
+	_box(g + Vector3(0, 0.75, 0), Vector3(1.1, 0.24, 0.4), Basis.IDENTITY, C_METAL, Color(0.25, 0.25, 0.28))
+	_box(g + Vector3(0, 0.875, 0), Vector3(1.0, 0.01, 0.32), Basis.IDENTITY, C_WHITE, Color(1.0, 0.45, 0.15, 0.0))
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			_box(g + Vector3(sx * 0.5, 0.32, sz * 0.16), Vector3(0.04, 0.64, 0.04), Basis.IDENTITY, C_WHITE, DARK)
+	for k in 5:
+		var sx := g + Vector3(-0.4 + k * 0.2, 0.92, 0)
+		_box(sx, Vector3(0.015, 0.015, 0.6), Basis.IDENTITY, C_WHITE, Color(0.8, 0.8, 0.84))
+		for j in 3:
+			_box(sx + Vector3(0, 0.02, -0.12 + j * 0.12), Vector3(0.06, 0.05, 0.08), Basis.IDENTITY, C_WHITE, Color(0.62, 0.3, 0.18))
+	_solid(g + Vector3(0, 0.45, 0), Vector3(1.1, 0.9, 0.4))
+
+func _opg_yard_details() -> void:
+	var y := YI
+	# флагшток с флагом-гербом
+	var f := Vector3(OPG_X - 9.5, y, OPG_Z - 12.0)
+	_at(f)
+	_cyl(f, 0.5, 0.5, 0.3, C_CONC, Color(0.85, 0.85, 0.88), 10)
+	_cyl(f + Vector3(0, 0.3, 0), 0.06, 0.05, 7.5, C_METAL, Color(0.86, 0.86, 0.9), 8)
+	_blob(f + Vector3(0, 7.85, 0), Vector3(0.1, 0.1, 0.1), C_WHITE, Color(0.9, 0.72, 0.3))
+	_box(f + Vector3(0.95, 6.9, 0), Vector3(1.8, 1.2, 0.03), Basis.IDENTITY, C_WHITE, Color(0.24, 0.08, 0.1))
+	_decal(f + Vector3(0.95, 6.9, -0.02), Vector3.LEFT, Vector3.UP, 1.1, 1.1, C_OPG_EMBLEM)
+	_decal(f + Vector3(0.95, 6.9, 0.02), Vector3.RIGHT, Vector3.UP, 1.1, 1.1, C_OPG_EMBLEM)
+	_solid_cyl(f, 0.5, 2.0)
+	# фонари во дворе
+	for p: Vector3 in [Vector3(OPG_X - 6.0, y, OPG_FZ0 + 3.5), Vector3(OPG_X + 14.0, y, OPG_FZ0 + 3.5), Vector3(OPG_FX0 + 3.0, y, OPG_FZ1 - 3.0)]:
+		_at(p)
+		_cyl(p, 0.12, 0.1, 5.5, C_METAL, DARK, 6)
+		_beam(p + Vector3(0, 5.3, 0), p + Vector3(0, 5.5, 1.1), 0.07, C_WHITE, DARK)
+		_box(p + Vector3(0, 5.42, 1.25), Vector3(0.3, 0.16, 0.5), Basis.IDENTITY, C_WHITE, DARK)
+		_box(p + Vector3(0, 5.32, 1.25), Vector3(0.24, 0.05, 0.4), Basis.IDENTITY, C_WHITE, GLOW)
+		_solid_cyl(p, 0.15, 5.5)
+	# скамейка у входа и урна
+	var bn := Vector3(OPG_X + 3.0, y, OPG_Z - 10.2)
+	_bench(bn, Basis(Vector3.UP, PI))
+	_solid(bn + Vector3(0, 0.45, 0), Vector3(1.6, 0.9, 0.5))
+	_cyl(Vector3(OPG_X + 4.4, y, OPG_Z - 10.1), 0.22, 0.25, 0.6, C_METAL, Color(0.3, 0.45, 0.35), 10)
+	# ящики и поддоны у забора за зданием
+	for k in 3:
+		var cp := Vector3(OPG_X - 6.0 + k * 1.3, y, OPG_FZ1 - 1.2)
+		_box(cp + Vector3(0, 0.45, 0), Vector3(1.0, 0.9, 0.9), Basis(Vector3.UP, 0.1 * k), C_PLANK_H, WOOD, 0.9)
+		_solid(cp + Vector3(0, 0.45, 0), Vector3(1.0, 0.9, 0.9))
+	# будка с собакой-сторожем
+	var dh := Vector3(OPG_FX1 - 2.6, y, OPG_FZ0 + 9.0)
+	_box(dh + Vector3(0, 0.45, 0), Vector3(1.1, 0.9, 1.3), Basis.IDENTITY, C_PLANK_H, Color(0.86, 0.62, 0.42), 0.8)
+	_gable(dh + Vector3(0, 0.9, 0), 1.1, 1.3, 0.5, Basis.IDENTITY, ROOFS[1], Color(0.86, 0.62, 0.42), true, true)
+	_decal(dh + Vector3(-0.56, 0.38, 0), Vector3.FORWARD * -1.0, Vector3.UP, 0.5, 0.6, C_WHITE, Color(0.15, 0.12, 0.12))
+	_solid(dh + Vector3(0, 0.6, 0), Vector3(1.2, 1.2, 1.4))
+
+## Газоны вдоль забора, клумбы у фасада и деревья — двор не сплошной асфальт.
+func _opg_green() -> void:
+	var y := YI + 0.045
+	_rect(OPG_FX0 + 0.3, OPG_FZ1 - 4.2, OPG_X + 15.5, OPG_FZ1 - 0.3, y, C_MEADOW, WHITE, 2.5)
+	_rect(OPG_FX0 + 0.3, OPG_FZ0 + 0.3, OPG_FX0 + 3.0, OPG_FZ1 - 4.2, y, C_MEADOW, WHITE, 2.5)
+	_rect(OPG_FX1 - 3.2, OPG_FZ0 + 6.5, OPG_FX1 - 0.3, OPG_Z + 1.5, y, C_MEADOW, WHITE, 2.5)
+	for z: float in [OPG_FZ0 + 4.0, OPG_FZ0 + 16.0, OPG_FZ0 + 27.0]:
+		_tree(Vector3(OPG_FX0 + 1.6, YI, z), 0, 0.9)
+	for x: float in [OPG_FX0 + 8.0, OPG_X - 1.0, OPG_X + 9.0]:
+		_tree(Vector3(x, YI, OPG_FZ1 - 2.2), 1, 0.85)
+	# клумбы перед фасадом (между окнами первого этажа)
+	var front := OPG_Z - 8.0
+	for x: float in [-9.5, -5.5, -1.5, 2.5]:
+		var p := Vector3(OPG_X + x, YI, front - 0.75)
+		_at(p)
+		_box(p + Vector3(0, 0.18, 0), Vector3(1.9, 0.36, 0.9), Basis.IDENTITY, C_STONE, Color(0.9, 0.9, 0.92), 1.0)
+		_box(p + Vector3(0, 0.37, 0), Vector3(1.7, 0.04, 0.7), Basis.IDENTITY, C_MEADOW, Color(0.55, 0.42, 0.3), 1.0)
+		for k in 4:
+			var fp := p + Vector3(-0.6 + k * 0.4, 0.5, 0.06 * ((k % 2) * 2 - 1))
+			_blob(fp, Vector3(0.22, 0.17, 0.22), C_WHITE, Color(0.36, 0.66, 0.32), 1.0)
+			_blob(fp + Vector3(0, 0.12, 0), Vector3(0.08, 0.06, 0.08), C_WHITE, [Color(0.95, 0.3, 0.35), Color(1.0, 0.85, 0.3), Color(0.95, 0.95, 1.0), Color(0.75, 0.45, 0.9)][k])
+		_solid(p + Vector3(0, 0.2, 0), Vector3(1.9, 0.4, 0.9))

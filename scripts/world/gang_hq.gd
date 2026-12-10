@@ -105,6 +105,7 @@ func build() -> void:
 	_rest_room()
 	_boss_office()
 	_meeting_room()
+	_doors()
 	_commit()
 
 ## Зона по точке: каждая зона — своя поверхность со своими лампами (свет не «течёт» сквозь стены,
@@ -1275,3 +1276,85 @@ func _meeting_room() -> void:
 	_cyl(wc + Vector3(0, 1.0, 0), 0.16, 0.16, 0.42, C_WHITE, Color(0.55, 0.8, 0.98), 12)
 	_box(wc + Vector3(-0.19, 0.75, 0), Vector3(0.04, 0.06, 0.12), 0.0, C_WHITE, Color(0.3, 0.5, 0.9))
 	_solid(wc + Vector3(0, 0.7, 0), Vector3(0.4, 1.4, 0.4))
+
+# ======================================================================= двери
+## Распахнутые полотна в проёмах: hinge — петля у косяка, along — вдоль стены к другому косяку,
+## into — в какую комнату открывается. Полотно с филёнками, ручки с обеих сторон, тонкая коллизия.
+func _door_leaf(hinge: Vector3, along: Vector3, into: Vector3, w: float, h: float, ang_deg: float, steel := false) -> void:
+	var a := deg_to_rad(ang_deg)
+	var d := (along * cos(a) + into * sin(a)).normalized()
+	var nl := Vector3(-d.z, 0, d.x)
+	var yaw := atan2(-d.z, d.x)
+	var ww := w - 0.04
+	var c := hinge + d * (ww * 0.5 + 0.02) + Vector3(0, h * 0.5, 0)
+	var body := Color(0.66, 0.68, 0.72) if steel else WALNUT
+	_box(c, Vector3(ww, h - 0.02, 0.05), yaw, C_WHITE, body.darkened(0.1))
+	for sd: float in [1.0, -1.0]:
+		_pic(c + nl * sd * 0.027, nl * sd, ww - 0.01, h - 0.03, C_DOOR_STEEL if steel else C_DOOR)
+		# ручка-скоба у свободного края
+		var hp := hinge + d * (ww - 0.08) + Vector3(0, 1.02, 0) + nl * sd * 0.07
+		_box(hp, Vector3(0.16, 0.03, 0.03), yaw, C_WHITE, GOLD if not steel else Color(0.9, 0.9, 0.94))
+		_box(hp - nl * sd * 0.03 + d * 0.06, Vector3(0.03, 0.03, 0.05), yaw, C_WHITE, GOLD if not steel else Color(0.9, 0.9, 0.94))
+		_box(hinge + d * (ww - 0.08) + Vector3(0, 0.98, 0) + nl * sd * 0.03, Vector3(0.05, 0.2, 0.012), yaw, C_WHITE, GOLD.darkened(0.2) if not steel else STEEL)
+	# петли
+	for hy: float in [0.3, h - 0.3]:
+		_cyl(hinge + Vector3(0, hy - 0.07, 0) + d * 0.01, 0.022, 0.022, 0.14, C_WHITE, GOLD if not steel else DARK, 6)
+	# упор на полу
+	_cyl(hinge + d * (ww + 0.06), 0.03, 0.025, 0.05, C_WHITE, DARK, 6)
+	_solid(c, Vector3(ww, h, 0.06), yaw)
+
+func _doors() -> void:
+	# первый этаж
+	_door_leaf(Vector3(-7.7, 0, 1.2), Vector3.RIGHT, Vector3.FORWARD, 1.1, 2.2, 82.0)            # проходная → спортзал
+	_door_leaf(Vector3(-5.0, 0, -1.0), Vector3.BACK, Vector3.LEFT, 1.3, 2.3, 78.0)               # зал → спортзал
+	_door_leaf(Vector3(4.0, 0, -4.9), Vector3.BACK, Vector3.RIGHT, 1.1, 2.2, 75.0, true)         # зал → касса (стальная)
+	# второй этаж
+	_door_leaf(Vector3(-5.0, F2, -5.45), Vector3.BACK, Vector3.LEFT, 1.1, 2.2, 80.0)             # галерея → комната отдыха
+	_door_leaf(Vector3(4.0, F2, -6.05), Vector3.BACK, Vector3.RIGHT, 1.2, 2.3, 78.0)             # галерея → кабинет
+	_door_leaf(Vector3(9.55, F2, 1.0), Vector3.LEFT, Vector3.BACK, 1.1, 2.2, 80.0)               # кабинет → переговорная
+	_jukebox(Vector3(5.55, 0, 7.45), PI)
+	_cash_extras()
+
+## Музыкальный автомат: полукруглый верх, светящееся окно, решётка динамика, хром.
+func _jukebox(p: Vector3, yaw: float) -> void:
+	var b := Basis(Vector3.UP, yaw)
+	var f := b.z   # «лицо»
+	_box(p + Vector3(0, 0.6, 0), Vector3(0.9, 1.2, 0.55), yaw, C_WOOD, Color(0.62, 0.24, 0.2), 0.5)
+	_cyl_ax(p + Vector3(0, 1.2, 0), b.z, 0.45, 0.55, C_WOOD, Color(0.62, 0.24, 0.2), 14)
+	_cyl_ax(p + Vector3(0, 1.2, 0) + f * 0.005, b.z, 0.36, 0.56, C_WHITE, GLOW, 14)
+	_cyl_ax(p + Vector3(0, 1.2, 0) + f * 0.01, b.z, 0.3, 0.57, C_WHITE, Color(1.0, 0.75, 0.35, 0.0), 14)
+	_pic(p + Vector3(0, 0.95, 0) + f * 0.285, f, 0.6, 0.3, C_TV, Color(1.0, 0.9, 0.7, 0.0))
+	_pic(p + Vector3(0, 0.45, 0) + f * 0.285, f, 0.6, 0.5, C_VENT, Color(0.86, 0.8, 0.7))
+	for s: float in [-1.0, 1.0]:
+		_box(p + Vector3(0, 0.65, 0) + b.x * s * 0.42 + f * 0.24, Vector3(0.06, 1.1, 0.06), yaw, C_WHITE, Color(1.0, 0.55, 0.85, 0.0))
+	_box(p + Vector3(0, 0.03, 0), Vector3(0.96, 0.06, 0.6), yaw, C_METAL, STEEL)
+	_lamp(p + Vector3(0, 1.3, 0) + f * 0.6, 1.6)
+	_solid(p + Vector3(0, 0.8, 0), Vector3(0.9, 1.6, 0.55), yaw)
+
+## Касса: спортивные сумки с деньгами, мешки, лампа на сейфе, телефон на стене.
+func _cash_extras() -> void:
+	for k in 2:
+		var bp := Vector3(9.2 - k * 0.9, 0, -6.9 + k * 0.25)
+		var yaw := 0.3 - k * 0.5
+		_box(bp + Vector3(0, 0.2, 0), Vector3(0.75, 0.38, 0.38), yaw, C_FABRIC, [Color(0.25, 0.3, 0.45), Color(0.2, 0.2, 0.22)][k], 0.5)
+		_cyl_ax(bp + Vector3(0, 0.36, 0), Basis(Vector3.UP, yaw).x, 0.19, 0.74, C_FABRIC, [Color(0.25, 0.3, 0.45), Color(0.2, 0.2, 0.22)][k], 10)
+		_beam(bp + Basis(Vector3.UP, yaw) * Vector3(-0.2, 0.52, 0), bp + Basis(Vector3.UP, yaw) * Vector3(0.2, 0.52, 0), 0.03, C_WHITE, DARK)
+		# пачки торчат из расстёгнутой сумки
+		for j in 3:
+			_money_stack(bp + Basis(Vector3.UP, yaw) * Vector3(-0.18 + j * 0.16, 0.5, 0.02), yaw + 0.3 * j, 1)
+	# мешки с долларом
+	for k in 3:
+		var mp := Vector3(6.0 + k * 0.55, 0, -6.95 - (k % 2) * 0.2)
+		_blob(mp + Vector3(0, 0.3, 0), Vector3(0.26, 0.3, 0.24), C_FABRIC, Color(0.86, 0.78, 0.6), 0.6)
+		_cyl(mp + Vector3(0, 0.56, 0), 0.06, 0.1, 0.14, C_FABRIC, Color(0.8, 0.72, 0.55), 8)
+		_cyl(mp + Vector3(0, 0.6, 0), 0.07, 0.07, 0.03, C_WHITE, Color(0.7, 0.3, 0.2), 8)
+		_pic(mp + Vector3(0, 0.3, 0.245), Vector3.BACK, 0.2, 0.2, C_MONEY, Color(0.4, 0.6, 0.3))
+	# настольная лампа на большом сейфе и дисковый телефон на стене
+	var lp := Vector3(10.35, 1.15, -6.6)
+	_cyl(lp, 0.1, 0.1, 0.03, C_WHITE, Color(0.2, 0.4, 0.3), 10)
+	_beam(lp, lp + Vector3(-0.1, 0.35, 0), 0.025, C_WHITE, GOLD)
+	_cyl(lp + Vector3(-0.15, 0.3, 0), 0.08, 0.16, 0.14, C_WHITE, Color(0.2, 0.45, 0.32), 10)
+	var ph := Vector3(4.12, 1.45, -2.4)
+	_box(ph, Vector3(0.06, 0.26, 0.2), 0.0, C_WHITE, Color(0.8, 0.22, 0.2))
+	_box(ph + Vector3(0.06, 0.08, 0), Vector3(0.07, 0.06, 0.26), 0.0, C_WHITE, Color(0.8, 0.22, 0.2))
+	_cyl_ax(ph + Vector3(0.035, -0.04, 0), Vector3.RIGHT, 0.07, 0.01, C_WHITE, TRIM, 10)

@@ -2,6 +2,7 @@ extends Node3D
 ## Точка входа: город (scenes/city/city.tscn), освещение, небо, игрок, камера, интерфейс.
 
 const CITY := "res://scenes/city/city_baked.scn"   # склеенный город (tools/bake_city.gd)
+const HQ_POS := Vector3(-2600, 120, -2600)        # интерьер базы ОПГ — далеко за пределами карты
 
 var player: Player
 var rig: CameraRig
@@ -91,7 +92,36 @@ func _ready() -> void:
 	rig.snap()
 	_spawn_cars(city)
 	_spawn_cars(village)
+	_gang_hq(village)
 	_ui()
+
+## База ОПГ: интерьер стоит далеко от карты (его не видно), вход и выход — «пикапы» у дверей.
+func _gang_hq(village: Node3D) -> void:
+	var door := village.get_node_or_null("OpgDoor") as Node3D
+	if door == null:
+		return
+	var hq := GangHQ.new()
+	hq.name = "GangHQ"
+	hq.position = HQ_POS
+	add_child(hq)
+	var out_spot := Marker3D.new()      # куда выходим: на крыльце, лицом от двери
+	out_spot.position = door.global_position + Vector3(0, 0.5, -2.2)
+	add_child(out_spot)
+	var in_spot := Marker3D.new()       # куда входим: холл у двери, лицом внутрь
+	in_spot.position = HQ_POS + Vector3(-8.0, 0.0, 5.2)
+	add_child(in_spot)
+	var enter := DoorPickup.make("ОПГ «Северные»", "Вход")
+	enter.position = door.global_position + Vector3(0, 0.5, -1.0)
+	enter.target = in_spot
+	enter.target_yaw = 0.0
+	enter.player = player
+	add_child(enter)
+	var leave := DoorPickup.make("Выход", "на улицу")
+	leave.position = HQ_POS + Vector3(-8.0, 0.0, 6.9)
+	leave.target = out_spot
+	leave.target_yaw = 0.0
+	leave.player = player
+	add_child(leave)
 
 func _environment() -> void:
 	var env := Environment.new()

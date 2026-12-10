@@ -813,9 +813,63 @@ CELLS = [
 ]
 
 
+def opg_window(bars=False):
+    """окно базы снаружи: белая рама, стекло с отражением неба, жалюзи до половины, по желанию решётка"""
+    im = canvas((246, 244, 238))
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = S * 0.05, S * 0.04, S * 0.95, S * 0.9
+    d.rectangle([x0, y0, x1, y1], fill=(246, 244, 238), outline=INK, width=lw(4))
+    gx0, gy0, gx1, gy1 = x0 + S * 0.05, y0 + S * 0.05, x1 - S * 0.05, y1 - S * 0.04
+    for y in range(int(gy0), int(gy1)):
+        t = (y - gy0) / (gy1 - gy0)
+        d.line([gx0, y, gx1, y], fill=mix((150, 205, 245), (52, 88, 140), t))
+    for k in range(12):   # жалюзи
+        y = gy0 + k * 15
+        d.rectangle([gx0, y, gx1, y + 12], fill=(232, 228, 214), outline=(180, 176, 166))
+    d.polygon([(gx0 + 30, gy1 - 10), (gx0 + 90, gy1 - 10), (gx1 - 50, gy0 + 190), (gx1 - 110, gy0 + 190)], fill=(196, 226, 250))
+    mx = (gx0 + gx1) / 2
+    d.rectangle([mx - lw(5), gy0, mx + lw(5), gy1], fill=(246, 244, 238), outline=INK, width=lw(2))
+    d.rectangle([gx0, gy0, gx1, gy1], outline=INK, width=lw(3))
+    d.rectangle([x0 - 6, y1, x1 + 6, S * 0.97], fill=(220, 220, 224), outline=INK, width=lw(3))   # отлив
+    if bars:
+        for k in range(1, 6):
+            x = x0 + (x1 - x0) * k / 6
+            d.rectangle([x - 7, y0, x + 7, y1], fill=(60, 60, 70), outline=INK)
+        for y in (S * 0.3, S * 0.62):
+            d.rectangle([x0, y - 7, x1, y + 7], fill=(60, 60, 70), outline=INK)
+    return im
+
+
+def opg_sign():
+    """вывеска 4:1 «СЕВЕРНЫЕ»: бордовая, золотые буквы, подобранный размер"""
+    W, H = S * 4, S
+    big = Image.new("RGB", (W, H), (70, 22, 30))
+    d = ImageDraw.Draw(big)
+    d.rectangle([lw(10), lw(10), W - lw(10), H - lw(10)], outline=(236, 190, 70), width=lw(10))
+    d.rectangle([0, 0, W - 1, H - 1], outline=INK, width=lw(6))
+    size = 0.7
+    while True:
+        f = ImageFont.truetype(FONT, int(H * size))
+        if d.textlength("СЕВЕРНЫЕ", font=f) < W * 0.76:
+            break
+        size *= 0.94
+    w = d.textlength("СЕВЕРНЫЕ", font=f)
+    d.text((W / 2 - w / 2, H / 2 - H * size * 0.62), "СЕВЕРНЫЕ", font=f, fill=(255, 226, 130), stroke_width=lw(4), stroke_fill=INK)
+    for x in (W * 0.035, W * 0.965):
+        d.regular_polygon((x, H / 2, H * 0.16), 5, fill=(236, 190, 70), outline=INK)
+    return big.resize((S, S), Image.LANCZOS)
+
+
+def opg_cells():
+    """50..54 — база ОПГ «Северные»: окно, окно с решёткой, железная дверь, герб, вывеска.
+    Дверь и герб — общие с атласом интерьеров (tools/make_interior_atlas.py): снаружи и внутри одно и то же."""
+    import make_interior_atlas as mi
+    return [opg_window(), opg_window(True), mi.door_steel(), mi.emblem(), opg_sign()]
+
+
 def main():
     atlas = Image.new("RGB", (N * CELL, N * CELL), (255, 0, 255))
-    for i, im in enumerate(CELLS):
+    for i, im in enumerate(CELLS + opg_cells()):
         im = im.resize((IN, IN), Image.LANCZOS)
         cx, cy = (i % N) * CELL, (i // N) * CELL
         # поля: растягиваем края, чтобы мипмапы не тянули соседей
@@ -829,7 +883,7 @@ def main():
         padded.paste(lef, (0, PAD)); padded.paste(rig, (PAD + IN, PAD))
         atlas.paste(padded, (cx, cy))
     atlas.save("assets/textures/village_atlas.png")
-    print("ячеек:", len(CELLS))
+    print("ячеек:", len(CELLS) + 5)
 
 
 if __name__ == "__main__":
