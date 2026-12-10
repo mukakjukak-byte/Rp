@@ -18,7 +18,11 @@ var _wave_timer := 0.0
 var _dancing := false
 var spawn_point := Vector3.ZERO  # куда вернуть игрока, если он упал под карту
 
-const IDLE_VARIATIONS := ["idle_look", "idle_watch", "idle_stretch", "idle_scratch", "idle_shift", "idle_hips"]
+const IDLE_VARIATIONS := ["idle_look", "idle_watch", "idle_stretch", "idle_scratch", "idle_shift", "idle_hips", "idle_yawn", "idle_tap", "idle_shrug"]
+var _exertion := 0.0             # усталость: растёт на бегу, спадает в покое (тяжёлое дыхание)
+var _fall_speed := 0.0           # скорость падения перед касанием земли
+var _land_anim := "land"
+var _acc_s := Vector3.ZERO       # сглаженное ускорение для вторичной динамики
 const BODY_MASS := 70.0          # масса игрока для толчков предметов, кг
 var _idle_time := 0.0            # сколько стоим без дела
 var _next_variation := 5.0
@@ -26,6 +30,7 @@ var _variation := ""             # играющая сейчас idle-вариа
 var _variation_left := 0.0
 var _last_variation := ""
 var _prev_hv := Vector3.ZERO
+var _prev_hv_acc := Vector3.ZERO
 var _prev_yaw := 0.0
 var _lean := Vector2.ZERO        # x — наклон вперёд/назад, y — вбок
 var _glance := Vector2.ZERO      # случайный взгляд в сторону, пока стоим
@@ -93,8 +98,15 @@ func _physics_process(delta: float) -> void:
 	velocity.z = hv.z
 
 	if is_on_floor():
-		if _air_time > 0.45:
-			_land_timer = 0.18
+		if _air_time > 0.3:
+			# мягкое или жёсткое приземление — по скорости падения
+			if _fall_speed > 10.5:
+				_land_anim = "land_hard"
+				_land_timer = 0.55
+			elif _fall_speed > 4.0:
+				_land_anim = "land"
+				_land_timer = 0.22
+			model.land(_fall_speed)
 		_air_time = 0.0
 		if Input.is_action_just_pressed("jump") or GameInput.jump_requested:
 			velocity.y = JUMP_VELOCITY
@@ -110,6 +122,8 @@ func _physics_process(delta: float) -> void:
 	GameInput.dance_requested = false
 
 	var pre_velocity := velocity
+	if not is_on_floor():
+		_fall_speed = maxf(0.0, -velocity.y)
 	move_and_slide()
 	_push_bodies(pre_velocity)
 
@@ -118,7 +132,20 @@ func _physics_process(delta: float) -> void:
 		var target_yaw := atan2(-hv.x, -hv.z)
 		model.rotation.y = lerp_angle(model.rotation.y, target_yaw, minf(1.0, TURN_SPEED * delta))
 	_update_lean(delta, hv)
-	_update_anim(delta, hv.length())
+	# усталость: бег — набирается за ~8 с, в покое уходит за ~12 с
+	var spd := hv.length()
+	if spd > 4.5:
+		_exertion = minf(1.0, _exertion + delta * 0.13)
+	elif spd < 0.3:
+		_exertion = maxf(0.0, _exertion - delta * 0.08)
+	else:
+		_exertion = maxf(0.0, _exertion - delta * 0.03)
+	var acc := (hv - _prev_hv_acc) / maxf(delta, 0.001)
+	_prev_hv_acc = hv
+	_acc_s = _acc_s.lerp(acc, minf(1.0, 10.0 * delta))
+	var sec_w := 0.0 if model.current() in ["dance", "land_hard"] else (0.5 if not is_on_floor() else 1.0)
+	model.set_motion(_acc_s, _exertion, sec_w)
+	_update_anim(delta, spd)
 	_update_look(delta)
 	_update_blob()
 
@@ -216,11 +243,11 @@ func _update_look(delta: float) -> void:
 	model.look.target_pitch = tp
 	var cur := model.current()
 	var w := 1.0
-	if cur in ["dance", "jump", "fall", "land", "idle_look", "idle_stretch", "idle_shift", "idle_scratch"]:
+	if cur in ["dance", "jump", "fall", "land", "land_hard", "idle_look", "idle_stretch", "idle_shift", "idle_scratch", "idle_yawn"]:
 		w = 0.0
-	elif cur == "run":
+	elif cur in ["run", "jog"]:
 		w = 0.45
-	elif cur in ["wave", "idle_watch", "idle_hips"]:
+	elif cur in ["wave", "idle_watch", "idle_hips", "idle_shrug", "idle_tap"]:
 		w = 0.5
 	model.look.weight = w
 
@@ -235,16 +262,12 @@ func _read_move() -> Vector2:
 func _update_anim(delta: float, speed: float) -> void:
 	_land_timer -= delta
 	_wave_timer -= delta
-	if not is_on_floor() and _air_time > 0.12:
+	if not is_on_floor() and (_air_time > 0.12 or velocity.y > 1.5):
 		model.play("jump" if velocity.y > 0.5 else "fall", 0.15)
-	elif _land_timer > 0.0:
-		model.play("land", 0.08)
-	elif speed > 3.6:
-		model.play("run", 0.2, clampf(speed / 6.0, 0.7, 1.4))
-		_wave_timer = 0.0
-		_dancing = false
-	elif speed > 0.25:
-		model.play("walk", 0.2, clampf(speed / 2.3, 0.5, 1.6))
+	elif _land_timer > 0.0 and (speed < 2.5 or _land_anim == "land_hard"):
+		model.play(_land_anim, 0.06)
+	elif speed > 0.22:
+		model.play_loco(_pick_loco(speed), speed, 0.28)
 		_wave_timer = 0.0
 		_dancing = false
 	elif _wave_timer > 0.0:
@@ -256,6 +279,21 @@ func _update_anim(delta: float, speed: float) -> void:
 		return
 	_idle_time = 0.0
 	_variation = ""
+
+## Какой цикл подходит скорости: ближайший по естественной скорости (в логарифме), с гистерезисом,
+## чтобы на границе не дёргался туда-сюда.
+func _pick_loco(speed: float) -> String:
+	var best := ""
+	var best_d := 1e9
+	for n: String in CharacterModel.LOCO:
+		var v: float = CharacterModel.loco_speed.get(n, 1.0)
+		var d := absf(log(speed / v))
+		if n == model.current():
+			d -= 0.12
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
 
 ## Стоит без дела — время от времени сам что-то делает: осматривается, смотрит на часы, потягивается...
 func _idle_living(delta: float) -> void:
