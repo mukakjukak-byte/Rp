@@ -177,6 +177,7 @@ func _spawn_cars(city: Node) -> void:
 	for m in drive.get_children():
 		var path := "res://assets/vehicles/%s.tscn" % String(m.get_meta("car", ""))
 		if not ResourceLoader.exists(path):
+			push_error("нет машины %s (не попала в сборку?)" % path)
 			continue
 		var c: Node3D = (load(path) as PackedScene).instantiate()
 		holder.add_child(c)
