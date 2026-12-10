@@ -1,13 +1,13 @@
 extends SceneTree
 ## Склейка города для телефона: все неподвижные модели из scenes/city/city.tscn
-## объединяются в крупные сетки (квадраты 96x96 м, по одному куску на материал),
+## объединяются в крупные сетки (квадраты 64x64 м, по одному куску на материал),
 ## коллизии — в одно тело на квадрат. Тысячи объектов -> пара сотен вызовов отрисовки.
 ## Результат: scenes/city/city_baked.scn (его загружает игра).
 ## Запуск: godot --headless -s tools/bake_city.gd
 const SRC := "res://scenes/city/city.tscn"
 const OUT := "res://scenes/city/city_baked.scn"
-const CHUNK := 96.0
-const SMALL_VIS := 140.0   # мелочь (машины, фонари, урны) дальше не рисуется
+const CHUNK := 64.0   # кусок поменьше: телефон точнее отсекает невидимое и не попавшее в тени
+const SMALL_VIS := 105.0   # мелочь (машины, фонари, урны) дальше не рисуется
 const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")

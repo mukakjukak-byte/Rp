@@ -13,6 +13,8 @@ var look: LookModifier      # голова и глаза следят за це�
 var _model: Node3D
 var _current := ""
 
+const MOBILE_LOD_BIAS := 0.3
+
 func _ready() -> void:
 	if _scene == null and ResourceLoader.exists(MODEL_PATH):
 		_scene = load(MODEL_PATH)
@@ -23,6 +25,10 @@ func _ready() -> void:
 	_model.rotation.y = PI # модель смотрит в +Z, в Godot «вперёд» = -Z
 	_model.position.y = -0.057
 	add_child(_model)
+	if OS.has_feature("mobile"):
+		# на телефоне персонаж (~100 тыс. треугольников, плюс два прохода теней) берёт упрощённые LOD раньше
+		for mi in _model.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).lod_bias = MOBILE_LOD_BIAS
 	var skels := _model.find_children("*", "Skeleton3D", true, false)
 	if skels.is_empty():
 		return

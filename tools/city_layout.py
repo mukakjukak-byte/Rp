@@ -529,6 +529,10 @@ for (x, z, r, h) in [(-260, -180, 180, 55), (-300, 160, 200, 70), (-260, 480, 19
 
 # машины не паркуются перед воротами вилл
 items[:] = [it for it in items if not (it["kind"] == "car" and any(math.hypot(it["x"] - gx, it["z"] - gz) < 8.0 for gx, gz in GATES))]
+# машин было ~390 (больше половины треугольников города): каждая третья убрана — для телефона
+_cars = [it for it in items if it["kind"] == "car"]
+_drop = {id(it) for i, it in enumerate(_cars) if i % 3 == 2}
+items[:] = [it for it in items if id(it) not in _drop]
 
 # ======================================================================
 # Проверки
