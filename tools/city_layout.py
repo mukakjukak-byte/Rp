@@ -17,11 +17,22 @@ SPECIAL_SIZE = {"fountain": (9, 4, 9), "pond": (14, 1, 14), "pier": (0, 0, 0), "
                 "cone": (0.46, 0.75, 0.46), "plinth": (1, 1, 1), "steps": (1, 0.32, 0.7), "ball": (0.44, 0.44, 0.44), "beachball": (0.8, 0.8, 0.8)}
 for i in range(5): SPECIAL_SIZE[f"billboard_{i}"] = (0.6, 12, 0.6)
 
+# Подгонка паков под рост игрока (1.73 м), дверь должна быть ~2.1-2.5 м — проверено по снимкам фасадов
+# (tools/door_test.gd): у мегапака двери ровно в рост человека, заправка игрушечная,
+# у кафе icity двери под 4 м, у кирпичных urban — около 3 м.
+def KS(key):
+    if key.startswith("mega_"): return 1.2
+    if key == "carto_Cube_021": return 1.35          # заправка
+    if key in ("icity_tenda_005", "icity_tenda_006", "icity_vetro_016"): return 0.7
+    if key.startswith("urban_Building"): return 0.8
+    return 1.0
+
 def size(key, s=1.0):
     if key.startswith("special:"):
         w, h, d = SPECIAL_SIZE[key[8:]]
     else:
         w, h, d = S[key]
+    s *= KS(key)
     return w * s, h * s, d * s
 
 def add(group, key, x, z, yaw, s=1.0, kind="prop", y=0.0, sv=None):
@@ -253,6 +264,22 @@ def FILLROW(face, line, a, b, pool, start=0, gap=0.8):
         total += size(q)[0] + (gap if chosen else 0); chosen.append(q)
     return ROW(face, line, a, b, chosen) if chosen else 0.0
 
+GAS_ZONES = []
+GAS_D = 0.0
+def GAS(x0, z0):
+    """Заправка на углу квартала: своя площадка без цоколя и лестниц, перед навесом пусто (заезд машин).
+    Возвращает ширину участка вдоль улицы."""
+    global GAS_D
+    w, h, d = size("carto_Cube_021")
+    lot_w = w + 5.0
+    x, z = x0 + 0.5 + lot_w / 2, z0 + 0.5 + 1.5 + d / 2
+    add("Props", "special:plinth", x, z - 0.5, YAW["N"], 1.0, "flat", 0.0, (lot_w, 0.06, d + 3.0))
+    add("Buildings", "carto_Cube_021", x, z, YAW["N"], 1.0, "building", 0.06)
+    GAS_D = d + 3.5
+    # перед заправкой и на тротуаре у въезда ничего не ставим
+    GAS_ZONES.append((x0, z0 - 4.0, x0 + 0.5 + lot_w, z0 + GAS_D))
+    return lot_w + 1.0
+
 def BLK(bx, bz, n, s, e, w, start=0):
     """Квартал: дома по 4 сторонам. Возвращает внутренний двор (x0, z0, x1, z1)."""
     x0, z0, x1, z1 = BLOCK(bx, bz)
@@ -453,7 +480,14 @@ YARD(BLK(5, 3, P(MSHOP, 0, 3), P(MSHOP, 3, 3), P(MSHOP, 6, 2), P(MSHOP, 8, 2)), 
 
 # Ряд 4
 # (0,4) заправка, магазины и автосалон во дворе
-r = BLK(0, 4, ["021", "012", "027", "017"], ["001", "002", "030", "005"], ["028"], ["029"])
+# заправка — отдельный участок на углу: бетонная площадка, заезд с улицы, по 2+ м до соседей
+x0, z0, x1, z1 = BLOCK(0, 4)
+GAS_W = GAS(x0, z0)
+dn = FILLROW("N", z0, x0 + GAS_W, x1, ["012", "027", "017"], 0)
+ds = FILLROW("S", z1, x0, x1, ["001", "002", "030", "005"], 1)
+de = FILLROW("E", x1, z0 + dn, z1 - ds, ["028"], 2)
+dw = FILLROW("W", x0, z0 + GAS_D, z1 - ds, ["029"], 3)
+r = (x0 + GAS_W + 1.0, z0 + dn + 1.0, x1 - de - 1.0, z1 - ds - 1.0)
 PARKING(r[0] + 1, r[1] + 3, r[2] - 1, r[3] - 3, rows=2, fill=(1,))
 SP("billboard_3", (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0, 1.0, "Props")
 # (1,4) торговая улица: магазины, кафе, рынок во дворе
@@ -551,7 +585,7 @@ for rx in ROADS:
             SP("traffic_light", rx + 0.9, rz + 0.9, 0, 1.0, "Props")
             SP("traffic_light", rx + 11.1, rz + 11.1, 180, 1.0, "Props")
 # остановки на проспекте
-for (x, z, yaw) in [(92 + 0, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
+for (x, z, yaw) in [(86 + 0, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
     O("carto_Cube_022", x, z, yaw)
 CAR(NEXT_CAR(), MAIN + 6, 236, "N"); CAR(NEXT_CAR(), 90, MAIN + 6, "E")
 SP("billboard_1", 58.5, 121.5, 135, 1.0, "Props")
@@ -592,6 +626,10 @@ items[:] = [it for it in items if not (it["kind"] == "car" and any(math.hypot(it
 # куст не ставим вплотную к тому, что расставлено позже (рекламные щиты, скамейки и т.п.)
 _props = [it for it in items if it["group"] in ("Props", "Lamps") and it["kind"] not in ("flat",)]
 items[:] = [it for it in items if not (it["kind"] == "bush" and any(math.hypot(it["x"] - p["x"], it["z"] - p["z"]) < 1.2 for p in _props))]
+# заправка: на въезде и площадке не должно быть деревьев, фонарей, гидрантов, машин
+def _in_gas(it):
+    return any(g[0] < it["x"] < g[2] and g[1] < it["z"] < g[3] for g in GAS_ZONES)
+items[:] = [it for it in items if not (_in_gas(it) and it["kind"] not in ("building", "flat") and it["key"] != "carto_Cube_021")]
 # машин было ~390 (больше половины треугольников города): каждая третья убрана — для телефона
 _cars = [it for it in items if it["kind"] == "car"]
 _drop = {id(it) for i, it in enumerate(_cars) if i % 3 == 2}
@@ -676,7 +714,7 @@ count = {}
 for it in items:
     nm = it["key"].replace("special:", "").replace("neon_", "").replace("carto_", "")
     count[nm] = count.get(nm, 0) + 1
-    s, yaw = it["s"], it["yaw"]
+    s, yaw = it["s"] * KS(it["key"]), it["yaw"]
     sx, sy, sz = it["sv"] if it["sv"] else (s, s, s)
     c, sn = math.cos(yaw), math.sin(yaw)
     y = it["y"]
