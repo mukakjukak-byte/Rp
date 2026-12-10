@@ -67,6 +67,8 @@ func _go():
 		"42_farm": [Vector3(760, 22, 240), Vector3(800, 4, 170)],
 		"43_barn": [Vector3(780, 3.0, 205), Vector3(798, 7, 160)],
 		"44_houses": [Vector3(700, 3.5, 247), Vector3(678, 4, 226)],
+		"48_house_front": [Vector3(689, 2.4, 257.5), Vector3(692, 3.0, 242)],
+		"49_yard": [Vector3(678, 9, 263), Vector3(692, 0.5, 284)],
 		"45_pond": [Vector3(784, 7, 300), Vector3(800, 1, 335)],
 		"46_cows": [Vector3(748, 4, 185), Vector3(715, 1, 150)],
 		"47_square": [Vector3(790, 3, 250), Vector3(760, 3, 268)],

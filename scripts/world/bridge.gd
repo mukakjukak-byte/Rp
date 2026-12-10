@@ -36,11 +36,20 @@ const C_SAND := Color(0.96, 0.86, 0.62)
 const C_WET := Color(0.80, 0.70, 0.52)
 const C_LAMP := Color(1.0, 0.92, 0.6, 0.0)   # альфа 0 — светится
 
-const SHADER := preload("res://assets/shaders/bridge.gdshader")
+const SHADER := preload("res://assets/shaders/village.gdshader")   # тот же атлас и стиль, что в деревне
+const ATLAS := preload("res://assets/textures/village_atlas.png")
+# ячейки атласа деревни (tools/make_village_atlas.py)
+const T_PLAIN := 0
+const T_ASPH := 35
+const T_CONC := 43
+const T_PAVE := 44
+const T_METAL := 45
+const T_FASCIA := 46
 
 var bz := 258.0
 var _st: SurfaceTool
 var _col: SurfaceTool
+var _plain := false   # разметка: без текстуры
 
 static func y_at(x: float) -> float:
 	if x <= X0: return 0.03
@@ -70,6 +79,7 @@ func setup(z: float) -> void:
 	var mesh := _st.commit()
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
+	mat.set_shader_parameter("atlas", ATLAS)
 	mesh.surface_set_material(0, mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "BridgeMesh"
@@ -83,10 +93,29 @@ func _v(x: float, z: float, dy: float) -> Vector3:
 
 func _tri(a: Vector3, b: Vector3, c: Vector3, col: Color, solid := false) -> void:
 	# порядок против часовой стрелки, если смотреть снаружи
-	var lc := col.srgb_to_linear()
+	# ячейка атласа и оттенок — по цвету детали; UV — проекция по главной оси нормали (метры / тайл)
+	var cell := T_PLAIN
+	var tint := col
+	var tile := 1.0
+	if not _plain:
+		if col == C_ASPH: cell = T_ASPH; tint = Color.WHITE; tile = 4.0
+		elif col == C_CONC or col == C_WHITE: cell = T_CONC; tint = Color(1, 1, 1) if col == C_CONC else Color(1.04, 1.04, 1.04); tile = 3.0
+		elif col == C_CONC_D: cell = T_CONC; tint = Color(0.84, 0.85, 0.88); tile = 3.0
+		elif col == C_WALK: cell = T_PAVE; tint = Color.WHITE; tile = 2.0
+		elif col == C_FASCIA: cell = T_FASCIA; tile = 3.0
+		elif col == C_METAL or col == C_POST: cell = T_METAL; tile = 1.0
+	var n := (b - a).cross(c - a)
+	var an := n.abs()
+	var lc := tint.srgb_to_linear()
 	lc.a = col.a
 	for p: Vector3 in [a, b, c]:
+		var uv: Vector2
+		if an.y >= an.x and an.y >= an.z: uv = Vector2(p.x, p.z)
+		elif an.z >= an.x: uv = Vector2(p.x, -p.y)
+		else: uv = Vector2(p.z, -p.y)
 		_st.set_color(lc)
+		_st.set_uv(uv / tile)
+		_st.set_uv2(Vector2(cell % 8, cell / 8))
 		_st.add_vertex(p)
 	if solid:
 		for p: Vector3 in [a, b, c]:
@@ -193,6 +222,7 @@ func _deck() -> void:
 		x += 4.0
 
 func _markings() -> void:
+	_plain = true
 	var e := 0.012
 	for s: float in [-1.0, 1.0]:
 		# сплошные: у отбойника и у бордюра
@@ -226,6 +256,7 @@ func _markings() -> void:
 				_quad(a, b2, c, d, C_YELLOW)
 
 func _rails() -> void:
+	_plain = false
 	for s: float in [-1.0, 1.0]:
 		# металлическое ограждение у тротуара: столбики + волнистая балка
 		var g := ROAD - 0.15

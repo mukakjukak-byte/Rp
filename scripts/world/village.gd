@@ -22,7 +22,9 @@ const C_STRAW := 24; const C_BALE := 25; const C_COW := 26; const C_WOOL := 27
 const C_WATER := 28; const C_SILO := 29; const C_SHED_DOOR := 30; const C_SIGN_SHOP := 31
 const C_SIGN_FARM := 32; const C_SIGN_VILLAGE := 33; const C_WOOD := 34; const C_ASPH := 35
 const C_BARK := 36; const C_BIRCH := 37; const C_LEAVES := 38; const C_APPLE := 39
-const C_SHOP_WIN := 40; const C_WIN_GREEN := 41; const C_SIGN_BUS := 42
+const C_SHOP_WIN := 40; const C_WIN_GREEN := 41; const C_SIGN_BUS := 42; const C_CONC := 43
+const C_PAVE := 44; const C_METAL := 45; const C_FASCIA := 46; const C_MEADOW := 47
+const C_DIRT_ROAD := 48; const C_PEBBLES := 49
 
 const WHITE := Color(1, 1, 1)
 const INK := Color(0.2, 0.16, 0.28)
@@ -30,7 +32,7 @@ const TRIM := Color(0.97, 0.96, 0.92)
 const WOOD := Color(0.78, 0.6, 0.42)
 const DARK := Color(0.28, 0.27, 0.32)
 const GLOW := Color(1.0, 0.9, 0.55, 0.0)
-const ROOFS := [Color(0.36, 0.62, 0.42), Color(0.82, 0.30, 0.26), Color(0.32, 0.50, 0.78), Color(0.55, 0.40, 0.32), Color(0.40, 0.66, 0.70)]
+const ROOFS := [Color(0.36, 0.62, 0.42), Color(0.82, 0.30, 0.26), Color(0.42, 0.58, 0.82), Color(0.55, 0.40, 0.32), Color(0.40, 0.66, 0.70)]
 const WALLS := [Color(0.42, 0.62, 0.90), Color(0.98, 0.84, 0.40), Color(0.56, 0.80, 0.52), Color(0.96, 0.70, 0.58), Color(0.78, 0.70, 0.92), Color(0.98, 0.96, 0.90)]
 const FENCES := [Color(0.97, 0.96, 0.92), Color(0.45, 0.72, 0.48), Color(0.42, 0.62, 0.90), Color(0.85, 0.66, 0.44)]
 
@@ -89,6 +91,7 @@ func build(z: float) -> void:
 	_entry_signs()
 	_street_lamps()
 	_forest()
+	_meadows()
 	_drive_spots()
 	_commit()
 
@@ -290,7 +293,7 @@ func _ground() -> void:
 		_quad(Vector3(a0.x, YI, a0.y), Vector3(a1.x, YI, a1.y), Vector3(b1.x, YI - 0.25, b1.y), Vector3(b0.x, YI - 0.25, b0.y),
 			a0 / t, a1 / t, b1 / t, b0 / t, C_SAND, WHITE)
 		_quad(Vector3(b0.x, YI - 0.25, b0.y), Vector3(b1.x, YI - 0.25, b1.y), Vector3(c1.x, -1.8, c1.y), Vector3(c0.x, -1.8, c0.y),
-			b0 / t, b1 / t, c1 / t, c0 / t, C_SAND, Color(0.82, 0.74, 0.6))
+			b0 / t, b1 / t, c1 / t, c0 / t, C_PEBBLES, Color(0.9, 0.86, 0.8))
 	# коллизия: плита острова (трисетка) + невидимый борт по краю (кроме въезда с моста)
 	var faces := PackedVector3Array()
 	for i in n:
@@ -356,6 +359,16 @@ func _road_x(x0: float, x1: float, zc: float, half: float, cell := C_ASPH, mark 
 func _road_z(z0: float, z1: float, xc: float, half: float, cell := C_ASPH, mark := true) -> void:
 	var y := YI + 0.03 + (0.002 if cell == C_ASPH else 0.0)
 	var z := z0
+	if cell == C_DIRT_ROAD:
+		# колеи по ширине дороги: u = 0..1 поперёк, v — вдоль
+		while z < z1 - 0.01:
+			var zb := minf(z + 16.0, z1)
+			_at(Vector3(xc, y, (z + zb) * 0.5))
+			var k := 2.0 * half
+			_quad(Vector3(xc - half, y, z), Vector3(xc + half, y, z), Vector3(xc + half, y, zb), Vector3(xc - half, y, zb),
+				Vector2(0.0, z / k), Vector2(1.0, z / k), Vector2(1.0, zb / k), Vector2(0.0, zb / k), cell, WHITE)
+			z = zb
+		return
 	while z < z1 - 0.01:
 		var zb := minf(z + 16.0, z1)
 		_rect(xc - half, z, xc + half, zb, y, cell, WHITE, 6.0)
@@ -439,9 +452,12 @@ func _house(c: Vector3, yaw: float, v: int) -> void:
 	# окна: фасад — 3 окна, бока — по 2, зад — 1
 	var wy := fh + 1.75
 	var lit := v % 4 == 1
+	var shut: Color = FENCES[(v + 2) % FENCES.size()] if is_log else TRIM
 	for k in 3:
 		var x := (k - 1) * w * 0.3
 		_decal(c + b * Vector3(x, 0, d / 2 + 0.04) + Vector3(0, wy, 0), X, Vector3.UP, 1.25, 1.65, C_WIN_LIT if lit and k == 1 else nal_cell)
+		for sd: float in [-1.0, 1.0]:   # ставни
+			_box(c + b * Vector3(x + sd * 0.86, 0, d / 2 + 0.08) + Vector3(0, wy - 0.05, 0), Vector3(0.44, 1.45, 0.06), b, C_PLANK_V, shut, 0.9)
 	for k in 2:
 		var z := -d * 0.3 + k * d * 0.45
 		_decal(c + b * Vector3(-w / 2 - 0.04, 0, z) + Vector3(0, wy, 0), -Z, Vector3.UP, 1.25, 1.65, nal_cell)
@@ -451,10 +467,14 @@ func _house(c: Vector3, yaw: float, v: int) -> void:
 	var dz := d * 0.18
 	_decal(c + b * Vector3(w / 2 + 0.05, 0, dz) + Vector3(0, fh + 1.05, 0), Z, Vector3.UP, 1.05, 2.1, C_DOOR if v % 2 == 0 else C_DOOR2)
 	var pc := c + b * Vector3(w / 2 + 0.85, 0, dz)
-	_box(pc + Vector3(0, fh * 0.5, 0), Vector3(1.6, fh, 2.0), b, C_WOOD, WOOD, 1.0)
+	_box(pc + Vector3(0, fh * 0.5, 0), Vector3(1.6, fh, 2.0), b, C_PLANK_H, WOOD.lightened(0.2), 1.0)
+	for s: float in [-1.0, 1.0]:   # перила крыльца
+		_box(c + b * Vector3(w / 2 + 0.85, 0, dz + s * 1.05) + Vector3(0, fh + 0.85, 0), Vector3(1.6, 0.07, 0.07), b, C_WHITE, TRIM)
+		for k in 3:
+			_box(c + b * Vector3(w / 2 + 0.2 + k * 0.5, 0, dz + s * 1.05) + Vector3(0, fh + 0.42, 0), Vector3(0.06, 0.84, 0.06), b, C_WHITE, TRIM)
 	for k in 2:   # ступени
 		var sh := fh * (k + 1) / 3.0
-		_box(c + b * Vector3(w / 2 + 1.65 + (1 - k) * 0.3, 0, dz) + Vector3(0, sh * 0.5, 0), Vector3(0.3, sh, 1.4), b, C_WOOD, WOOD.darkened(0.08), 1.0)
+		_box(c + b * Vector3(w / 2 + 1.65 + (1 - k) * 0.3, 0, dz) + Vector3(0, sh * 0.5, 0), Vector3(0.3, sh, 1.4), b, C_PLANK_H, WOOD.lightened(0.1), 1.0)
 	for s: float in [-1.0, 1.0]:   # столбики и козырёк
 		_box(c + b * Vector3(w / 2 + 1.75, 0, dz + s * 1.1) + Vector3(0, fh + 1.1, 0), Vector3(0.12, 2.2, 0.12), b, C_WHITE, TRIM)
 	# навес над крыльцом: односкатный, под свесом крыши
@@ -636,6 +656,16 @@ func _plot(x0: float, x1: float, z_front: float, s: float, v: int) -> void:
 	var fz0 := z_front + s * 0.6
 	var fz1 := z_front + s * 2.6
 	_rect(hx - hw * 0.45, minf(fz0, fz1), hx + hw * 0.45, maxf(fz0, fz1), YI + 0.03, C_FLOWERS, WHITE, 2.0)
+	# полоска цветов между забором и тротуаром
+	_rect(x0 + 0.3, minf(z_front - s * 1.1, z_front - s * 0.15), x1 - 0.3, maxf(z_front - s * 1.1, z_front - s * 0.15), YI + 0.015, C_MEADOW, WHITE, 2.5)
+	# почтовый ящик у калитки
+	var mb := Vector3(gate_x + 1.2, YI, z_front - s * 0.35)
+	_box(mb + Vector3(0, 0.55, 0), Vector3(0.08, 1.1, 0.08), Basis.IDENTITY, C_WOOD, WOOD.darkened(0.2), 1.0)
+	_box(mb + Vector3(0, 1.2, 0), Vector3(0.36, 0.3, 0.26), Basis.IDENTITY, C_METAL, [Color(0.30, 0.55, 0.85), Color(0.25, 0.62, 0.40), Color(0.85, 0.30, 0.25)][v % 3], 0.5)
+	if v % 2 == 0:
+		_clothesline(Vector3(x0 + 4.0, YI, hz + s * (hd * 0.5 + 1.2)), Vector3(x0 + 11.0, YI, hz + s * (hd * 0.5 + 1.2)), v)
+	else:
+		_birdhouse(Vector3(x1 - 1.4, YI, z_front + s * 1.6), v)
 	# огород за домом: грядки с бортиками
 	var gz0 := hz + s * (hd * 0.5 + 2.5)
 	for k in 3:
@@ -660,6 +690,36 @@ func _plot(x0: float, x1: float, z_front: float, s: float, v: int) -> void:
 		_greenhouse(Vector3(x0 + 7.5, YI, gz0 + s * 10.5))
 	else:
 		_woodpile(Vector3(x1 - 2.0, YI, hz), Basis(Vector3.UP, PI / 2))
+
+## Бельевая верёвка между двумя столбиками, на ней — разноцветное бельё
+func _clothesline(a: Vector3, b: Vector3, v: int) -> void:
+	_at((a + b) * 0.5)
+	for p: Vector3 in [a, b]:
+		_box(p + Vector3(0, 1.0, 0), Vector3(0.1, 2.0, 0.1), Basis.IDENTITY, C_WOOD, WOOD.darkened(0.15), 1.0)
+		_box(p + Vector3(0, 1.95, 0), Vector3(0.1, 0.08, 0.7), Basis.IDENTITY, C_WOOD, WOOD.darkened(0.15), 1.0)
+	_beam(a + Vector3(0, 1.93, 0), b + Vector3(0, 1.93, 0), 0.025, C_WHITE, TRIM)
+	var cols := [Color(0.95, 0.35, 0.35), Color(0.98, 0.98, 0.95), Color(0.40, 0.65, 0.95), Color(0.98, 0.82, 0.30), Color(0.60, 0.85, 0.55)]
+	var L := a.distance_to(b)
+	var dir := (b - a) / L
+	var t := 0.6
+	var k := v
+	while t < L - 0.8:
+		var w := 0.5 + float(k % 3) * 0.2
+		var h := 0.5 + float(k % 2) * 0.35
+		var col: Color = cols[k % cols.size()]
+		var mid := a + dir * (t + w * 0.5) + Vector3(0, 1.92 - h * 0.5, 0)
+		_box(mid, Vector3(w, h, 0.03), Basis(Vector3.UP, -atan2(dir.z, dir.x)), C_WHITE, col)
+		t += w + 0.25
+		k += 1
+
+## Скворечник на шесте
+func _birdhouse(p: Vector3, v: int) -> void:
+	_at(p)
+	_cyl(p, 0.05, 0.05, 2.6, C_BARK, WHITE, 6)
+	var c := p + Vector3(0, 2.75, 0)
+	_box(c, Vector3(0.3, 0.38, 0.3), Basis.IDENTITY, C_PLANK_V, [Color(0.95, 0.8, 0.5), Color(0.5, 0.75, 0.95), Color(0.95, 0.55, 0.5)][v % 3], 0.6)
+	_box(c + Vector3(0, 0.24, 0), Vector3(0.42, 0.06, 0.42), Basis.IDENTITY, C_ROOF, ROOFS[v % ROOFS.size()], 1.0)
+	_cyl(c + Vector3(0, 0.02, 0.151), 0.05, 0.05, 0.01, C_WHITE, DARK, 8)
 
 func _shed(c: Vector3, yaw: float, v: int) -> void:
 	var b := Basis(Vector3.UP, yaw)
@@ -853,10 +913,10 @@ func _farm() -> void:
 	_decal(g + Vector3(0, 4.3, 0.12), Vector3.RIGHT, Vector3.UP, 6.0, 1.4, C_SIGN_FARM)
 	_decal(g + Vector3(0, 4.3, -0.08), Vector3.LEFT, Vector3.UP, 6.0, 1.4, C_SIGN_FARM)
 	# дорога от поперечной улицы к воротам и грунтовка внутри
-	_road_z(fz1, bz - 36.0, cross_x, 3.5, C_DIRT, false)
+	_road_z(fz1, bz - 36.0, cross_x, 3.5, C_DIRT_ROAD, false)
 	var yard_z0 := fz0 + 44.0
 	_yard_z = yard_z0
-	_road_z(yard_z0, fz1, cross_x, 3.2, C_DIRT, false)
+	_road_z(yard_z0, fz1, cross_x, 3.2, C_DIRT_ROAD, false)
 	# двор (утоптанная земля)
 	_rect(cross_x - 30.0, yard_z0 - 6.0, cross_x + 52.0, yard_z0 + 22.0, YI + 0.025, C_DIRT, Color(1, 0.97, 0.94), 6.0)
 	# амбар: ворота к двору (+z)
@@ -1414,6 +1474,34 @@ func _street_lamps() -> void:
 			_box(p + Vector3(0, 6.63, 1.75), Vector3(0.28, 0.06, 0.48), Basis.IDENTITY, C_WHITE, GLOW)
 			_solid_cyl(p, 0.2, 7.0)
 		x += 26.0
+
+## Цветущие поляны на свободной траве: неровные пятна луга
+func _meadows() -> void:
+	var placed := 0
+	var tries := 0
+	while placed < 40 and tries < 2000:
+		tries += 1
+		var a := _rng.randf() * TAU
+		var r := _rng.randf_range(0.15, 0.92)
+		var x := icx + cos(a) * island_r(a) * r
+		var z := bz + sin(a) * island_r(a) * r
+		var rad := _rng.randf_range(3.0, 7.0)
+		var ok := inside(x, z, rad + 12.0) and absf(z - bz) > rad + 8.0
+		if ok:
+			for bx in _busy:
+				if (bx as Rect2).grow(rad).has_point(Vector2(x, z)):
+					ok = false
+					break
+		if not ok:
+			continue
+		var pts := []
+		for i in 10:
+			var aa := TAU * i / 10.0
+			var rr := rad * _rng.randf_range(0.75, 1.1)
+			pts.append(Vector2(x + cos(aa) * rr, z + sin(aa) * rr))
+		_at(Vector3(x, YI, z))
+		_poly(pts, YI + 0.015, C_MEADOW, WHITE, 3.0)
+		placed += 1
 
 func _forest() -> void:
 	var placed := 0

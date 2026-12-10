@@ -65,6 +65,13 @@ def planks_h(base=(236, 236, 232), n=6):
         # стыки досок вразбежку
         x = (i * 0.37 % 1.0) * S
         d.line([x, y0, x, y0 + h], fill=shade(base, 0.7), width=lw(2))
+        for gx in (x - 9, x + 9):
+            for gy in (y0 + h * 0.35, y0 + h * 0.7):
+                d.ellipse([gx - 3, gy - 3, gx + 3, gy + 3], fill=shade(base, 0.55))
+        for _ in range(4):
+            xx = rnd.uniform(-40, S)
+            yy = y0 + h * rnd.uniform(0.3, 0.75)
+            d.line([xx, yy, xx + rnd.uniform(60, 160), yy], fill=shade(base, 0.93), width=lw(1.2))
     return grain(im, 4, 1)
 
 
@@ -91,8 +98,23 @@ def logs(base=(196, 140, 86)):
             x = rnd.uniform(0, S)
             y = y0 + h * rnd.uniform(0.35, 0.6)
             d.line([x, y, x + rnd.uniform(30, 90), y + rnd.uniform(-3, 3)], fill=shade(base, 0.62), width=lw(2))
+        # волокна вдоль бревна и блик сверху
+        for _ in range(7):
+            x = rnd.uniform(-60, S)
+            y = y0 + h * rnd.uniform(0.2, 0.8)
+            d.line([x, y, x + rnd.uniform(80, 200), y + rnd.uniform(-2, 2)], fill=shade(base, rnd.choice([0.84, 1.08])), width=lw(1.5))
+        d.line([0, y0 + h * 0.24, S, y0 + h * 0.24], fill=shade(base, 1.2), width=lw(3))
+        # сучки
+        for _ in range(2):
+            x = rnd.uniform(30, S - 30)
+            y = y0 + h * rnd.uniform(0.4, 0.65)
+            r = rnd.uniform(7, 12)
+            d.ellipse([x - r * 1.4, y - r, x + r * 1.4, y + r], fill=shade(base, 0.7), outline=shade(base, 0.55), width=lw(2))
+            d.ellipse([x - r * 0.5, y - r * 0.35, x + r * 0.5, y + r * 0.35], fill=shade(base, 0.5))
         # пакля между брёвнами
         d.line([0, y0 + lw(4), S, y0 + lw(4)], fill=(222, 196, 140), width=lw(3))
+        for k in range(0, S, 9):
+            d.line([k, y0 + lw(3), k + 5, y0 + lw(6)], fill=(196, 166, 110), width=lw(1))
     return grain(im, 5, 2)
 
 
@@ -384,10 +406,28 @@ def grass():
     for _ in range(220):
         x, y = rnd.uniform(0, S), rnd.uniform(0, S)
         d.line([x, y, x + rnd.uniform(-6, 6), y - rnd.uniform(10, 22)], fill=shade((112, 186, 78), rnd.choice([0.8, 1.15])), width=lw(2))
-    for _ in range(14):   # цветочки
+    g = (112, 186, 78)
+    for _ in range(40):   # пучки травы веером
         x, y = rnd.uniform(0, S), rnd.uniform(0, S)
-        c = rnd.choice([(255, 255, 255), (250, 220, 70), (240, 120, 170)])
-        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=c)
+        for j in range(5):
+            a = -math.pi / 2 + (j - 2) * 0.32
+            L = rnd.uniform(14, 24)
+            d.line([x, y, x + math.cos(a) * L, y + math.sin(a) * L], fill=shade(g, 0.74), width=lw(2.2))
+        for j in range(3):
+            a = -math.pi / 2 + (j - 1) * 0.4
+            d.line([x + 2, y, x + 2 + math.cos(a) * 12, y + math.sin(a) * 12], fill=shade(g, 1.22), width=lw(1.6))
+    for _ in range(10):   # клевер
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        for j in range(3):
+            a = j * 2.09
+            d.ellipse([x + math.cos(a) * 6 - 6, y + math.sin(a) * 6 - 6, x + math.cos(a) * 6 + 6, y + math.sin(a) * 6 + 6], fill=shade(g, 0.86))
+    for _ in range(18):   # цветочки
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        c = rnd.choice([(255, 255, 255), (250, 220, 70), (240, 120, 170), (150, 170, 250)])
+        for j in range(5):
+            a = j * 1.256
+            d.ellipse([x + math.cos(a) * 5 - 4, y + math.sin(a) * 5 - 4, x + math.cos(a) * 5 + 4, y + math.sin(a) * 5 + 4], fill=c)
+        d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(250, 200, 60))
     return _tileable(im)
 
 
@@ -410,6 +450,17 @@ def dirt(base=(196, 156, 108)):
         x, y = rnd.uniform(0, S), rnd.uniform(0, S)
         r = rnd.uniform(4, 14)
         d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=shade(base, rnd.choice([0.8, 0.88, 1.12])))
+    for _ in range(22):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(5, 10)
+        d.ellipse([x - r, y - r * 0.75, x + r, y + r * 0.75], fill=rnd.choice([(190, 184, 172), (168, 160, 150), (210, 200, 186)]), outline=shade(base, 0.62), width=lw(1.5))
+        d.ellipse([x - r * 0.5, y - r * 0.6, x, y - r * 0.1], fill=(232, 226, 214))
+    for _ in range(6):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        pts = [(x, y)]
+        for k in range(4):
+            x += rnd.uniform(-22, 22); y += rnd.uniform(-22, 22); pts.append((x, y))
+        d.line(pts, fill=shade(base, 0.74), width=lw(1.5))
     return _tileable(grain(im, 6, 11))
 
 
@@ -470,8 +521,22 @@ def flowers():
     return _tileable(im)
 
 
-def sand():
-    return _tileable(grain(canvas((240, 218, 160)), 7, 13))
+def sand(base=(240, 218, 160), shells=True):
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for _ in range(26):   # рябь от ветра
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        w = rnd.uniform(50, 110)
+        d.arc([x - w, y - 14, x + w, y + 14], 200, 330, fill=shade(base, 0.86), width=lw(2))
+    for _ in range(260):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(1.5, 3.5)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=shade(base, rnd.choice([0.8, 0.9, 1.08])))
+    if shells:
+        for _ in range(5):
+            x, y = rnd.uniform(20, S - 20), rnd.uniform(20, S - 20)
+            d.pieslice([x - 9, y - 9, x + 9, y + 9], 180, 360, fill=(252, 236, 224), outline=(214, 170, 150), width=lw(1.5))
+    return _tileable(grain(im, 5, 13))
 
 
 def straw():
@@ -545,7 +610,137 @@ def wood_dark():
 
 
 def asphalt():
-    return _tileable(grain(canvas((112, 116, 134)), 7, 17))
+    base = (86, 95, 118)   # как городской асфальт: дорога из города через мост в деревню одного цвета
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for _ in range(3):   # заплатки
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        w, h = rnd.uniform(60, 130), rnd.uniform(40, 90)
+        d.rectangle([x, y, x + w, y + h], fill=shade(base, 0.9))
+    for _ in range(700):  # щебёнка
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(1.2, 3.2)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=shade(base, rnd.choice([0.78, 0.86, 1.15, 1.25])))
+    for _ in range(3):   # трещинки
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        pts = [(x, y)]
+        for k in range(5):
+            x += rnd.uniform(-26, 26); y += rnd.uniform(-26, 26); pts.append((x, y))
+        d.line(pts, fill=shade(base, 0.7), width=lw(1.3))
+    return _tileable(grain(im, 5, 17))
+
+
+def concrete():
+    """бетон моста: панели со швами, отверстия от стяжек, лёгкие подтёки"""
+    base = (226, 224, 218)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for _ in range(40):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(20, 60)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=shade(base, rnd.uniform(0.95, 1.03)))
+    for _ in range(5):   # подтёки
+        x = rnd.uniform(0, S)
+        d.rectangle([x, 0, x + rnd.uniform(6, 14), rnd.uniform(40, 120)], fill=shade(base, 0.93))
+    d.line([0, 0, S, 0], fill=shade(base, 0.72), width=lw(3))
+    d.line([0, 0, 0, S], fill=shade(base, 0.72), width=lw(3))
+    d.line([S / 2, 0, S / 2, S], fill=shade(base, 0.82), width=lw(2))
+    for x in (S * 0.25, S * 0.75):
+        for y in (S * 0.25, S * 0.75):
+            d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=shade(base, 0.7))
+    return grain(im, 5, 21)
+
+
+def paving():
+    """тротуарная плитка «кирпичик» вразбежку, тёплая"""
+    base = (222, 206, 184)
+    im = canvas(shade(base, 0.7))
+    d = ImageDraw.Draw(im)
+    rows, cols = 8, 4
+    h, w = S / rows, S / cols
+    for r in range(rows):
+        off = (r % 2) * w / 2
+        for c in range(-1, cols + 1):
+            x0 = c * w + off
+            k = rnd.uniform(0.92, 1.06)
+            if rnd.random() < 0.12:
+                k *= 0.88
+            d.rounded_rectangle([x0 + 3, r * h + 3, x0 + w - 3, r * h + h - 3], radius=6, fill=shade(base, k))
+            d.line([x0 + 6, r * h + 6, x0 + w - 8, r * h + 6], fill=shade(base, k * 1.08), width=lw(2))
+    return grain(im, 4, 22)
+
+
+def metal():
+    """крашеный металл (ограждение, перила): мягкий блик полосой"""
+    base = (236, 238, 242)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for k in range(S):
+        t = k / S
+        v = 0.86 + 0.22 * math.exp(-((t - 0.3) ** 2) / 0.01)
+        d.line([0, k, S, k], fill=shade(base, v))
+    for x in range(0, S, S // 4):
+        d.ellipse([x + 10, S * 0.5 - 6, x + 22, S * 0.5 + 6], fill=shade(base, 0.62))
+    return im
+
+
+def fascia():
+    """облицовка края моста: синие панели с заклёпками"""
+    base = (236, 240, 246)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    w = S / 2
+    for i in range(2):
+        x0 = i * w
+        d.rectangle([x0, 0, x0 + w, S], fill=shade(base, 0.96 + 0.04 * i))
+        d.line([x0, 0, x0, S], fill=INK, width=lw(3))
+        for y in (S * 0.12, S * 0.88):
+            for x in (x0 + 18, x0 + w - 18):
+                d.ellipse([x - 6, y - 6, x + 6, y + 6], fill=shade(base, 0.7))
+    d.rectangle([0, S * 0.42, S, S * 0.5], fill=shade(base, 1.06))
+    return grain(im, 3, 23)
+
+
+def meadow():
+    """луг: трава гуще, с ромашками и колокольчиками"""
+    im = grass()
+    d = ImageDraw.Draw(im)
+    for _ in range(45):
+        x, y = rnd.uniform(14, S - 14), rnd.uniform(14, S - 14)
+        c = rnd.choice([(255, 255, 255), (255, 255, 255), (150, 150, 250), (250, 220, 70)])
+        for j in range(6):
+            a = j * 1.047
+            d.ellipse([x + math.cos(a) * 6 - 5, y + math.sin(a) * 6 - 5, x + math.cos(a) * 6 + 5, y + math.sin(a) * 6 + 5], fill=c)
+        d.ellipse([x - 4, y - 4, x + 4, y + 4], fill=(250, 196, 50))
+    return im
+
+
+def dirt_road():
+    """грунтовка с колеями вдоль (по V) и травой посередине"""
+    im = dirt((206, 168, 118))
+    d = ImageDraw.Draw(im)
+    for cx in (S * 0.22, S * 0.78):
+        d.rectangle([cx - S * 0.09, 0, cx + S * 0.09, S], fill=(184, 146, 100))
+        for y in range(0, S, 14):
+            d.line([cx - S * 0.07, y, cx + S * 0.07, y + 4], fill=(168, 132, 90), width=lw(1.5))
+    for _ in range(70):
+        x = S * 0.5 + rnd.uniform(-S * 0.08, S * 0.08)
+        y = rnd.uniform(0, S)
+        d.line([x, y, x + rnd.uniform(-5, 5), y - rnd.uniform(8, 18)], fill=rnd.choice([(108, 170, 70), (130, 192, 86)]), width=lw(2))
+    return im
+
+
+def pebbles():
+    """мокрый песок с галькой у воды"""
+    im = sand((214, 194, 150), shells=False)
+    d = ImageDraw.Draw(im)
+    for _ in range(80):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(5, 12)
+        c = rnd.choice([(170, 170, 176), (196, 190, 180), (150, 140, 132), (210, 206, 198)])
+        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=c, outline=shade(c, 0.7), width=lw(1.5))
+        d.ellipse([x - r * 0.5, y - r * 0.5, x, y - r * 0.1], fill=shade(c, 1.15))
+    return im
 
 
 def bark():
@@ -613,6 +808,8 @@ CELLS = [
     wide_sign("ФЕРМА", (176, 60, 48)), sign("Солнечная", (40, 110, 200), size=0.3, sub="деревня  →"), wood_dark(), asphalt(), bark(), birch(), leaves(), leaves(True),
     # 40..42
     shop_window(), window(nal=(70, 150, 90), curtain=(250, 250, 250)), sign("А\nОСТАНОВКА", (250, 250, 250), (40, 110, 200), size=0.3),
+    # 43..49
+    concrete(), paving(), metal(), fascia(), meadow(), dirt_road(), pebbles(),
 ]
 
 
