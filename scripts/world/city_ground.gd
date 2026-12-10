@@ -191,7 +191,7 @@ func _build_collision() -> void:
 	_box(body, Vector3(shore + 4, h, 2), Vector3(shore * 0.5, h * 0.5, s.y + 1))
 	# у воды: стена с проходами на пирс (пирс в ряду главной улицы) и на мост (scripts/world/bridge.gd);
 	# под мостом стенка низкая — до плиты
-	var gaps := [[pier_center - 5.0, pier_center + 5.0, 0.0], [BRIDGE_Z - 8.6, BRIDGE_Z + 8.6, Bridge.y_at(shore) - 1.3]]
+	var gaps := [[pier_center - 5.0, pier_center + 5.0, 0.0], [BRIDGE_Z - Bridge.EDGE - 0.2, BRIDGE_Z + Bridge.EDGE + 0.2, Bridge.y_at(shore) - 1.3]]
 	var z0 := 0.0
 	for g in gaps:
 		_box(body, Vector3(2, h, g[0] - z0), Vector3(shore + 0.6, h * 0.5, (z0 + g[0]) * 0.5))

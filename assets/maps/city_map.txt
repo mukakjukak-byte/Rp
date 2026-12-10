@@ -19,7 +19,7 @@
 .#===#===#===#===#===#PPP#s~wwwwww
 .#PPP#=.=#===#===#PPP#PPP#s~wwwwww
 .#===#===#===#===#===#PPP#s~wwwwww
-.#########################s~wwwwww
+.##########################~wwwwww
 .#===#===#...#===#PPP#PPP#s~wwwwww
 .#=.=#=.=#...#=.=#PPP#PPP#s~wwwwww
 .#===#===#...#===#PPP#PPP#s~wwwwww

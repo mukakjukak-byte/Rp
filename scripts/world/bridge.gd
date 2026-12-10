@@ -1,26 +1,27 @@
 class_name Bridge
 extends Node3D
 ## Вантовый мост с набережной (продолжение улицы z = CityGround.BRIDGE_Z) через море на остров с маяком.
-## Как на трассе: по 2 полосы в каждую сторону, посередине — бетонный отбойник (нью-джерси) с фонарями,
+## Как на трассе: по полосе в каждую сторону (ширина как у городской улицы), посередине — бетонный отбойник
+## (нью-джерси) с фонарями, перед ним — жёлтая штриховка; въезд — прямо с перекрёстка у пляжа,
 ## у тротуаров — металлическое ограждение, по краям — парапет с перилами. Посередине — два пилона с вантами.
 ## Всё строится кодом: одна сетка (цвет в вершинах), одна коллизия-трисетка + остров.
 
-const X0 := 310.0     # начало въезда (край прибрежной дороги)
-const X1 := 382.0     # въезд поднялся на высоту H
-const X2 := 560.0     # начало спуска
+const X0 := 312.0     # начало въезда: восточный край перекрёстка с прибрежной дорогой
+const X1 := 404.0     # въезд поднялся на высоту H
+const X2 := 540.0     # начало спуска
 const X3 := 632.0     # конец моста = край острова
 const H := 7.5        # высота дороги над землёй
 const YI := 1.0       # высота острова
-const IX := 690.0     # центр острова
-const IR := 56.0      # радиус острова
 const XP := 471.0     # пилоны
 const STEP := 2.0
+const MED0 := X0 + 16.0   # отбойник начинается за штриховкой
+const MED1 := X3 - 14.0
 
-const ROAD := 6.6     # полуширина проезжей части (от оси)
-const WALK := 8.0     # край тротуара
-const EDGE := 8.4     # наружный край парапета
+const ROAD := 4.6     # полуширина проезжей части (от оси): по полосе в каждую сторону, как улица
+const WALK := 6.0     # край тротуара (= городские тротуары 4..6 м от оси улицы)
+const EDGE := 6.4     # наружный край парапета
 
-const C_ASPH := Color(0.46, 0.48, 0.56)
+const C_ASPH := Color(0.64, 0.66, 0.74)
 const C_CONC := Color(0.86, 0.85, 0.82)
 const C_CONC_D := Color(0.68, 0.68, 0.70)
 const C_WALK := Color(0.80, 0.74, 0.66)
@@ -35,7 +36,6 @@ const C_SAND := Color(0.96, 0.86, 0.62)
 const C_WET := Color(0.80, 0.70, 0.52)
 const C_LAMP := Color(1.0, 0.92, 0.6, 0.0)   # альфа 0 — светится
 
-const PALM := preload("res://assets/parts/veg_palm.tscn")
 const SHADER := preload("res://assets/shaders/bridge.gdshader")
 
 var bz := 258.0
@@ -57,6 +57,7 @@ func setup(z: float) -> void:
 	bz = z
 	_st = SurfaceTool.new()
 	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_st.set_smooth_group(-1)
 	_col = SurfaceTool.new()
 	_col.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_deck()
@@ -65,7 +66,6 @@ func setup(z: float) -> void:
 	_lamps()
 	_piers()
 	_pylons()
-	_island()
 	_st.generate_normals()
 	var mesh := _st.commit()
 	var mat := ShaderMaterial.new()
@@ -75,7 +75,6 @@ func setup(z: float) -> void:
 	mi.name = "BridgeMesh"
 	mi.mesh = mesh
 	add_child(mi)
-	_lighthouse_and_palms()
 	_physics()
 
 # ---------------------------------------------------------------- геометрия
@@ -86,11 +85,11 @@ func _tri(a: Vector3, b: Vector3, c: Vector3, col: Color, solid := false) -> voi
 	# порядок против часовой стрелки, если смотреть снаружи
 	var lc := col.srgb_to_linear()
 	lc.a = col.a
-	for p in [a, b, c]:
+	for p: Vector3 in [a, b, c]:
 		_st.set_color(lc)
 		_st.add_vertex(p)
 	if solid:
-		for p in [a, b, c]:
+		for p: Vector3 in [a, b, c]:
 			_col.add_vertex(p)
 
 func _quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color, solid := false) -> void:
@@ -152,7 +151,7 @@ func _beam(a: Vector3, b: Vector3, w: float, col: Color) -> void:
 func _deck() -> void:
 	# проезжая часть (асфальт) — сверху, по ней ездят
 	_extrude([Vector2(ROAD, 0.0), Vector2(-ROAD, 0.0)], C_ASPH, X0, X3, true)
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		# тротуар вровень с дорогой (от проезжей части отделяет ограждение, как на трассе)
 		var curb := [Vector2(s * ROAD, 0.015), Vector2(s * WALK, 0.015)]
 		if s < 0: curb.reverse()
@@ -172,18 +171,18 @@ func _deck() -> void:
 	_extrude([Vector2(-EDGE + 0.4, -1.25), Vector2(EDGE - 0.4, -1.25)], C_CONC_D, X0, X3)
 	# отбойник посередине (профиль «нью-джерси») с жёлтой полосой поверху
 	var jer := [Vector2(-0.45, 0.0), Vector2(-0.40, 0.09), Vector2(-0.20, 0.30), Vector2(-0.13, 0.70)]
-	_extrude(jer, C_CONC, X0 + 3.0, X3 - 3.0, true)
+	_extrude(jer, C_CONC, MED0, MED1, true)
 	var jer2 := [Vector2(0.13, 0.70), Vector2(0.20, 0.30), Vector2(0.40, 0.09), Vector2(0.45, 0.0)]
-	_extrude(jer2, C_CONC, X0 + 3.0, X3 - 3.0, true)
-	_extrude([Vector2(-0.13, 0.70), Vector2(-0.12, 0.84), Vector2(0.12, 0.84), Vector2(0.13, 0.70)], C_YELLOW, X0 + 3.0, X3 - 3.0, true)
+	_extrude(jer2, C_CONC, MED0, MED1, true)
+	_extrude([Vector2(-0.13, 0.70), Vector2(-0.12, 0.84), Vector2(0.12, 0.84), Vector2(0.13, 0.70)], C_YELLOW, MED0, MED1, true)
 	var full := [Vector2(-0.45, 0.0), Vector2(-0.40, 0.09), Vector2(-0.20, 0.30), Vector2(-0.13, 0.70), Vector2(-0.12, 0.84),
 		Vector2(0.12, 0.84), Vector2(0.13, 0.70), Vector2(0.20, 0.30), Vector2(0.40, 0.09), Vector2(0.45, 0.0)]
-	_cap(full, X0 + 3.0, C_YELLOW, true)
-	_cap(full, X3 - 3.0, C_YELLOW, false)
+	_cap(full, MED0, C_YELLOW, true)
+	_cap(full, MED1, C_YELLOW, false)
 	# катафоты на отбойнике: красно-белые полоски каждые 4 м
-	var x := X0 + 5.0
-	while x < X3 - 4.0:
-		for s in [-1.0, 1.0]:
+	var x := MED0 + 2.0
+	while x < MED1 - 1.0:
+		for s: float in [-1.0, 1.0]:
 			var a := _v(x, s * 0.31, 0.12)
 			var b := _v(x + 0.5, s * 0.31, 0.12)
 			var c := _v(x + 0.5, s * 0.21, 0.32)
@@ -195,22 +194,39 @@ func _deck() -> void:
 
 func _markings() -> void:
 	var e := 0.012
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		# сплошные: у отбойника и у бордюра
-		for zc in [0.8, ROAD - 0.35]:
+		for zc: float in [0.8, ROAD - 0.35]:
 			var p := [Vector2(s * (zc + 0.08), e), Vector2(s * (zc - 0.08), e)]
 			if s < 0: p.reverse()
 			_extrude(p, C_WHITE, X0 + 1.0, X3 - 1.0)
-		# прерывистая между полосами
-		var x := X0 + 2.0
-		while x < X3 - 4.0:
-			var p := [Vector2(s * 3.78, e), Vector2(s * 3.62, e)]
-			if s < 0: p.reverse()
-			_extrude(p, C_WHITE, x, x + 3.0)
-			x += 9.0
+	# штриховка перед началом и после конца отбойника (машины объезжают его, как на трассе)
+	for end: int in [0, 1]:
+		var xa := X0 + 1.0 if end == 0 else MED1
+		var xb := MED0 if end == 0 else X3 - 1.0
+		var x := xa
+		while x < xb - 0.3:
+			var k := (x - xa) / (xb - xa)
+			var hw := 0.45 * (k if end == 0 else 1.0 - k)
+			if hw > 0.08:
+				_extrude([Vector2(hw, e), Vector2(-hw, e)], C_YELLOW, x, minf(x + 0.6, xb))
+			x += 1.6
+		# жёлтые границы островка
+		for s: float in [-1.0, 1.0]:
+			var xs := _stations(xa, xb)
+			for i in xs.size() - 1:
+				var k0: float = (xs[i] - xa) / (xb - xa)
+				var k1: float = (xs[i + 1] - xa) / (xb - xa)
+				var z0: float = s * (0.5 * (k0 if end == 0 else 1.0 - k0))
+				var z1: float = s * (0.5 * (k1 if end == 0 else 1.0 - k1))
+				var a := _v(xs[i], z0 - 0.06, e + 0.002)
+				var b2 := _v(xs[i], z0 + 0.06, e + 0.002)
+				var c := _v(xs[i + 1], z1 + 0.06, e + 0.002)
+				var d := _v(xs[i + 1], z1 - 0.06, e + 0.002)
+				_quad(a, b2, c, d, C_YELLOW)
 
 func _rails() -> void:
-	for s in [-1.0, 1.0]:
+	for s: float in [-1.0, 1.0]:
 		# металлическое ограждение у тротуара: столбики + волнистая балка
 		var g := ROAD - 0.15
 		var x := X0 + 2.0
@@ -251,16 +267,16 @@ func _extrude_col(prof: Array, xa: float, xb: float) -> void:
 			var b := _v(xs[i], prof[k + 1].x, prof[k + 1].y)
 			var c := _v(xs[i + 1], prof[k + 1].x, prof[k + 1].y)
 			var d := _v(xs[i + 1], prof[k].x, prof[k].y)
-			for v in [a, b, c, a, c, d]:
+			for v: Vector3 in [a, b, c, a, c, d]:
 				_col.add_vertex(v)
 
 func _lamps() -> void:
-	var x := X0 + 16.0
-	while x < X3 - 6.0:
+	var x := MED0 + 4.0
+	while x < MED1 - 2.0:
 		if absf(x - XP) > 6.0:
 			var base := _v(x, 0.0, 0.84)
 			_box(base + Vector3(0, 4.2, 0), Vector3(0.22, 8.4, 0.22), C_POST)
-			for s in [-1.0, 1.0]:
+			for s: float in [-1.0, 1.0]:
 				var top := base + Vector3(0, 8.3, 0)
 				var end := top + Vector3(0, 0.35, s * 2.6)
 				_beam(top, end, 0.14, C_POST)
@@ -274,7 +290,7 @@ func _piers() -> void:
 		var yb := y_at(x) - 1.25
 		if yb > 1.6 and absf(x - XP) > 8.0:
 			var foot := -3.0
-			for s in [-1.0, 1.0]:
+			for s: float in [-1.0, 1.0]:
 				var hgt := yb - 0.9 - foot
 				_box(Vector3(x, foot + hgt * 0.5, bz + s * 4.6), Vector3(1.7, hgt, 1.7), C_CONC)
 				# полосы на воде у опоры
@@ -284,8 +300,8 @@ func _piers() -> void:
 
 func _pylons() -> void:
 	var top := H + 36.0
-	for s in [-1.0, 1.0]:
-		var zc: float = bz + s * 10.4
+	for s: float in [-1.0, 1.0]:
+		var zc: float = bz + s * (EDGE + 2.0)
 		# ствол: книзу толще
 		_box(Vector3(XP, (-3.0 + H) * 0.5, zc), Vector3(2.8, H + 3.0, 2.8), C_CONC)
 		_box(Vector3(XP, (H + top) * 0.5, zc), Vector3(2.2, top - H, 2.2), C_WHITE)
@@ -295,104 +311,14 @@ func _pylons() -> void:
 		for i in 7:
 			var d := 14.0 + i * 11.0
 			var ya := top - 1.0 - i * 1.6
-			for dir in [-1.0, 1.0]:
+			for dir: float in [-1.0, 1.0]:
 				var xa: float = XP + dir * 1.0
 				var xb: float = XP + dir * d
 				_beam(Vector3(xa, ya, zc - s * 0.2), _v(xb, s * (EDGE - 0.1), 0.75), 0.13, C_WHITE)
 	# ригели между пилонами: под мостом и два наверху
-	_box(Vector3(XP, H - 1.9, bz), Vector3(2.4, 1.2, 21.6), C_CONC)
-	_box(Vector3(XP, top - 8.0, bz), Vector3(1.6, 1.4, 20.0), C_WHITE)
-	_box(Vector3(XP, top - 0.6, bz), Vector3(1.6, 1.2, 20.0), C_RED)
-
-# ---------------------------------------------------------------- остров
-func _ring(r0: float, r1: float, y0: float, y1: float, col: Color, seg := 72, a0 := 0.0, a1 := TAU) -> void:
-	for i in seg:
-		var ta := a0 + (a1 - a0) * float(i) / seg
-		var tb := a0 + (a1 - a0) * float(i + 1) / seg
-		var da := Vector3(cos(ta), 0, sin(ta))
-		var db := Vector3(cos(tb), 0, sin(tb))
-		var c := Vector3(IX, 0, bz)
-		var p0 := c + da * r0 + Vector3(0, y0, 0)
-		var p1 := c + da * r1 + Vector3(0, y1, 0)
-		var p2 := c + db * r1 + Vector3(0, y1, 0)
-		var p3 := c + db * r0 + Vector3(0, y0, 0)
-		if r0 < 0.01:
-			_tri(p0, p2, p1, col)
-		else:
-			_quad(p0, p3, p2, p1, col)
-
-func _island() -> void:
-	_ring(0.0, 15.6, YI + 0.12, YI + 0.12, C_GRASS)
-	_ring(15.6, 16.2, YI + 0.12, YI + 0.12, C_WHITE)          # бордюр центрального круга
-	_ring(16.2, 27.0, YI + 0.02, YI + 0.02, C_ASPH, 96)
-	_ring(27.0, 27.4, YI + 0.03, YI + 0.03, C_WHITE, 96)
-	# прерывистая разметка по кругу
-	var n := 28
-	for i in n:
-		var a := TAU * i / n
-		_ring(21.45, 21.75, YI + 0.035, YI + 0.035, C_WHITE, 2, a, a + TAU / n * 0.45)
-	_ring(27.4, 46.0, YI, YI, C_GRASS)
-	_ring(46.0, IR, YI, YI - 0.15, C_SAND)
-	_ring(IR, IR + 5.0, YI - 0.15, -1.4, C_WET)
-	# дорога от моста к кольцу
-	var xa := X3
-	var xb := IX - 26.5
-	var y := YI + 0.02
-	_quad(Vector3(xa, y, bz + ROAD), Vector3(xb, y, bz + ROAD), Vector3(xb, y, bz - ROAD), Vector3(xa, y, bz - ROAD), C_ASPH)
-	for s in [-1.0, 1.0]:
-		_quad(Vector3(xa, y + 0.01, bz + s * 6.33), Vector3(xa, y + 0.01, bz + s * 6.17), Vector3(xb, y + 0.01, bz + s * 6.17), Vector3(xb, y + 0.01, bz + s * 6.33), C_WHITE)
-	# стык моста и острова: без щели (край острова круглый)
-	for v in [Vector3(X3 - 1.0, YI, bz - EDGE - 1.0), Vector3(X3 + 10.0, YI, bz - EDGE - 1.0), Vector3(X3 + 10.0, YI, bz + EDGE + 1.0),
-			Vector3(X3 - 1.0, YI, bz - EDGE - 1.0), Vector3(X3 + 10.0, YI, bz + EDGE + 1.0), Vector3(X3 - 1.0, YI, bz + EDGE + 1.0)]:
-		_col.add_vertex(v)
-	# пешеходный переход перед кольцом
-	for k in 6:
-		var zc := bz - 5.0 + k * 2.0
-		var x0 := xb - 6.0
-		_quad(Vector3(x0, y + 0.012, zc + 0.5), Vector3(x0 + 3.0, y + 0.012, zc + 0.5), Vector3(x0 + 3.0, y + 0.012, zc - 0.5), Vector3(x0, y + 0.012, zc - 0.5), C_WHITE)
-	# маяк: красно-белые полосы
-	var c := Vector3(IX, YI + 0.12, bz)
-	var hgt := 0.0
-	for k in 6:
-		var r := 3.0 - k * 0.15
-		_cyl(c + Vector3(0, hgt, 0), r, r - 0.15, 3.0, C_RED if k % 2 == 0 else C_WHITE)
-		hgt += 3.0
-	_cyl(c + Vector3(0, hgt, 0), 3.0, 3.0, 0.4, C_POST)            # балкон
-	_cyl(c + Vector3(0, hgt + 0.4, 0), 1.6, 1.6, 2.4, C_LAMP)      # фонарь
-	_cyl(c + Vector3(0, hgt + 2.8, 0), 2.0, 0.2, 1.8, C_RED)       # крыша
-	# скамейки у маяка
-	for k in 4:
-		var a := TAU * (k + 0.5) / 4.0
-		var p := c + Vector3(cos(a), 0, sin(a)) * 9.0
-		var b := Basis(Vector3.UP, -a)
-		_box(p + Vector3(0, 0.45, 0), Vector3(0.5, 0.1, 1.8), Color(0.75, 0.48, 0.28), b)
-		_box(p + b * Vector3(0.25, 0.75, 0), Vector3(0.08, 0.5, 1.8), Color(0.75, 0.48, 0.28), b)
-		_box(p + Vector3(0, 0.22, 0), Vector3(0.4, 0.44, 1.4), C_POST, b)
-
-func _cyl(base: Vector3, r0: float, r1: float, h: float, col: Color, seg := 20) -> void:
-	for i in seg:
-		var a := TAU * i / seg
-		var b := TAU * (i + 1) / seg
-		var da := Vector3(cos(a), 0, sin(a))
-		var db := Vector3(cos(b), 0, sin(b))
-		_quad(base + da * r0, base + db * r0, base + db * r1 + Vector3(0, h, 0), base + da * r1 + Vector3(0, h, 0), col)
-		_tri(base + Vector3(0, h, 0), base + da * r1 + Vector3(0, h, 0), base + db * r1 + Vector3(0, h, 0), col)
-
-func _lighthouse_and_palms() -> void:
-	var palm: PackedScene = PALM
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 2612
-	for k in 14:
-		var a := TAU * (k + 0.5) / 14.0
-		if absf(wrapf(a - PI, -PI, PI)) < 0.35:
-			continue   # въезд с моста
-		var p: Node3D = palm.instantiate()
-		var r := rng.randf_range(34.0, 44.0)
-		p.position = Vector3(IX + cos(a) * r, YI, bz + sin(a) * r)
-		p.rotation.y = rng.randf() * TAU
-		p.scale = Vector3.ONE * rng.randf_range(0.85, 1.15)
-		add_child(p)
-	Toon.convert_tree(self)
+	_box(Vector3(XP, H - 1.9, bz), Vector3(2.4, 1.2, EDGE * 2.0 + 5.2), C_CONC)
+	_box(Vector3(XP, top - 8.0, bz), Vector3(1.6, 1.4, EDGE * 2.0 + 4.0), C_WHITE)
+	_box(Vector3(XP, top - 0.6, bz), Vector3(1.6, 1.2, EDGE * 2.0 + 4.0), C_RED)
 
 # ---------------------------------------------------------------- физика
 func _physics() -> void:
@@ -407,36 +333,8 @@ func _physics() -> void:
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	body.add_child(cs)
-	for s in [-1.0, 1.0]:
-		_add_box(body, Vector3(XP, (H + 36.0) * 0.5, bz + s * 10.4), Vector3(2.8, H + 42.0, 2.8))
-	# остров: плита, маяк, невидимый борт по кругу (кроме въезда)
-	var isl := CollisionShape3D.new()
-	var cyl := CylinderShape3D.new()
-	cyl.radius = IR + 1.0
-	cyl.height = 4.0
-	isl.shape = cyl
-	isl.position = Vector3(IX, YI - 2.0, bz)
-	body.add_child(isl)
-	var lh := CollisionShape3D.new()
-	var lc := CylinderShape3D.new()
-	lc.radius = 3.1
-	lc.height = 24.0
-	lh.shape = lc
-	lh.position = Vector3(IX, YI + 12.0, bz)
-	body.add_child(lh)
-	var n := 40
-	for i in n:
-		var a := TAU * (i + 0.5) / n
-		if absf(wrapf(a - PI, -PI, PI)) < 0.16:
-			continue
-		var p := Vector3(IX + cos(a) * (IR + 1.5), YI + 1.0, bz + sin(a) * (IR + 1.5))
-		var w := CollisionShape3D.new()
-		var b := BoxShape3D.new()
-		b.size = Vector3(1.0, 4.0, TAU * (IR + 1.5) / n + 0.6)
-		w.shape = b
-		w.position = p
-		w.rotation.y = -a
-		body.add_child(w)
+	for s: float in [-1.0, 1.0]:
+		_add_box(body, Vector3(XP, (H + 36.0) * 0.5, bz + s * (EDGE + 2.0)), Vector3(2.8, H + 42.0, 2.8))
 
 func _add_box(body: Node, pos: Vector3, size: Vector3) -> void:
 	var cs := CollisionShape3D.new()

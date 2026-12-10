@@ -1,0 +1,639 @@
+#!/usr/bin/env python3
+"""Атлас деревни на острове: assets/textures/village_atlas.png (2048x2048, сетка 8x8 ячеек по 256 px).
+
+Мультяшный стиль города: плоские цвета, лёгкий градиент, тёмная обводка (INK).
+Ячейки «под покраску» (доски, крыши, листва) светлые: цвет даёт вершина (scripts/world/village.gd).
+Окна, двери, ворота, вывески — целые картинки (UV 0..1), остальное тайлится в шейдере (village.gdshader).
+Номер ячейки = row * 8 + col; список — CELLS внизу (он же в village.gd).
+Запуск: python3 tools/make_village_atlas.py
+"""
+import math, random
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+N = 8
+CELL = 256
+PAD = 8
+IN = CELL - 2 * PAD      # 240 — содержимое ячейки
+SS = 2                   # рисуем вдвое крупнее и уменьшаем — гладкие края
+S = IN * SS
+INK = (52, 40, 72)
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+rnd = random.Random(7)
+
+
+def canvas(col):
+    return Image.new("RGB", (S, S), col)
+
+
+def shade(c, k):
+    return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+def mix(a, b, t):
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def grain(im, amt=6, seed=0):
+    r = random.Random(seed)
+    px = im.load()
+    for y in range(0, S, 2):
+        for x in range(0, S, 2):
+            n = r.randint(-amt, amt)
+            c = px[x, y]
+            v = tuple(max(0, min(255, c[i] + n)) for i in range(3))
+            for dy in (0, 1):
+                for dx in (0, 1):
+                    px[x + dx, y + dy] = v
+    return im
+
+
+def lw(w):
+    return int(w * SS)
+
+
+# ------------------------------------------------------------------ тайлы стен и крыш
+def planks_h(base=(236, 236, 232), n=6):
+    """горизонтальная обшивка (вагонка): светлая, цвет — вершиной"""
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    h = S / n
+    for i in range(n):
+        y0 = i * h
+        d.rectangle([0, y0, S, y0 + h * 0.18], fill=shade(base, 0.86))      # тень под доской сверху
+        d.rectangle([0, y0 + h * 0.8, S, y0 + h], fill=shade(base, 1.03))
+        d.line([0, y0, S, y0], fill=INK, width=lw(3))
+        # стыки досок вразбежку
+        x = (i * 0.37 % 1.0) * S
+        d.line([x, y0, x, y0 + h], fill=shade(base, 0.7), width=lw(2))
+    return grain(im, 4, 1)
+
+
+def planks_v(base=(236, 236, 232), n=6):
+    im = planks_h(base, n).transpose(Image.ROTATE_90)
+    return im
+
+
+def logs(base=(196, 140, 86)):
+    """сруб: круглые брёвна (4 на ячейку), торцы не нужны — тайл по горизонтали"""
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    n = 4
+    h = S / n
+    for i in range(n):
+        y0 = i * h
+        for k in range(int(h)):
+            t = k / h
+            c = mix(shade(base, 1.12), shade(base, 0.72), (t - 0.3) ** 2 * 2.2 if t > 0.3 else (0.3 - t) * 1.2)
+            d.line([0, y0 + k, S, y0 + k], fill=c)
+        d.line([0, y0, S, y0], fill=INK, width=lw(4))
+        # годичные трещинки
+        for _ in range(5):
+            x = rnd.uniform(0, S)
+            y = y0 + h * rnd.uniform(0.35, 0.6)
+            d.line([x, y, x + rnd.uniform(30, 90), y + rnd.uniform(-3, 3)], fill=shade(base, 0.62), width=lw(2))
+        # пакля между брёвнами
+        d.line([0, y0 + lw(4), S, y0 + lw(4)], fill=(222, 196, 140), width=lw(3))
+    return grain(im, 5, 2)
+
+
+def roof_metal(base=(232, 232, 232)):
+    """профнастил: светлый, красится вершиной"""
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    n = 5
+    w = S / n
+    for i in range(n):
+        x0 = i * w
+        for k in range(int(w)):
+            t = k / w
+            v = 0.82 + 0.25 * math.sin(t * math.pi)
+            d.line([x0 + k, 0, x0 + k, S], fill=shade(base, v))
+        d.line([x0, 0, x0, S], fill=shade(INK, 1.4), width=lw(2))
+    # поперечный стык листов
+    d.line([0, S * 0.5, S, S * 0.5], fill=shade(base, 0.7), width=lw(3))
+    return grain(im, 3, 3)
+
+
+def shingles(base=(232, 232, 232)):
+    """гибкая черепица / дранка: ряды со сдвигом"""
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    rows = 6
+    h = S / rows
+    for r in range(rows):
+        y0 = r * h
+        cols = 5
+        w = S / cols
+        off = (r % 2) * w / 2
+        for c in range(-1, cols + 1):
+            x0 = c * w + off
+            k = 0.9 + rnd.uniform(-0.06, 0.08)
+            d.rounded_rectangle([x0 + 2, y0, x0 + w - 2, y0 + h * 1.02], radius=int(w * 0.22), fill=shade(base, k), outline=INK, width=lw(2.5))
+            d.rectangle([x0 + 4, y0, x0 + w - 4, y0 + h * 0.25], fill=shade(base, k * 0.85))
+    return grain(im, 3, 4)
+
+
+def tiles_clay():
+    base = (214, 92, 62)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    rows, cols = 5, 4
+    h, w = S / rows, S / cols
+    for r in range(rows):
+        for c in range(cols + 1):
+            x0 = c * w + (r % 2) * w / 2 - w / 2
+            y0 = r * h
+            d.ellipse([x0, y0 - h * 0.2, x0 + w, y0 + h * 1.1], fill=shade(base, 1.05), outline=INK, width=lw(2.5))
+            d.ellipse([x0 + w * 0.2, y0, x0 + w * 0.55, y0 + h * 0.5], fill=shade(base, 1.2))
+    return grain(im, 4, 5)
+
+
+def brick():
+    base = (186, 84, 64)
+    im = canvas((214, 206, 192))
+    d = ImageDraw.Draw(im)
+    rows = 8
+    h = S / rows
+    for r in range(rows):
+        w = S / 4
+        for c in range(-1, 5):
+            x0 = c * w + (r % 2) * w / 2
+            k = rnd.uniform(0.88, 1.1)
+            d.rectangle([x0 + lw(2), r * h + lw(2), x0 + w - lw(2), (r + 1) * h - lw(2)], fill=shade(base, k))
+            d.line([x0 + lw(4), r * h + lw(5), x0 + w - lw(6), r * h + lw(5)], fill=shade(base, k * 1.15), width=lw(2))
+    return grain(im, 4, 6)
+
+
+def stone():
+    im = canvas((150, 146, 150))
+    d = ImageDraw.Draw(im)
+    for _ in range(26):
+        cx, cy = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(40, 80)
+        k = rnd.uniform(0.85, 1.2)
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S):
+                d.ellipse([cx - r + ox, cy - r * 0.7 + oy, cx + r + ox, cy + r * 0.7 + oy], fill=shade((176, 170, 172), k), outline=INK, width=lw(3))
+    return grain(im, 5, 7)
+
+
+# ------------------------------------------------------------------ окна, двери (картинки)
+def window(frame=(250, 248, 240), nal=(60, 130, 210), curtain=(236, 92, 92), lit=False, flowers=False):
+    """окно с резным наличником (кокошник сверху, полочка снизу), рама-крест, занавески"""
+    bg = (0, 0, 0)
+    im = Image.new("RGB", (S, S), frame)
+    d = ImageDraw.Draw(im)
+    # наличник: фон ячейки — цвет наличника
+    d.rectangle([0, 0, S, S], fill=nal)
+    # кокошник
+    d.polygon([(S * 0.02, S * 0.2), (S * 0.5, S * 0.02), (S * 0.98, S * 0.2)], fill=shade(nal, 1.15), outline=INK)
+    d.line([(S * 0.02, S * 0.2), (S * 0.5, S * 0.02), (S * 0.98, S * 0.2)], fill=INK, width=lw(4))
+    for k in range(5):  # резьба: кружки
+        x = S * (0.2 + k * 0.15)
+        d.ellipse([x - 14, S * 0.13 - 14, x + 14, S * 0.13 + 14], fill=frame, outline=INK, width=lw(2))
+    # нижняя полочка с зубчиками
+    d.rectangle([S * 0.02, S * 0.86, S * 0.98, S * 0.93], fill=shade(nal, 1.15), outline=INK, width=lw(3))
+    for k in range(9):
+        x = S * (0.06 + k * 0.11)
+        d.polygon([(x, S * 0.93), (x + S * 0.05, S * 0.93), (x + S * 0.025, S * 0.99)], fill=shade(nal, 1.15), outline=INK)
+    # рама
+    x0, y0, x1, y1 = S * 0.12, S * 0.24, S * 0.88, S * 0.84
+    d.rectangle([x0, y0, x1, y1], fill=frame, outline=INK, width=lw(4))
+    gx0, gy0, gx1, gy1 = x0 + S * 0.05, y0 + S * 0.05, x1 - S * 0.05, y1 - S * 0.05
+    # стекло: сверху голубое небо, снизу темнее; или тёплый свет
+    for y in range(int(gy0), int(gy1)):
+        t = (y - gy0) / (gy1 - gy0)
+        c = mix((255, 214, 120), (250, 170, 80), t) if lit else mix((150, 205, 245), (60, 110, 180), t)
+        d.line([gx0, y, gx1, y], fill=c)
+    # занавески
+    cw = (gx1 - gx0) * 0.3
+    for side in (0, 1):
+        xa = gx0 if side == 0 else gx1 - cw
+        pts = [(xa, gy0), (xa + cw, gy0)]
+        if side == 0:
+            pts += [(xa + cw * 0.55, gy0 + (gy1 - gy0) * 0.5), (xa + cw * 0.8, gy1), (xa, gy1)]
+        else:
+            pts += [(xa + cw, gy1), (xa + cw * 0.2, gy1), (xa + cw * 0.45, gy0 + (gy1 - gy0) * 0.5)]
+        d.polygon(pts, fill=curtain, outline=INK)
+        for k in range(1, 3):
+            xx = xa + cw * k / 3
+            d.line([xx, gy0, xx, gy0 + (gy1 - gy0) * 0.45], fill=shade(curtain, 0.78), width=lw(2))
+    # блик
+    if not lit:
+        d.polygon([(gx0 + 30, gy1 - 20), (gx0 + 90, gy1 - 20), (gx1 - 40, gy0 + 20), (gx1 - 90, gy0 + 20)], fill=(205, 232, 252))
+    # крестовина
+    mx = (gx0 + gx1) / 2
+    d.rectangle([mx - lw(5), gy0, mx + lw(5), gy1], fill=frame, outline=INK, width=lw(2))
+    my = gy0 + (gy1 - gy0) * 0.36
+    d.rectangle([gx0, my - lw(5), gx1, my + lw(5)], fill=frame, outline=INK, width=lw(2))
+    d.rectangle([gx0, gy0, gx1, gy1], outline=INK, width=lw(3))
+    if flowers:   # горшки с геранью на подоконнике
+        for k in range(3):
+            x = gx0 + (gx1 - gx0) * (0.2 + k * 0.3)
+            d.polygon([(x - 26, gy1 - 46), (x + 26, gy1 - 46), (x + 18, gy1), (x - 18, gy1)], fill=(206, 104, 60), outline=INK)
+            for j in range(5):
+                a = j * 1.25
+                d.ellipse([x + math.cos(a) * 18 - 13, gy1 - 70 + math.sin(a) * 12 - 13, x + math.cos(a) * 18 + 13, gy1 - 70 + math.sin(a) * 12 + 13], fill=(236, 60, 90), outline=INK)
+    d.rectangle([0, 0, S - 1, S - 1], outline=INK, width=lw(3))
+    return im
+
+
+def attic_window():
+    """круглое чердачное окошко на фронтоне (фон прозрачный не нужен: ячейка = доски фронтона)"""
+    im = planks_v((236, 236, 232), 5)
+    d = ImageDraw.Draw(im)
+    c, r = S / 2, S * 0.36
+    d.ellipse([c - r - 18, c - r - 18, c + r + 18, c + r + 18], fill=(250, 248, 240), outline=INK, width=lw(4))
+    for y in range(int(c - r), int(c + r)):
+        t = (y - (c - r)) / (2 * r)
+        dx = math.sqrt(max(0, r * r - (y - c) ** 2))
+        d.line([c - dx, y, c + dx, y], fill=mix((150, 205, 245), (60, 110, 180), t))
+    d.ellipse([c - r, c - r, c + r, c + r], outline=INK, width=lw(3))
+    d.rectangle([c - 8, c - r, c + 8, c + r], fill=(250, 248, 240))
+    d.rectangle([c - r, c - 8, c + r, c + 8], fill=(250, 248, 240))
+    return im
+
+
+def door(base=(150, 92, 52), glass=False):
+    im = canvas((250, 248, 240))
+    d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = S * 0.08, S * 0.04, S * 0.92, S
+    d.rectangle([x0, y0, x1, y1], fill=base, outline=INK, width=lw(4))
+    n = 5
+    for k in range(1, n):
+        x = x0 + (x1 - x0) * k / n
+        d.line([x, y0, x, y1], fill=shade(base, 0.7), width=lw(2))
+    if glass:
+        d.rectangle([S * 0.25, S * 0.12, S * 0.75, S * 0.4], fill=(120, 180, 230), outline=INK, width=lw(3))
+        d.line([S * 0.5, S * 0.12, S * 0.5, S * 0.4], fill=INK, width=lw(3))
+    else:
+        # Z-образная обвязка
+        for y in (S * 0.18, S * 0.82):
+            d.rectangle([x0, y - 16, x1, y + 16], fill=shade(base, 0.85), outline=INK, width=lw(2))
+        d.line([x0 + 20, S * 0.8, x1 - 20, S * 0.2], fill=shade(base, 0.85), width=lw(14))
+        d.line([x0 + 20, S * 0.8, x1 - 20, S * 0.2], fill=INK, width=lw(2))
+    # ручка и петли
+    d.ellipse([S * 0.74, S * 0.52, S * 0.84, S * 0.6], fill=(240, 200, 80), outline=INK, width=lw(2))
+    for y in (S * 0.2, S * 0.78):
+        d.rectangle([x0, y - 8, x0 + 60, y + 8], fill=(60, 60, 70))
+    return im
+
+
+def barn_door(base=(196, 54, 48)):
+    """большие ворота амбара: красные доски, белая рама и крест"""
+    im = planks_v(base, 7)
+    d = ImageDraw.Draw(im)
+    W = (250, 248, 240)
+    t = S * 0.06
+    d.rectangle([0, 0, S, t], fill=W, outline=INK, width=lw(3))
+    d.rectangle([0, S - t, S, S], fill=W, outline=INK, width=lw(3))
+    d.rectangle([0, 0, t, S], fill=W, outline=INK, width=lw(3))
+    d.rectangle([S - t, 0, S, S], fill=W, outline=INK, width=lw(3))
+    d.rectangle([S / 2 - t / 2, 0, S / 2 + t / 2, S], fill=W, outline=INK, width=lw(3))
+    for x0 in (t, S / 2 + t / 2):
+        x1 = x0 + S / 2 - t * 1.5
+        d.line([x0, t, x1, S - t], fill=W, width=int(t))
+        d.line([x0, S - t, x1, t], fill=W, width=int(t))
+    d.rectangle([0, 0, S - 1, S - 1], outline=INK, width=lw(4))
+    return im
+
+
+def hayloft():
+    im = barn_door()
+    d = ImageDraw.Draw(im)
+    # сено торчит снизу
+    for k in range(40):
+        x = rnd.uniform(S * 0.05, S * 0.95)
+        d.line([x, S, x + rnd.uniform(-30, 30), S * rnd.uniform(0.7, 0.85)], fill=(240, 206, 96), width=lw(4))
+    return im
+
+
+def shed_door():
+    im = planks_v((170, 120, 80), 6)
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, S - 1, S - 1], outline=INK, width=lw(5))
+    d.rectangle([S * 0.46, S * 0.45, S * 0.54, S * 0.55], fill=(80, 80, 90))
+    return im
+
+
+def shop_window():
+    im = canvas((250, 248, 240))
+    d = ImageDraw.Draw(im)
+    d.rectangle([S * 0.04, S * 0.06, S * 0.96, S * 0.94], fill=(250, 248, 240), outline=INK, width=lw(4))
+    gx0, gy0, gx1, gy1 = S * 0.1, S * 0.12, S * 0.9, S * 0.88
+    for y in range(int(gy0), int(gy1)):
+        t = (y - gy0) / (gy1 - gy0)
+        d.line([gx0, y, gx1, y], fill=mix((170, 215, 245), (80, 130, 190), t))
+    # полки с товаром
+    for k in range(3):
+        y = gy0 + (gy1 - gy0) * (0.35 + k * 0.25)
+        d.rectangle([gx0, y, gx1, y + 10], fill=(150, 110, 80))
+        for j in range(8):
+            x = gx0 + 20 + j * (gx1 - gx0 - 40) / 8
+            c = [(236, 80, 80), (250, 200, 70), (90, 180, 100), (90, 140, 230)][(j + k) % 4]
+            d.rectangle([x, y - 50, x + 34, y], fill=c, outline=INK, width=lw(1.5))
+    d.polygon([(gx0 + 40, gy1 - 10), (gx0 + 110, gy1 - 10), (gx1 - 60, gy0 + 10), (gx1 - 130, gy0 + 10)], fill=(210, 236, 252))
+    d.rectangle([gx0, gy0, gx1, gy1], outline=INK, width=lw(3))
+    return im
+
+
+def sign(text, bg, fg=(255, 255, 255), size=0.36, sub=None):
+    im = canvas(bg)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([lw(6), lw(6), S - lw(6), S - lw(6)], radius=lw(18), fill=bg, outline=fg, width=lw(7))
+    d.rounded_rectangle([0, 0, S - 1, S - 1], radius=lw(22), outline=INK, width=lw(4))
+    lines = text.split("\n")
+    while True:   # подбираем размер, чтобы строка влезла
+        f = ImageFont.truetype(FONT, int(S * size))
+        if max(d.textlength(ln, font=f) for ln in lines) <= S * 0.84 or size < 0.06:
+            break
+        size *= 0.92
+    total = len(lines) * S * size * 1.15
+    y = S / 2 - total / 2 - (S * 0.08 if sub else 0)
+    for ln in lines:
+        wdt = d.textlength(ln, font=f)
+        d.text((S / 2 - wdt / 2, y), ln, font=f, fill=fg, stroke_width=lw(2), stroke_fill=INK)
+        y += S * size * 1.15
+    if sub:
+        f2 = ImageFont.truetype(FONT, int(S * 0.14))
+        wdt = d.textlength(sub, font=f2)
+        d.text((S / 2 - wdt / 2, y + S * 0.02), sub, font=f2, fill=fg)
+    return im
+
+
+def wide_sign(text, bg, fg=(255, 255, 255)):
+    """вывеска 4:1 — растягивается на длинную доску; буквы рисуем сжатыми"""
+    big = Image.new("RGB", (S * 4, S), bg)
+    d = ImageDraw.Draw(big)
+    d.rectangle([lw(8), lw(8), S * 4 - lw(8), S - lw(8)], outline=fg, width=lw(10))
+    d.rectangle([0, 0, S * 4 - 1, S - 1], outline=INK, width=lw(6))
+    f = ImageFont.truetype(FONT, int(S * 0.62))
+    wdt = d.textlength(text, font=f)
+    d.text((S * 2 - wdt / 2, S * 0.14), text, font=f, fill=fg, stroke_width=lw(4), stroke_fill=INK)
+    return big.resize((S, S), Image.LANCZOS)
+
+
+# ------------------------------------------------------------------ земля и природа
+def grass():
+    im = canvas((112, 186, 78))
+    d = ImageDraw.Draw(im)
+    for _ in range(60):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(30, 90)
+        d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=shade((112, 186, 78), rnd.uniform(0.92, 1.08)))
+    for _ in range(220):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        d.line([x, y, x + rnd.uniform(-6, 6), y - rnd.uniform(10, 22)], fill=shade((112, 186, 78), rnd.choice([0.8, 1.15])), width=lw(2))
+    for _ in range(14):   # цветочки
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        c = rnd.choice([(255, 255, 255), (250, 220, 70), (240, 120, 170)])
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=c)
+    return _tileable(im)
+
+
+def _tileable(im):
+    """сглаживаем шов: смешиваем со сдвигом на полячейки по краям"""
+    sh = im.transform(im.size, Image.AFFINE, (1, 0, S // 2, 0, 1, S // 2), resample=Image.NEAREST)
+    sh = Image.fromarray(__import__("numpy").roll(__import__("numpy").asarray(im), (S // 2, S // 2), (0, 1)))
+    mask = Image.new("L", im.size, 0)
+    md = ImageDraw.Draw(mask)
+    for i in range(S // 2):
+        v = int(255 * max(0.0, 1.0 - i / (S * 0.18)))
+        md.rectangle([i, i, S - 1 - i, S - 1 - i], outline=v)
+    return Image.composite(sh, im, mask)
+
+
+def dirt(base=(196, 156, 108)):
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for _ in range(90):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(4, 14)
+        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=shade(base, rnd.choice([0.8, 0.88, 1.12])))
+    return _tileable(grain(im, 6, 11))
+
+
+def gravel():
+    im = canvas((176, 170, 160))
+    d = ImageDraw.Draw(im)
+    for _ in range(500):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(4, 10)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=shade((176, 170, 160), rnd.uniform(0.75, 1.2)))
+    return _tileable(im)
+
+
+def soil_rows(plant=None):
+    """пашня: борозды поперёк ячейки; plant — ряды капусты/зелени"""
+    base = (128, 88, 60)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    n = 6
+    h = S / n
+    for i in range(n):
+        y0 = i * h
+        d.rectangle([0, y0, S, y0 + h * 0.45], fill=shade(base, 1.18))
+        d.line([0, y0 + h * 0.45, S, y0 + h * 0.45], fill=shade(base, 0.7), width=lw(2))
+        if plant:
+            for k in range(6):
+                x = (k + 0.5 + (i % 2) * 0.5) * S / 6
+                cx, cy = x, y0 + h * 0.3
+                r = h * 0.36
+                d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=plant, outline=INK, width=lw(2))
+                d.ellipse([cx - r * 0.5, cy - r * 0.6, cx + r * 0.3, cy], fill=shade(plant, 1.2))
+    return grain(im, 4, 12)
+
+
+def wheat():
+    base = (232, 190, 84)
+    im = canvas(shade(base, 0.86))
+    d = ImageDraw.Draw(im)
+    for _ in range(420):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        L = rnd.uniform(20, 40)
+        c = shade(base, rnd.uniform(0.9, 1.15))
+        d.line([x, y, x + rnd.uniform(-4, 4), y - L], fill=c, width=lw(2))
+        d.ellipse([x - 5, y - L - 10, x + 5, y - L + 6], fill=shade(c, 1.08))
+    return _tileable(im)
+
+
+def flowers():
+    im = canvas((96, 150, 64))
+    d = ImageDraw.Draw(im)
+    for _ in range(70):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        c = rnd.choice([(240, 70, 90), (250, 210, 60), (250, 250, 250), (170, 100, 220), (250, 140, 60)])
+        for j in range(5):
+            a = j * 1.256
+            d.ellipse([x + math.cos(a) * 9 - 8, y + math.sin(a) * 9 - 8, x + math.cos(a) * 9 + 8, y + math.sin(a) * 9 + 8], fill=c)
+        d.ellipse([x - 5, y - 5, x + 5, y + 5], fill=(250, 220, 80))
+    return _tileable(im)
+
+
+def sand():
+    return _tileable(grain(canvas((240, 218, 160)), 7, 13))
+
+
+def straw():
+    base = (238, 202, 100)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for _ in range(600):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        a = rnd.uniform(-0.5, 0.5)
+        L = rnd.uniform(20, 50)
+        d.line([x, y, x + math.cos(a) * L, y + math.sin(a) * L], fill=shade(base, rnd.uniform(0.78, 1.15)), width=lw(1.6))
+    return _tileable(im)
+
+
+def bale_end():
+    base = (238, 202, 100)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    c = S / 2
+    for k in range(60):
+        r = S * 0.48 * (1 - k / 60)
+        d.ellipse([c - r, c - r, c + r, c + r], outline=shade(base, 0.8 if k % 2 else 1.08), width=lw(3))
+    d.ellipse([c - S * 0.48, c - S * 0.48, c + S * 0.48, c + S * 0.48], outline=INK, width=lw(4))
+    return im
+
+
+def cow_hide():
+    im = canvas((250, 248, 244))
+    d = ImageDraw.Draw(im)
+    for _ in range(7):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        pts = []
+        for j in range(10):
+            a = j * math.tau / 10
+            r = rnd.uniform(40, 90)
+            pts.append((x + math.cos(a) * r, y + math.sin(a) * r * 0.8))
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S):
+                d.polygon([(p[0] + ox, p[1] + oy) for p in pts], fill=(44, 36, 40))
+    return im
+
+
+def wool():
+    base = (248, 244, 232)
+    im = canvas(shade(base, 0.9))
+    d = ImageDraw.Draw(im)
+    for _ in range(160):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(16, 30)
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S):
+                d.ellipse([x - r + ox, y - r + oy, x + r + ox, y + r + oy], fill=shade(base, rnd.uniform(0.95, 1.03)), outline=shade(base, 0.78), width=lw(2))
+    return im
+
+
+def water():
+    im = canvas((70, 160, 220))
+    d = ImageDraw.Draw(im)
+    for _ in range(40):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        d.arc([x - 40, y - 12, x + 40, y + 12], 200, 340, fill=(200, 236, 255), width=lw(3))
+    return _tileable(im)
+
+
+def corrugated():
+    return roof_metal((226, 230, 236)).transpose(Image.ROTATE_90)
+
+
+def wood_dark():
+    return planks_h((150, 104, 66), 4)
+
+
+def asphalt():
+    return _tileable(grain(canvas((112, 116, 134)), 7, 17))
+
+
+def bark():
+    base = (120, 82, 56)
+    im = canvas(base)
+    d = ImageDraw.Draw(im)
+    for _ in range(40):
+        x = rnd.uniform(0, S)
+        d.line([x, 0, x + rnd.uniform(-20, 20), S], fill=shade(base, rnd.choice([0.7, 1.2])), width=lw(3))
+    return im
+
+
+def birch():
+    im = canvas((246, 244, 238))
+    d = ImageDraw.Draw(im)
+    for _ in range(16):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        w = rnd.uniform(30, 90)
+        d.rounded_rectangle([x, y, x + w, y + rnd.uniform(8, 18)], radius=6, fill=(46, 40, 44))
+        d.rounded_rectangle([x - S, y, x + w - S, y + 14], radius=6, fill=(46, 40, 44))
+    return im
+
+
+def leaves(apples=False):
+    base = (236, 240, 232)   # красится вершиной
+    im = canvas(shade(base, 0.86))
+    d = ImageDraw.Draw(im)
+    for _ in range(120):
+        x, y = rnd.uniform(0, S), rnd.uniform(0, S)
+        r = rnd.uniform(26, 46)
+        for ox in (-S, 0, S):
+            for oy in (-S, 0, S):
+                d.ellipse([x - r + ox, y - r * 0.8 + oy, x + r + ox, y + r * 0.8 + oy], fill=shade(base, rnd.uniform(0.86, 1.04)), outline=shade(base, 0.7), width=lw(2))
+    if apples:
+        for _ in range(26):
+            x, y = rnd.uniform(20, S - 20), rnd.uniform(20, S - 20)
+            d.ellipse([x - 16, y - 16, x + 16, y + 16], fill=(230, 50, 50), outline=INK, width=lw(2))
+            d.ellipse([x - 9, y - 10, x - 2, y - 3], fill=(255, 170, 160))
+    return im
+
+
+def white():
+    return Image.new("RGB", (S, S), (255, 255, 255))
+
+
+def tractor_side():
+    """логотип/полосы трактора не нужны — ячейка «металл с бликом»"""
+    im = canvas((240, 240, 240))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, S * 0.1, S, S * 0.2], fill=(255, 255, 255))
+    return im
+
+
+CELLS = [
+    # 0..7
+    white(), logs(), planks_h(), planks_v(), roof_metal(), shingles(), tiles_clay(), brick(),
+    # 8..15
+    stone(), window(), window(nal=(250, 248, 240), frame=(250, 248, 240), curtain=(250, 190, 70), lit=True, flowers=True),
+    attic_window(), door(), door((70, 120, 170), glass=True), barn_door(), hayloft(),
+    # 16..23
+    grass(), dirt(), gravel(), soil_rows(), soil_rows((98, 180, 80)), wheat(), flowers(), sand(),
+    # 24..31
+    straw(), bale_end(), cow_hide(), wool(), water(), corrugated(), shed_door(), wide_sign("МАГАЗИН", (60, 120, 200)),
+    # 32..39
+    wide_sign("ФЕРМА", (176, 60, 48)), sign("Солнечная", (40, 110, 200), size=0.3, sub="деревня  →"), wood_dark(), asphalt(), bark(), birch(), leaves(), leaves(True),
+    # 40..42
+    shop_window(), window(nal=(70, 150, 90), curtain=(250, 250, 250)), sign("А\nОСТАНОВКА", (250, 250, 250), (40, 110, 200), size=0.3),
+]
+
+
+def main():
+    atlas = Image.new("RGB", (N * CELL, N * CELL), (255, 0, 255))
+    for i, im in enumerate(CELLS):
+        im = im.resize((IN, IN), Image.LANCZOS)
+        cx, cy = (i % N) * CELL, (i // N) * CELL
+        # поля: растягиваем края, чтобы мипмапы не тянули соседей
+        padded = Image.new("RGB", (CELL, CELL))
+        padded.paste(im.resize((CELL, CELL), Image.NEAREST), (0, 0))
+        padded.paste(im, (PAD, PAD))
+        # края — повтор крайних пикселей (для тайлов — с противоположной стороны)
+        top = im.crop((0, IN - PAD, IN, IN)); bot = im.crop((0, 0, IN, PAD))
+        lef = im.crop((IN - PAD, 0, IN, IN)); rig = im.crop((0, 0, PAD, IN))
+        padded.paste(top, (PAD, 0)); padded.paste(bot, (PAD, PAD + IN))
+        padded.paste(lef, (0, PAD)); padded.paste(rig, (PAD + IN, PAD))
+        atlas.paste(padded, (cx, cy))
+    atlas.save("assets/textures/village_atlas.png")
+    print("ячеек:", len(CELLS))
+
+
+if __name__ == "__main__":
+    main()

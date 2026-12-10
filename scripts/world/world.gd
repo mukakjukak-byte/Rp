@@ -42,6 +42,8 @@ func _ready() -> void:
 	bridge.name = "Bridge"
 	add_child(bridge)
 	bridge.setup(CityGround.BRIDGE_Z)
+	var village := Village.create(CityGround.BRIDGE_Z)   # остров за мостом: деревня и ферма
+	add_child(village)
 	var clouds := SkyClouds.new()
 	clouds.name = "SkyClouds"
 	add_child(clouds)
@@ -88,6 +90,7 @@ func _ready() -> void:
 	player.camera_rig = rig
 	rig.snap()
 	_spawn_cars(city)
+	_spawn_cars(village)
 	_ui()
 
 func _environment() -> void:

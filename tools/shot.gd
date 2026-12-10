@@ -61,8 +61,15 @@ func _go():
 		"36_bridge_beach": [Vector3(322, 2.2, 214), Vector3(430, 12, 262)],
 		"37_bridge_aerial": [Vector3(360, 70, 170), Vector3(540, 0, 262)],
 		"38_bridge_deck": [Vector3(392, 9.7, 255.2), Vector3(470, 12, 255.5)],
-		"39_island": [Vector3(612, 16, 222), Vector3(690, 5, 258)],
+		"39_island": [Vector3(640, 150, 90), Vector3(790, 0, 250)],
 		"40_bridge_entry": [Vector3(262, 2.5, 255.5), Vector3(340, 5, 258)],
+		"41_village": [Vector3(640, 3.2, 254), Vector3(760, 3, 258)],
+		"42_farm": [Vector3(760, 22, 240), Vector3(800, 4, 170)],
+		"43_barn": [Vector3(780, 3.0, 205), Vector3(798, 7, 160)],
+		"44_houses": [Vector3(700, 3.5, 247), Vector3(678, 4, 226)],
+		"45_pond": [Vector3(784, 7, 300), Vector3(800, 1, 335)],
+		"46_cows": [Vector3(748, 4, 185), Vector3(715, 1, 150)],
+		"47_square": [Vector3(790, 3, 250), Vector3(760, 3, 268)],
 	}
 	var pick: PackedStringArray = args[2].split(",") if args.size() > 2 else PackedStringArray()
 	for k in views:
