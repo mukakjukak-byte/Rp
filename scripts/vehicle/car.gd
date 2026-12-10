@@ -60,6 +60,18 @@ func _ready() -> void:
 		else: zr = minf(zr, w.position.z)
 	if zf - zr > 1.5:
 		_wb = zf - zr
+	# Устойчивость. Инерцию считаем сами: движок берёт её из низкой коробки-коллайдера,
+	# и у спорткаров она выходила маленькой — на газу машина вставала на дыбы,
+	# задом цепляла асфальт и не ехала; в поворотах легко опрокидывалась.
+	var L: float = get_meta("length", 4.5)
+	var W: float = get_meta("width", 1.9)
+	var H := 1.4
+	inertia = Vector3(W * W + H * H, W * W + L * L, L * L + H * H) * mass / 12.0 * 1.5
+	var wy := 0.5
+	for w in _wheels:
+		wy = minf(wy, w.position.y)
+		w.wheel_roll_influence = 0.08   # боковая сила почти не кренит кузов
+	center_of_mass = Vector3(center_of_mass.x, wy - 0.12, center_of_mass.z)   # центр масс ниже осей
 	# у каждой машины свой голос: вариант записи и высота тона
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(name) ^ int(global_position.x * 13.0 + global_position.z * 7.0)
@@ -218,8 +230,13 @@ func _physics_process(delta: float) -> void:
 		var want := fspeed * tan(steering) / _wb
 		var k := (1.2 if handbrake else 5.0) * delta
 		angular_velocity.y = lerpf(angular_velocity.y, want, clampf(k, 0.0, 1.0) * clampf(speed / 3.0, 0.0, 1.0))
-		angular_velocity.x *= 0.985
-		angular_velocity.z *= 0.985
+		# кузов не кренится и не клюёт сильно: гасим качку и тянем к ровному положению
+		var avl := b.inverse() * angular_velocity          # угловая скорость в осях машины
+		avl.x *= 0.9
+		avl.z *= 0.9
+		angular_velocity = b * avl
+		var tilt := b.y.cross(Vector3.UP)
+		apply_torque(tilt * mass * 25.0)
 	else:
 		# в воздухе: не кувыркаемся, мягко выравниваемся
 		angular_velocity.x *= 0.95

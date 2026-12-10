@@ -503,7 +503,7 @@ YARD(BLK(1, 4, P(GR_SHOP, 0, 3), P(GR_SHOP, 3, 3), ["icity_pizzeria", "012"], P(
 # (2,4) вокзал
 WHOLE_BLOCK("station", 2, 4, "N")   # Central Station (tools/station): зал, башня с часами, платформа с поездом
 for i in range(4):
-    CAR(NEXT_CAR(), 126 + i * 6.0, 213.3, "W")   # стоянка у вокзала
+    pass   # стоянка у вокзала была на проезжей части — убрана
 YARD(BLK(3, 4, P(TOWN, 10, 3), P(MAPT, 5, 4), P(MSHOP, 10, 2), P(TOWN, 13, 2)), "court")
 # (4,4) супермаркет с парковкой
 YARD(BLK(4, 4, ["018", "027"], ["001", "002", "005", "030"], ["029"], ["028"]), "parking")
@@ -559,8 +559,7 @@ for rz in ROADS:
         for dx in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue   # половина мест у тротуара свободна
-            if k % 2: CAR(NEXT_CAR(), sx + dx + 0.5, rz + 3.3, "W")
-            else: CAR(NEXT_CAR(), sx + dx, rz + 8.7, "E")
+            pass   # у тротуара машины не стоят: дорога узкая (8 м), им место на парковках во дворах
         k += 1
         SP("hydrant", sx + 12, rz + 11.0) if k % 2 else O("carto_Cube_041", sx + 24, rz + 1.0, 0)
         if k % 3 == 0: O("neon_Can", sx + 33, rz + 11.0)
@@ -572,8 +571,7 @@ for rx in ROADS[:-1]:
         for dz in range(3, 34, 6):
             k += 1
             if k % 2 == 0: continue
-            if k % 2: CAR(NEXT_CAR(), rx + 3.3, sz + dz, "S")
-            else: CAR(NEXT_CAR(), rx + 8.7, sz + dz + 0.5, "N")
+            pass   # у тротуара машины не стоят: дорога узкая (8 м), им место на парковках во дворах
         k += 1
         SP("hydrant", rx + 11.0, sz + 12) if k % 2 else O("carto_Cube_041", rx + 1.0, sz + 24, 90)
 # светофоры на перекрёстках
@@ -586,7 +584,6 @@ for rx in ROADS:
 # остановки на проспекте
 for (x, z, yaw) in [(86 + 0, MAIN + 1.0, 0), (240 + 6, MAIN + 11.0, 180), (MAIN + 1.0, 72 + 18, 90), (MAIN + 11.0, 216 + 30, -90)]:
     O("carto_Cube_022", x, z, yaw)
-CAR(NEXT_CAR(), MAIN + 6, 236, "N"); CAR(NEXT_CAR(), 90, MAIN + 6, "E")
 SP("billboard_1", 58.5, 121.5, 135, 1.0, "Props")
 SP("billboard_2", 318, 110, -90, 1.0, "Props")
 
