@@ -272,6 +272,7 @@ void fragment() {
 	}
 	// мягкое затемнение у земли — здания «стоят» на тротуаре
 	col *= mix(0.82, 1.0, smoothstep(0.0, 1.2, wpos.y));
+	col *= 1.0 + 0.06 * smoothstep(4.0, 40.0, wpos.y);              // верх домов чуть светлее (воздух)
 	ALBEDO = col;
 	EMISSION = glow;
 	ROUGHNESS = 1.0;

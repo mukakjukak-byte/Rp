@@ -26,4 +26,22 @@ void light() {
 	SPECULAR_LIGHT += LIGHT_COLOR * smoothstep(0.55, 0.6, s) * toon_spec * shadow / PI;
 	float rim = smoothstep(0.62, 0.66, 1.0 - max(dot(NORMAL, VIEW), 0.0));
 	DIFFUSE_LIGHT += LIGHT_COLOR * rim * l * toon_rim / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// заполняющий свет в тени: сверху — голубое небо, снизу и сбоку — тёплый отсвет от земли.
+		// Теневые стороны получают объём, а не одну плоскую заливку.
+		vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+		float up = wn.y * 0.5 + 0.5;
+		float unlit = 1.0 - l;
+		// стена, повёрнутая к стороне солнца, в тени светлее (небо там ярче), отвёрнутая — темнее:
+		// две теневые стороны дома различаются, объём читается
+		vec3 ws = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;
+		float side = 1.0 - abs(wn.y);
+		float toward = dot(normalize(wn.xz + vec2(1e-4)), normalize(ws.xz + vec2(1e-4))) * 0.5 + 0.5;
+		vec3 fill = vec3(0.5, 0.62, 0.9) * (0.04 * up * up + 0.12 * toward * toward * side)
+			+ vec3(1.0, 0.76, 0.55) * 0.06 * (1.0 - up) * (1.0 - up);
+		DIFFUSE_LIGHT += LIGHT_COLOR / PI * unlit * fill;
+		// на солнечной стороне лёгкий тёплый «перелив» у границы света и тени
+		float edge = smoothstep(0.0, 0.08, ndl) * (1.0 - smoothstep(0.08, 0.3, ndl));
+		DIFFUSE_LIGHT += LIGHT_COLOR / PI * edge * shadow * vec3(0.10, 0.04, 0.0);
+	}
 }

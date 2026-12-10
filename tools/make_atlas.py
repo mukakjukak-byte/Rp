@@ -116,11 +116,61 @@ def _old_sidewalk_strip(d, box):
             d.line([(gx, ye - 1), (xe, ye - 1)], fill=WALK_JOINT, width=2)
             d.line([(xe - 1, gy), (xe - 1, ye)], fill=WALK_JOINT, width=2)
 
+def aggregate(img, dens=0.012):
+    """Зерно асфальта: светлые и тёмные крапинки щебня (бесшовно — случайные точки по всему тайлу)."""
+    a = np.asarray(img).astype(np.int16)
+    h, w = a.shape[:2]
+    r = _rng.random((h, w))
+    a[r < dens] += 22
+    a[(r > dens) & (r < dens * 2.2)] -= 16
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+def wheel_wear(d, mask):
+    """Накатанные колеи: чуть темнее и глаже по следам колёс в каждой полосе."""
+    W = m(2.0)
+    paths = [m(3.4), m(5.0), m(7.0), m(8.6)]   # от края тайла: две колеи в каждой полосе
+    if mask & 5 == 5 or mask in (1, 4):
+        for x in paths:
+            d.rectangle([x - m(0.35), 0, x + m(0.35), T], fill=(30, 32, 44, 22))
+    if mask & 10 == 10 or mask in (2, 8):
+        for y in paths:
+            d.rectangle([0, y - m(0.35), T, y + m(0.35)], fill=(30, 32, 44, 22))
+
+def manhole(d, x, y):
+    r = m(0.42)
+    d.ellipse([x - r - K * 2, y - r - K * 2, x + r + K * 2, y + r + K * 2], fill=(46, 50, 64, 255))
+    d.ellipse([x - r, y - r, x + r, y + r], fill=(96, 98, 108, 255))
+    for k in range(-3, 4):
+        yy = y + k * r * 0.26
+        hw = (max(r * r - (k * r * 0.26) ** 2, 0)) ** 0.5 * 0.82
+        d.line([(x - hw, yy), (x + hw, yy)], fill=(72, 74, 86, 255), width=K * 2)
+    d.ellipse([x - r * 0.2, y - r * 0.2, x + r * 0.2, y + r * 0.2], fill=(110, 112, 122, 255))
+
+def drain(d, x, y, horiz):
+    w, h = (m(0.9), m(0.4)) if horiz else (m(0.4), m(0.9))
+    d.rectangle([x - w // 2 - K * 2, y - h // 2 - K * 2, x + w // 2 + K * 2, y + h // 2 + K * 2], fill=(46, 50, 64, 255))
+    d.rectangle([x - w // 2, y - h // 2, x + w // 2, y + h // 2], fill=(84, 86, 96, 255))
+    n = 6
+    for i in range(1, n):
+        if horiz:
+            xx = x - w // 2 + w * i // n
+            d.line([(xx, y - h // 2 + K), (xx, y + h // 2 - K)], fill=(36, 38, 48, 255), width=K * 2)
+        else:
+            yy = y - h // 2 + h * i // n
+            d.line([(x - w // 2 + K, yy), (x + w // 2 - K, yy)], fill=(36, 38, 48, 255), width=K * 2)
+
 def road_tile(mask, cross=0):
     # mask: N=1 (верх, -Z), E=2, S=4, W=8. cross: стороны с зеброй
-    img = base(ASPH, 3)
+    img = aggregate(base(ASPH, 3))
     blotches(img, 10, 20, 60, [(0, 0, 0, 26), (255, 255, 255, 14)], 14)
     d = ImageDraw.Draw(img, "RGBA")
+    wheel_wear(d, mask)
+    # масляные капли посреди полос
+    for _ in range(3):
+        x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(3))
+        r = random.randint(5, 11) * K
+        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=(28, 30, 42, 40))
+        d.ellipse([x - r * 0.5, y - r * 0.35, x + r * 0.5, y + r * 0.35], fill=(28, 30, 42, 40))
     # пара мультяшных трещин и заплатка
     for _ in range(2):
         x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(3))
@@ -165,6 +215,19 @@ def road_tile(mask, cross=0):
     if N and E: d.rectangle([T - W, W - c // 2, T, W + c // 2], fill=CURB); d.rectangle([T - W - c // 2, 0, T - W + c // 2, W], fill=CURB)
     if S and Wd: d.rectangle([0, T - W - c // 2, W, T - W + c // 2], fill=CURB); d.rectangle([W - c // 2, T - W, W + c // 2, T], fill=CURB)
     if S and E: d.rectangle([T - W, T - W - c // 2, T, T - W + c // 2], fill=CURB); d.rectangle([T - W - c // 2, T - W, T - W + c // 2, T], fill=CURB)
+    # водосток вдоль бордюра (тёмная полоса) и ливнёвки
+    gut = m(0.35)
+    if not N: d.rectangle([0, W + c // 2, T, W + c // 2 + gut], fill=(40, 44, 58, 30))
+    if not S: d.rectangle([0, T - W - c // 2 - gut, T, T - W - c // 2], fill=(40, 44, 58, 30))
+    if not Wd: d.rectangle([W + c // 2, 0, W + c // 2 + gut, T], fill=(40, 44, 58, 30))
+    if not E: d.rectangle([T - W - c // 2 - gut, 0, T - W - c // 2, T], fill=(40, 44, 58, 30))
+    if not cross:
+        if not N: drain(d, m(random.choice([3.5, 8.5])), W + c // 2 + m(0.25), True)
+        if not S: drain(d, m(random.choice([3.5, 8.5])), T - W - c // 2 - m(0.25), True)
+        if not Wd: drain(d, W + c // 2 + m(0.25), m(random.choice([3.5, 8.5])), False)
+        if not E: drain(d, T - W - c // 2 - m(0.25), m(random.choice([3.5, 8.5])), False)
+        if random.random() < 0.55:
+            manhole(d, m(random.choice([4.2, 7.8])), m(random.choice([4.2, 7.8])))
     # разметка: прерывистая по центру на прямых
     lw = m(0.22)
     if mask == 5:  # север-юг
@@ -318,7 +381,7 @@ def dirt_tile():
     return img
 
 def parking_tile():
-    img = base(ASPH, 3)
+    img = aggregate(base(ASPH, 3))
     blotches(img, 8, 20, 60, [(0, 0, 0, 22), (255, 255, 255, 12)], 14)
     d = ImageDraw.Draw(img)
     for i in range(5):

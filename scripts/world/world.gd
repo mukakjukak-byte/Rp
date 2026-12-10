@@ -94,6 +94,34 @@ func _ready() -> void:
 	_spawn_cars(village)
 	_gang_hq(village)
 	_ui()
+	_minimap(village)
+
+## Радар и карта: метки мест и подписи районов.
+func _minimap(village: Node3D) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	var mm := Minimap.new()
+	mm.player = player
+	mm.rig = rig
+	mm.hq_pos = HQ_POS
+	var door := village.get_node_or_null("OpgDoor") as Node3D
+	if door:
+		mm.hq_door = door.global_position
+		mm.blips.append([door.global_position, Color(0.62, 0.1, 0.14), "О", "База ОПГ «Северные»"])
+	mm.blips.append([player.spawn_point, Color(0.25, 0.55, 0.95), "Ц", "Центр"])
+	# подписи: [место, название, радиус района — для подписи под радаром]
+	mm.labels = [
+		[Vector3(160, 0, 165), "Мульти Сити", 190.0, Vector3(165, 0, -14)],
+		[Vector3(278, 0, 300), "Порт", 38.0],
+		[Vector3(338, 0, 150), "Пляж", 20.0],
+		[Vector3(484, 0, 240), "Мост", 150.0],
+		[Vector3(720, 0, 262), "Деревня", 75.0],
+		[Vector3(792, 0, 182), "Ферма", 45.0],
+		[Vector3(800, 0, 380), "Остров", 220.0, Vector3(800, 0, 405)],
+		[Vector3(160, 0, 165), "Окрестности", 2000.0],
+	]
+	layer.add_child(mm)
 
 ## База ОПГ: интерьер стоит далеко от карты (его не видно), вход и выход — «пикапы» у дверей.
 func _gang_hq(village: Node3D) -> void:
@@ -146,7 +174,7 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.68
 	env.ambient_light_sky_contribution = 1.0
 	env.ambient_light_color = Color(0.70, 0.78, 1.0)   # тени голубоватые, но не чёрно-синие
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
@@ -169,8 +197,8 @@ func _environment() -> void:
 	env.fog_mode = Environment.FOG_MODE_DEPTH
 	env.fog_light_color = Color(0.74, 0.87, 1.0)
 	env.fog_density = 1.0
-	env.fog_depth_begin = 150.0
-	env.fog_depth_end = 950.0
+	env.fog_depth_begin = 190.0
+	env.fog_depth_end = 1150.0
 	env.fog_depth_curve = 1.3
 	env.fog_sky_affect = 0.0
 	var we := WorldEnvironment.new()

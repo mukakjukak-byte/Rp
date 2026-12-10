@@ -88,6 +88,8 @@ func _input(event: InputEvent) -> void:
 		_touch_move(event.index, event.position)
 
 func _touch_down(i: int, p: Vector2) -> void:
+	if Minimap.open or Minimap.radar_rect.has_point(p):
+		return   # касание карты/радара — не джойстик и не поворот камеры
 	for name in _buttons:
 		var b: Dictionary = _buttons[name]
 		if _hit(b, p):
