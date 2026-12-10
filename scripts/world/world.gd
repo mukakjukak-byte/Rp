@@ -109,9 +109,9 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.88
+	env.ambient_light_energy = 0.8
 	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_color = Color(0.72, 0.80, 0.98)   # тени голубоватые, но не чёрно-синие
+	env.ambient_light_color = Color(0.70, 0.78, 1.0)   # тени голубоватые, но не чёрно-синие
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
 	# мягкое «плечо» тонмаппинга: белые стены и тротуары не выгорают в чистый белый
 	env.tonemap_mode = Environment.TONE_MAPPER_REINHARDT
@@ -130,7 +130,7 @@ func _environment() -> void:
 	# воздушная перспектива — дальние дома голубеют
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.66, 0.82, 0.98)
+	env.fog_light_color = Color(0.74, 0.87, 1.0)
 	env.fog_density = 1.0
 	env.fog_depth_begin = 150.0
 	env.fog_depth_end = 950.0
@@ -143,14 +143,14 @@ func _environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-46, -140, 0)
-	sun.light_energy = 0.95
-	sun.light_color = Color(1.0, 0.95, 0.86)   # свежее утреннее солнце, без оранжевого
+	sun.light_energy = 1.05
+	sun.light_color = Color(1.0, 0.94, 0.83)   # свежее утреннее солнце, без оранжевого
 	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.2
 	sun.shadow_blur = 1.0
-	sun.shadow_opacity = 0.78
+	sun.shadow_opacity = 0.82
 	# ПК: 4 каскада — у персонажа и рядом тени чёткие, вдали — дешёвые
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_split_1 = 0.06

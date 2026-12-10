@@ -9,7 +9,7 @@ uniform vec3 ground_color : source_color = vec3(0.62, 0.74, 0.80);
 uniform vec3 sun_color : source_color = vec3(1.0, 0.95, 0.76);
 uniform float sun_size = 0.045;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap;
-uniform float cloud_cover = 0.68;   // редкие мелкие облачка; большие — картинки (sky_clouds.gd)
+uniform float cloud_cover = 0.72;   // редкие мелкие облачка; большие — картинки (sky_clouds.gd)
 uniform float cloud_speed = 0.004;
 uniform vec3 cloud_light : source_color = vec3(1.0, 1.0, 1.0);
 uniform vec3 cloud_shade : source_color = vec3(0.76, 0.82, 0.96);

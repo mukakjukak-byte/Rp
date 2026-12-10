@@ -45,6 +45,8 @@ var shake := 0.0          # встряска камеры после удара 
 
 static var _sounds := {}
 
+const BELT := 0.52   # доля высоты кузова, где начинаются стёкла
+
 func _ready() -> void:
 	add_to_group("cars")
 	for c in get_children():
@@ -72,6 +74,12 @@ func _ready() -> void:
 		wy = minf(wy, w.position.y)
 		w.wheel_roll_influence = 0.08   # боковая сила почти не кренит кузов
 	center_of_mass = Vector3(center_of_mass.x, wy - 0.12, center_of_mass.z)   # центр масс ниже осей
+	# стёкла: чёрное выше пояса кузова (шейдер toon_car)
+	var body := get_node_or_null("Body") as MeshInstance3D
+	if body:
+		var bb := body.mesh.get_aabb()
+		body.set_instance_shader_parameter("belt_y", bb.position.y + bb.size.y * BELT)
+		body.set_instance_shader_parameter("roof_y", bb.end.y)
 	# у каждой машины свой голос: вариант записи и высота тона
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(name) ^ int(global_position.x * 13.0 + global_position.z * 7.0)
