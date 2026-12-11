@@ -92,15 +92,19 @@ func _local_hip_pos(offset_model: Vector3) -> Vector3:
 	return skel.get_bone_rest(i).origin + pb.inverse() * offset_model
 
 ## Базовая поза: руки опущены из A-позы вдоль тела, но не внутрь торса
-## (ARM_DOWN подобран tools/pose_test.gd: при 62° кисти уходили в бёдра).
-const ARM_DOWN := 47.0
+## (ARM_DOWN подобран по снимкам: при 47° руки торчали в стороны, при 62° кисти уходили в бёдра).
+const ARM_DOWN := 58.0
+## Кисть в покое: ладонь к бедру, запястье не выгнуто наружу (без этого кисть «доской» смотрела назад).
+const HAND_L := Vector3(0, -15, -15)
+const HAND_R := Vector3(0, 15, 15)
 ## Знак «рот открыт» для челюсти (подобран по снимку лица)
 const JAW_OPEN := 1.0
 
 static func base_pose() -> Dictionary:
 	return {
-		"l_arm": Vector3(0, 0, -ARM_DOWN), "r_arm": Vector3(0, 0, ARM_DOWN),
-		"l_fore": elbow_l(12), "r_fore": elbow_r(12),
+		"l_arm": Vector3(0, -5, -ARM_DOWN), "r_arm": Vector3(0, 5, ARM_DOWN),
+		"l_fore": elbow_l(16), "r_fore": elbow_r(16),
+		"l_hand": HAND_L, "r_hand": HAND_R,
 	}
 
 ## Стопа стоит на земле в обычной стойке: x — от оси, z — вперёд, roll — перекат (°, > 0 носок вверх,
@@ -137,7 +141,7 @@ static func _merge(a: Dictionary, b: Dictionary) -> Dictionary:
 	return r
 
 ## Собирает анимацию из функции позы f(phase 0..1) -> {bone: Vector3, "_hip": Vector3}.
-func _build(name: String, length: float, keys: int, loop: bool, f: Callable, finger_curl: float = 25.0) -> Animation:
+func _build(name: String, length: float, keys: int, loop: bool, f: Callable, finger_curl: float = 35.0) -> Animation:
 	var anim := Animation.new()
 	anim.length = length
 	anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
@@ -255,7 +259,7 @@ static func _idle_pose(p: float) -> Dictionary:
 		"head": Vector3(-1.0 - 0.8 * b, 2.0 * sin(p * 0.5), 2.0 * w + 1.0 * sin(p * 0.5 + 1.0)),
 		"l_clav": Vector3(0, 0, 1.6 * b), "r_clav": Vector3(0, 0, -1.6 * b),
 		"jaw": Vector3(0, 0, 0),
-	}, _arms(2.0 + 2.0 * sin(p + 0.6), 2.0 + 2.0 * sin(p + 0.9), 13 + 2.0 * b, 13 + 2.0 * b, 1.0 + 1.2 * b))
+	}, _arms(2.0 + 2.0 * sin(p + 0.6), 2.0 + 2.0 * sin(p + 0.9), 16 + 2.0 * b, 16 + 2.0 * b, 1.0 + 1.2 * b))
 
 ## Смешать позу b поверх a с весом w (углы и смещение таза).
 static func _mix(a: Dictionary, b: Dictionary, w: float) -> Dictionary:
@@ -279,7 +283,7 @@ func build_library() -> AnimationLibrary:
 	# Ходьба, бег, прыжки, танец — ручные ключевые позы (как у аниматора), между ними — кубическая
 	# интерполяция. Вторая половина цикла — зеркало первой.
 	lib.add_animation("walk_slow", _build_keys("walk_slow", gait_params(WALK_SLOW).length, true, _gait(WALK_SLOW), 18.0))
-	lib.add_animation("walk", _build_keys("walk", gait_params(WALK).length, true, _gait(WALK), 22.0))
+	lib.add_animation("walk", _build_keys("walk", gait_params(WALK).length, true, _gait(WALK), 32.0))
 	lib.add_animation("jog", _build_keys("jog", gait_params(JOG).length, true, _gait(JOG), 55.0))
 	lib.add_animation("run", _build_keys("run", gait_params(RUN).length, true, _gait(RUN), 75.0))
 	lib.add_animation("jump", _build_keys("jump", 0.35, false, _jump_keys(), 40.0))
@@ -419,7 +423,7 @@ func _add_idle_variations(lib: AnimationLibrary) -> void:
 # yaw > 0 — поворот влево (правое плечо вперёд); roll > 0 — левый бок вверх.
 
 ## Анимация из ключевых поз: keys = [[доля 0..1, поза], ...]; в цикле первая поза повторяется в конце.
-func _build_keys(name: String, length: float, loop: bool, keys: Array, finger_curl := 25.0) -> Animation:
+func _build_keys(name: String, length: float, loop: bool, keys: Array, finger_curl := 35.0) -> Animation:
 	var anim := Animation.new()
 	anim.length = length
 	anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
