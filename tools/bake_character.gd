@@ -11,6 +11,14 @@ const ATLAS := "res://assets/models/characters/man_atlas.png"
 const RECTS := "res://assets/models/characters/man_atlas.json"
 const DROP := ["Std_Tongue", "Std_Upper_Teeth", "Std_Lower_Teeth", "Std_Cornea_L", "Std_Cornea_R"]
 const CUTOUT := ["Classic_Taper", "Classic_Taper_Scalp", "Std_Eyelash"]
+## Кожа под одеждой: треугольник выбрасывается, если над всеми его вершинами (по нормали, до REACH см)
+## лежит одежда или обувь — иначе при ходьбе кожа проступает сквозь штаны, рубашку и ботинки.
+const SKIN := ["Std_Skin_Body", "Std_Skin_Arm", "Std_Skin_Leg", "Std_Nails"]
+const CLOTH := ["lambert3SG", "lambert4", "lambert5", "Laces", "BackShoe", "FrontShoe", "Sole"]
+const REACH := 6.0
+const CELL := 4.0
+var _ctri := PackedVector3Array()
+var _grid := {}
 
 func _init() -> void:
 	var rects: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RECTS))
@@ -22,6 +30,8 @@ func _init() -> void:
 	var bind_index := {}       # имя кости -> индекс в новом Skin
 	var skin := Skin.new()
 	var tris := 0
+	var culled := 0
+	_cloth_index(meshes)
 	for m in meshes:
 		var mi := m as MeshInstance3D
 		for s in mi.mesh.get_surface_count():
@@ -71,8 +81,19 @@ func _init() -> void:
 			dst.b.append_array(bones)
 			dst.w.append_array(arr[Mesh.ARRAY_WEIGHTS])
 			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-			for i in idx.size():
-				dst.i.append(idx[i] + base)
+			var hidden := PackedByteArray()
+			if mname in SKIN:
+				var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+				var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+				hidden.resize(vs.size())
+				for i in vs.size():
+					hidden[i] = 1 if _covered(mi.transform * vs[i], (mi.transform.basis * ns[i]).normalized()) else 0
+			for t in range(0, idx.size(), 3):
+				if not hidden.is_empty() and hidden[idx[t]] and hidden[idx[t + 1]] and hidden[idx[t + 2]]:
+					culled += 1
+					continue
+				for q in 3:
+					dst.i.append(idx[t + q] + base)
 			tris += idx.size() / 3
 	var tex := load(ATLAS) as Texture2D
 	var body := ShaderMaterial.new()
@@ -124,7 +145,58 @@ func _init() -> void:
 		err = ResourceSaver.save(ps, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("персонаж: треугольников %d, поверхностей %d, костей в Skin %d, сохранено %s (%s)" % [tris, mesh.get_surface_count(), skin.get_bind_count(), OUT, error_string(err)])
 	print("родитель меша: ", parent.name, " скелет: ", keep.skeleton)
+	print("кожи под одеждой выброшено: %d треугольников" % culled)
 	quit()
+
+## Треугольники одежды в сетку ячеек CELL см (по их рамкам).
+func _cloth_index(meshes: Array) -> void:
+	for m in meshes:
+		var mi := m as MeshInstance3D
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s)
+			if mat == null or not (mat.resource_name in CLOTH):
+				continue
+			var arr := mi.mesh.surface_get_arrays(s)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			for t in range(0, idx.size(), 3):
+				var a := mi.transform * vs[idx[t]]
+				var b := mi.transform * vs[idx[t + 1]]
+				var c := mi.transform * vs[idx[t + 2]]
+				var k := _ctri.size() / 3
+				_ctri.append_array([a, b, c])
+				var lo := (a.min(b).min(c) / CELL).floor()
+				var hi := (a.max(b).max(c) / CELL).floor()
+				for x in range(int(lo.x), int(hi.x) + 1):
+					for y in range(int(lo.y), int(hi.y) + 1):
+						for z in range(int(lo.z), int(hi.z) + 1):
+							var key := Vector3i(x, y, z)
+							if not _grid.has(key):
+								_grid[key] = PackedInt32Array()
+							_grid[key].append(k)
+	print("одежда: треугольников %d, ячеек %d" % [_ctri.size() / 3, _grid.size()])
+
+## Есть ли одежда над точкой кожи: луч по нормали (с небольшим запасом внутрь) до REACH.
+func _covered(p: Vector3, n: Vector3) -> bool:
+	var from := p - n * 0.3
+	var to := p + n * REACH
+	var lo := (from.min(to) / CELL).floor()
+	var hi := (from.max(to) / CELL).floor()
+	var seen := {}
+	for x in range(int(lo.x), int(hi.x) + 1):
+		for y in range(int(lo.y), int(hi.y) + 1):
+			for z in range(int(lo.z), int(hi.z) + 1):
+				var key := Vector3i(x, y, z)
+				if not _grid.has(key):
+					continue
+				for k in _grid[key]:
+					if seen.has(k):
+						continue
+					seen[k] = true
+					var hit = Geometry3D.segment_intersects_triangle(from, to, _ctri[k * 3], _ctri[k * 3 + 1], _ctri[k * 3 + 2])
+					if hit != null:
+						return true
+	return false
 
 func _empty() -> Dictionary:
 	return {"v": PackedVector3Array(), "n": PackedVector3Array(), "t": PackedFloat32Array(),

@@ -91,6 +91,10 @@ func _ready() -> void:
 	var marker := city.get_node_or_null("Spawn") as Node3D
 	if marker:
 		spawn = marker.global_position
+	var plaza := SpawnPlaza.new()   # место появления: роза, кольцо, буквы «МУЛЬТИ СИТИ», флаги
+	plaza.name = "SpawnPlaza"
+	add_child(plaza)
+	plaza.build(spawn)
 	player = Player.new()
 	player.name = "Player"
 	add_child(player)
