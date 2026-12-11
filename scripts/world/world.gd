@@ -214,7 +214,7 @@ func _environment() -> void:
 	# воздушная перспектива — дальние дома голубеют
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.74, 0.87, 1.0)
+	env.fog_light_color = Color(0.76, 0.9, 1.0)
 	env.fog_density = 1.0
 	env.fog_depth_begin = 190.0
 	env.fog_depth_end = 1150.0
