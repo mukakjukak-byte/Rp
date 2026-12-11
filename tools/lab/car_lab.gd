@@ -13,7 +13,10 @@ func _box(pos: Vector3, size: Vector3, rot := Vector3.ZERO) -> void:
 	b.position = pos; b.rotation = rot
 	root.add_child(b)
 
-func _init(): process_frame.connect(_go, CONNECT_ONE_SHOT)
+func _init():
+	if OS.get_environment("LAB_TICKS") != "":
+		Engine.physics_ticks_per_second = int(OS.get_environment("LAB_TICKS"))   # проверка физики на слабом телефоне
+	process_frame.connect(_go, CONNECT_ONE_SHOT)
 
 func _spawn(f: String, pos: Vector3, yaw := 0.0) -> void:
 	if car: car.queue_free()

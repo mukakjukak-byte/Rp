@@ -17,7 +17,7 @@ static var loco_speed := {}      # естественная скорость к�
 var _model: Node3D
 var _current := ""
 
-const MOBILE_LOD_BIAS := [0.18, 0.3, 1.0]   # по классу устройства (Perf.tier)
+const MOBILE_LOD_BIAS := [0.5, 0.6, 1.0]   # по классу устройства (Perf.tier)
 
 func _ready() -> void:
 	if _scene == null and ResourceLoader.exists(MODEL_PATH):

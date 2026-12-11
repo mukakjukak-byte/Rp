@@ -298,9 +298,12 @@ func _ui() -> void:
 	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	title.add_theme_constant_override("outline_size", 6)
 	layer.add_child(title)
-	_fps_label = Label.new()
-	_fps_label.position = Vector2(16 + inset.x, 44)
-	_fps_label.add_theme_font_size_override("font_size", 16)
+	_fps_label = Label.new()   # счётчик сверху по центру (слева его закрывал радар): FPS и замеры для отладки
+	_fps_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_fps_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_fps_label.position.y = 4.0
+	_fps_label.add_theme_font_size_override("font_size", 14)
 	_fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_fps_label.add_theme_constant_override("outline_size", 4)
 	layer.add_child(_fps_label)
@@ -336,16 +339,34 @@ func _process(_d: float) -> void:
 	_stream_cars(_d)
 	if _speedo and player:
 		_speedo.car = player.car
-	if _fps_label:
-		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "") \
-			+ ("  [%s]" % ["слабый", "средний"][Perf.tier()] if Perf.tier() < 2 else "")
+	_stats_t -= _d
+	if _fps_label and _stats_t <= 0.0:
+		_stats_t = 0.5
+		_fps_label.text = _stats_text()
 	_auto_quality(_d)
+
+var _stats_t := 0.0
+## Строка замеров: по скриншоту с телефона видно, что тормозит — процессор (скрипты, физика, подготовка кадра)
+## или видеочип (вызовы отрисовки, треугольники, время GPU).
+func _stats_text() -> String:
+	var vp_rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(vp_rid, true)
+	var t := Perf.tier()
+	var head := "FPS %d" % Engine.get_frames_per_second()
+	if t < 2:
+		head += "  ·  %s Q-%d" % [["слабый", "средний"][t], _q_level]
+	var cpu := "скрипты %.1f · физика %.1f · кадр CPU %.1f · GPU %.1f мс" % [
+		Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
+		RenderingServer.viewport_get_measured_render_time_cpu(vp_rid), RenderingServer.viewport_get_measured_render_time_gpu(vp_rid)]
+	var gpu := "%d выз. · %d тыс. треуг. · %s" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000, RenderingServer.get_video_adapter_name()]
+	return "%s\n%s\n%s" % [head, cpu, gpu]
 
 ## Пороги FPS по классу устройства: ниже down — ступень проще, выше up (дважды подряд) — ступень лучше.
 ## Слабый телефон держим 20-60 (цель ~30), средний 25-120 (цель ~40).
 const Q_DOWN := [27.0, 36.0, 40.0]
 const Q_UP := [50.0, 57.0, 200.0]
-const Q_MAX := 5
+const Q_MAX := 4
 
 ## Каждые 3 с: средний FPS -> ступень качества (_apply_quality).
 func _auto_quality(d: float) -> void:
@@ -377,42 +398,33 @@ func _auto_quality(d: float) -> void:
 
 ## Настройки графики = класс устройства (Perf.tier) + ступень автокачества _q_level.
 ## Ступени: 1 — тени ближе; 2 — сглаживание 2x, упрощённые модели раньше, мелочь ближе;
-## 3 — без теней; 4 — без сглаживания, простая обводка; 5 — 3D на 20 % меньше разрешения (крайний случай).
+## 3 — тени только рядом (24 м); 4 — простая обводка и облегчённые шейдеры.
 func _apply_quality() -> void:
 	var t := Perf.tier()
 	var L := _q_level
 	var vp := get_viewport()
+	# Разрешение 3D НЕ снижаем никогда (на планшете это давало «пиксели»), сглаживание не ниже 2x,
+	# тени не выключаем совсем (без них плоский свет) — снижаем только то, что не портит картинку.
 	var msaa: int = [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][t]
-	var sh_dist: float = [38.0, 58.0, 110.0][t]
-	var sh_on := true
+	var sh_dist: float = [40.0, 58.0, 110.0][t]
 	var lod_th: float = [4.0, 3.0, 1.0][t]
-	var vis_k: float = [0.7, 0.85, 1.0][t]
+	var vis_k: float = [0.75, 0.85, 1.0][t]
 	var cheap := t == 0
-	var scale := 1.0
-	if t == 0:
-		# слабый телефон с экраном 1080p+: 3D считается примерно в 900 строк (меньше пикселей —
-		# в разы меньше работы видеочипу), интерфейс остаётся чётким
-		var short := float(mini(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y))
-		if short > 0.0:
-			scale = clampf(900.0 / short, 0.72, 1.0)
 	if L >= 1:
-		sh_dist *= 0.65
+		sh_dist *= 0.7
 	if L >= 2:
 		msaa = mini(msaa, Viewport.MSAA_2X)
 		lod_th *= 1.6
 		vis_k *= 0.8
 	if L >= 3:
-		sh_on = false
+		sh_dist = minf(sh_dist, 24.0)
 	if L >= 4:
 		cheap = true
-		msaa = Viewport.MSAA_DISABLED
-	if L >= 5:
-		scale *= 0.8
 	vp.msaa_3d = msaa as Viewport.MSAA
 	vp.mesh_lod_threshold = lod_th
-	vp.scaling_3d_scale = scale
+	vp.scaling_3d_scale = 1.0
 	if _sun:
-		_sun.shadow_enabled = sh_on
+		_sun.shadow_enabled = true
 		_sun.directional_shadow_max_distance = sh_dist
 		match t:
 			0:   # одна карта теней вместо каскадов: тени рисуются один раз
@@ -432,16 +444,28 @@ func _apply_quality() -> void:
 		if is_instance_valid(g):
 			g.visibility_range_end = float(g.get_meta("vis0")) * vis_k
 	if rig and rig.camera:
-		rig.camera.far = [520.0, 700.0, 900.0][t]
+		rig.camera.far = [560.0, 700.0, 900.0][t]
 
 ## Один раз после сборки мира: класс устройства, частота кадров, список мелочи с дальностью видимости.
 func _setup_quality() -> void:
 	var t := Perf.tier()
 	Engine.max_fps = [60, 120, 0][t]   # слабый телефон не греем выше 60 кадров
 	if t == 0:
-		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+		RenderingServer.directional_shadow_atlas_set_size(2048, true)
+		# процессор слабого телефона: физика 30 раз в секунду (движение сглаживает интерполяция),
+		# и при просадке не больше 3 шагов физики за кадр — иначе FPS проваливается «лавиной»
+		Engine.physics_ticks_per_second = 30
+		Engine.max_physics_steps_per_frame = 3
+	elif t == 1:
+		Engine.max_physics_steps_per_frame = 4
+	var car_parts := {}
+	for c in _cars:
+		for n in c.find_children("*", "GeometryInstance3D", true, false):
+			car_parts[n] = true
 	for n in find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D
+		if car_parts.has(g):
+			continue   # машины видно как раньше (до 110 м), в них садятся
 		if g.visibility_range_end > 0.0 and g.visibility_range_end < 200.0:
 			g.set_meta("vis0", g.visibility_range_end)
 			_vis_ranged.append(g)

@@ -608,6 +608,11 @@ for z in (60, 110, 215, 268):   # пляжные мячи
 LAMP(SHORE + 2, PIER_Z - 4, "S"); LAMP(SHORE + 2, PIER_Z + 4, "N"); LAMP(SHORE + 28, PIER_Z - 4, "S"); LAMP(SHORE + 28, PIER_Z + 4, "N")
 LAMP(SHORE + 58, PIER_Z - 8, "S"); LAMP(SHORE + 58, PIER_Z + 8, "N")
 SPAWN = (162, 152)
+# машины у спавна: вдоль бордюров улицы перед площадью (параллельная парковка) — в них можно сразу сесть
+for cx in (127.0, 133.5):
+    CAR(NEXT_CAR(), cx, 165.0, "E"); items[-1]["keep"] = True
+for cx in (189.0, 195.5):
+    CAR(NEXT_CAR(), cx, 159.0, "W"); items[-1]["keep"] = True
 
 # ======================================================================
 # Окрестности: лес и горы
@@ -632,7 +637,7 @@ def _in_gas(it):
     return any(g[0] < it["x"] < g[2] and g[1] < it["z"] < g[3] for g in GAS_ZONES)
 items[:] = [it for it in items if not (_in_gas(it) and it["kind"] not in ("building", "flat") and it["key"] != "carto_Cube_021")]
 # машин было ~390 (больше половины треугольников города): каждая третья убрана — для телефона
-_cars = [it for it in items if it["kind"] == "car"]
+_cars = [it for it in items if it["kind"] == "car" and not it.get("keep")]
 _drop = {id(it) for i, it in enumerate(_cars) if i % 3 == 2}
 items[:] = [it for it in items if id(it) not in _drop]
 # в любую машину можно сесть (scripts/vehicle/car.gd): все легковушки — точки DriveCars,
