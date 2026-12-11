@@ -196,7 +196,9 @@ void fragment() {
 		float lu = u - cx * pw;
 		float lv = v - fl * fh;
 		float far = smoothstep(0.05, 0.16, fwidth(u));
-		float id = hash(vec2(cx + y0 * 3.1 + w * 1.7, fl + dot(wpos.xz, vec2(0.013, 0.017))));
+		// номер стены — по сетке 6 м (не по плавающей координате: иначе hash менялся от пикселя к пикселю — «рябь» в стекле)
+		vec2 wall_id = floor((wpos.xz - tng.xz * u) / 6.0 + 0.5);
+		float id = hash(vec2(cx + y0 * 3.1 + w * 1.7 + wall_id.x * 0.37, fl + wall_id.y * 0.53));
 		float gl;
 		float pid = id > 0.82 ? (id - 0.82) / 0.18 * 0.6 + 0.4 : 0.2;   // в витражах шторы и свет — редко
 		if (id > 0.97) pid = 0.95;
@@ -239,8 +241,10 @@ void fragment() {
 		float y0 = COLOR.g * 64.0;
 		float y1 = COLOR.b * 64.0;
 		float w = UV2.y;
-		float a0 = dot(wpos, tng) - UV2.x;                                // левый край — номер окна
-		float id = hash(vec2(a0 * 1.31, y0 * 2.17));
+		// номер окна — по точке его левого края, округлённой до сетки 1.5 м (раньше hash брал «сырую»
+		// координату, и на гнутых стенах номер, а с ним шторы и свет, менялся от пикселя к пикселю)
+		vec2 left = floor((wpos.xz - tng.xz * UV2.x) / 1.5 + 0.5);
+		float id = hash(vec2(left.x * 1.31 + left.y * 0.71, y0 * 2.17));
 		float far = smoothstep(0.05, 0.16, fwidth(UV2.x));
 		float gl;
 		vec3 near = window_glass(UV2.x, wpos.y - y0, w, y1 - y0, id, gl);

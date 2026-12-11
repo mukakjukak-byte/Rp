@@ -91,7 +91,7 @@ func _ready() -> void:
 	var marker := city.get_node_or_null("Spawn") as Node3D
 	if marker:
 		spawn = marker.global_position
-	var plaza := SpawnPlaza.new()   # место появления: роза, кольцо, буквы «МУЛЬТИ СИТИ», флаги
+	var plaza := SpawnPlaza.new()   # место появления: роза, кольцо, флаги
 	plaza.name = "SpawnPlaza"
 	add_child(plaza)
 	plaza.build(spawn)
@@ -132,7 +132,7 @@ func _minimap(village: Node3D) -> void:
 	mm.blips.append([player.spawn_point, Color(0.25, 0.55, 0.95), "Ц", "Центр"])
 	# подписи: [место, название, радиус района — для подписи под радаром]
 	mm.labels = [
-		[Vector3(160, 0, 165), "Мульти Сити", 190.0, Vector3(165, 0, -14)],
+		[Vector3(160, 0, 165), "Chibi City", 190.0, Vector3(165, 0, -14)],
 		[Vector3(278, 0, 300), "Порт", 38.0],
 		[Vector3(338, 0, 150), "Пляж", 20.0],
 		[Vector3(484, 0, 240), "Южный мост", 125.0],
@@ -290,7 +290,7 @@ func _ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var title := Label.new()
-	title.text = "Мульти Сити РП"
+	title.text = "Chibi RP"
 	var inset := TouchControls.safe_insets(get_viewport())   # вырез камеры у телефона
 	title.position = Vector2(16 + inset.x, 10)
 	title.add_theme_font_size_override("font_size", 24)
@@ -339,7 +339,7 @@ func _process(_d: float) -> void:
 		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "")
 	_auto_quality(_d)
 
-## Каждые 3 с: если средний FPS < 40 — ступень ниже (дальность теней, сглаживание, тени, и лишь потом разрешение 3D).
+## Каждые 3 с: если средний FPS < 40 — ступень ниже (дальность теней, тени, затем сглаживание 4x -> 2x).
 func _auto_quality(d: float) -> void:
 	if _q_warmup > 0.0:
 		_q_warmup -= d
@@ -351,23 +351,21 @@ func _auto_quality(d: float) -> void:
 	var fps := _q_frames / _q_time
 	_q_time = 0.0
 	_q_frames = 0
-	if fps >= 40.0 or _q_level >= 4:
+	if fps >= 40.0 or _q_level >= 3:
 		return
 	_q_level += 1
 	var vp := get_viewport()
 	match _q_level:
-		# картинку не «мылим»: сначала убираем дорогое (тени, сглаживание), разрешение — в последнюю очередь
+		# картинку не «мылим» и не делаем «пиксельной»: сначала тени, сглаживание (4x -> 2x) — в самом конце,
+		# разрешение 3D не снижаем вовсе (от этого на телефоне всё было в «пикселях»)
 		1:
 			if _sun:
 				_sun.directional_shadow_max_distance = 40.0
 		2:
-			vp.msaa_3d = Viewport.MSAA_DISABLED
-		3:
 			if _sun:
 				_sun.shadow_enabled = false
-		4:
-			# контуры — часть стиля, их не выключаем
-			vp.scaling_3d_scale = 0.85
+		3:
+			vp.msaa_3d = Viewport.MSAA_2X
 
 
 ## Мультяшные контуры поверх всего (полноэкранный проход, работает с любой камерой).

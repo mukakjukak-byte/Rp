@@ -1,19 +1,12 @@
 class_name SpawnPlaza
 extends Node3D
 ## Место появления игрока на центральной площади: напольная роза-медальон, светящееся кольцо спавна,
-## большие объёмные буквы «МУЛЬТИ СИТИ» на постаменте (лицом к спавну, между ними — вид на памятник),
-## флагштоки с флагами города по бокам и подсветка букв. Картинки — tools/make_spawn_art.py.
+## флагштоки с флагами города по бокам. Картинки — tools/make_spawn_art.py.
+## (Большие буквы с названием проекта были тут в 0.1.19 — убраны: не подошли к площади.)
 
-const FONT := preload("res://assets/fonts/InterDisplay-Black.otf")
 const MEDALLION := preload("res://assets/textures/spawn_medallion.png")
 const FLAG := preload("res://assets/textures/city_flag.png")
 const GROUND_SHADER := preload("res://assets/shaders/ground.gdshader")
-
-const WORDS := [["МУЛЬТИ", 153.0], ["СИТИ", 171.0]]      # слово и центр по x
-const LETTERS_Z := 138.0                                  # линия букв (смотрят на юг, к спавну)
-const LETTER_H := 2.3
-const COLORS := [Color(0.95, 0.30, 0.28), Color(1.0, 0.58, 0.18), Color(1.0, 0.82, 0.22), Color(0.36, 0.78, 0.36),
-	Color(0.26, 0.64, 0.95), Color(0.58, 0.42, 0.92), Color(0.98, 0.45, 0.70), Color(0.22, 0.78, 0.76), Color(0.95, 0.30, 0.28), Color(1.0, 0.82, 0.22)]
 
 var _body: StaticBody3D
 var _ring_mat: ShaderMaterial
@@ -23,7 +16,6 @@ func build(spawn: Vector3) -> void:
 	_body.name = "SpawnPlazaBody"
 	add_child(_body)
 	_medallion(spawn)
-	_letters()
 	for x: float in [spawn.x - 7.5, spawn.x + 7.5]:
 		_flagpole(Vector3(x, 0, spawn.z + 1.5))
 
@@ -57,66 +49,6 @@ func _medallion(c: Vector3) -> void:
 	rim.material_override = _ring_mat
 	rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rim)
-
-# ---------------------------------------------------------------- буквы «МУЛЬТИ СИТИ»
-func _letters() -> void:
-	var k := 0
-	for wdef in WORDS:
-		var word: String = wdef[0]
-		var cx: float = wdef[1]
-		var metas := []
-		var total := 0.0
-		for ch in word:
-			var tm := TextMesh.new()
-			tm.text = ch
-			tm.font = FONT
-			tm.font_size = 128
-			tm.pixel_size = LETTER_H / 128.0 / 0.73   # высота заглавной ~0.73 кегля
-			tm.depth = 0.7
-			tm.curve_step = 1.0
-			tm.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			tm.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-			var w := tm.get_aabb().size.x
-			metas.append([tm, w])
-			total += w + 0.25
-		total -= 0.25
-		# постамент под словом: белый камень с синей полосой
-		var plinth_w := total + 1.6
-		_box(Vector3(cx, 0.3, LETTERS_Z), Vector3(plinth_w, 0.6, 2.2), Color(0.95, 0.93, 0.88))
-		_box(Vector3(cx, 0.48, LETTERS_Z + 1.11), Vector3(plinth_w, 0.16, 0.04), Color(0.26, 0.5, 0.9))
-		_box(Vector3(cx, 0.48, LETTERS_Z - 1.11), Vector3(plinth_w, 0.16, 0.04), Color(0.26, 0.5, 0.9))
-		_solid(Vector3(cx, 0.3, LETTERS_Z), Vector3(plinth_w, 0.6, 2.2))
-		var x := cx - total * 0.5
-		for mt in metas:
-			var tm: TextMesh = mt[0]
-			var w: float = mt[1]
-			var li := MeshInstance3D.new()
-			li.name = "Letter_%d" % k
-			li.mesh = tm
-			# лицом на юг (+z): TextMesh смотрит в +z сам; лёгкий разнобой наклона — мультяшно
-			li.position = Vector3(x + w * 0.5, 0.6, LETTERS_Z)
-			li.rotation = Vector3(0, 0, deg_to_rad([-3.0, 2.0, -1.5, 3.0, -2.5, 1.5][k % 6]))
-			var sm := StandardMaterial3D.new()
-			sm.albedo_color = COLORS[k % COLORS.size()]
-			li.material_override = Toon.material(sm)
-			add_child(li)
-			_solid(Vector3(x + w * 0.5, 0.6 + LETTER_H * 0.5, LETTERS_Z), Vector3(w, LETTER_H, 0.7))
-			x += w + 0.25
-			k += 1
-		# прожекторы у постамента — светящиеся «линзы», направленные на буквы
-		for sx: float in [-plinth_w * 0.5 + 0.6, plinth_w * 0.5 - 0.6]:
-			var lp := Vector3(cx + sx, 0, LETTERS_Z + 2.1)
-			_box(lp + Vector3(0, 0.18, 0), Vector3(0.5, 0.36, 0.4), Color(0.25, 0.27, 0.32))
-			_box(lp + Vector3(0, 0.22, -0.21), Vector3(0.36, 0.24, 0.03), Color(1.0, 0.95, 0.7), true)
-	# подсветка надписи (ночью и в тени — живее): два мягких прожектора
-	for wdef in WORDS:
-		var sl := OmniLight3D.new()
-		sl.position = Vector3(wdef[1], 1.4, LETTERS_Z + 3.0)
-		sl.light_color = Color(1.0, 0.92, 0.75)
-		sl.light_energy = 0.6
-		sl.omni_range = 7.0
-		sl.shadow_enabled = false
-		add_child(sl)
 
 # ---------------------------------------------------------------- флагштоки
 func _flagpole(base: Vector3) -> void:

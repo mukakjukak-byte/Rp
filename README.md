@@ -1,4 +1,4 @@
-# Мульти Сити РП
+# Chibi RP
 
 Мультяшная мобильная RP-игра на **Godot 4.4**.
 
@@ -24,7 +24,7 @@
 ## Как получить APK
 Каждый push запускает GitHub Actions (`.github/workflows/android.yml`).
 Откройте вкладку **Actions** → последний запуск → в разделе **Artifacts**
-скачайте `MultiCityRP-apk` (zip с APK внутри).
+скачайте `ChibiRP-apk` (zip с APK внутри).
 
 ## Как открыть проект
 Установите Godot 4.4.1 и откройте папку проекта (`project.godot`).

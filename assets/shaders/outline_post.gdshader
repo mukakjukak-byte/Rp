@@ -6,7 +6,7 @@ render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
 uniform vec4 line_color : source_color = vec4(0.02, 0.02, 0.025, 1.0);
-uniform float thickness = 1.8;
+uniform float thickness = 2.6;
 uniform float sensitivity = 0.022;
 uniform float fade_start = 90.0;
 uniform float fade_end = 210.0;
@@ -27,21 +27,46 @@ float inv_depth(float d, vec2 uv, mat4 inv_proj) {
 	return max(-v.w / v.z, 0.0);   // 1 / расстояние; небо -> 0
 }
 
+// макрос, а не функция: в Compatibility буфер глубины читается только прямо в fragment()
+#define DEP(uv) inv_depth(texture(depth_tex, uv).r, uv, INV_PROJECTION_MATRIX)
+
 void fragment() {
-	vec2 px = thickness * max(VIEWPORT_SIZE.y / 720.0, 1.0) / VIEWPORT_SIZE;
-	vec2 uv_c = SCREEN_UV;
-	float c = inv_depth(texture(depth_tex, uv_c).r, uv_c, INV_PROJECTION_MATRIX);
-	vec2 uv_l = SCREEN_UV - vec2(px.x, 0.0);
-	float l = inv_depth(texture(depth_tex, uv_l).r, uv_l, INV_PROJECTION_MATRIX);
-	vec2 uv_r = SCREEN_UV + vec2(px.x, 0.0);
-	float r = inv_depth(texture(depth_tex, uv_r).r, uv_r, INV_PROJECTION_MATRIX);
-	vec2 uv_u = SCREEN_UV - vec2(0.0, px.y);
-	float u = inv_depth(texture(depth_tex, uv_u).r, uv_u, INV_PROJECTION_MATRIX);
-	vec2 uv_d = SCREEN_UV + vec2(0.0, px.y);
-	float d = inv_depth(texture(depth_tex, uv_d).r, uv_d, INV_PROJECTION_MATRIX);
-	float w = max(max(c, l), max(r, max(u, d)));
-	float lap = (abs(l + r - 2.0 * c) + abs(u + d - 2.0 * c)) / max(w, 1e-6);
-	float e = smoothstep(sensitivity, sensitivity * 2.0, lap);
+	// Сначала глубина в центре: вблизи линия толще, вдали тоньше (дальние дома не «рябят» обводкой).
+	float c = DEP(SCREEN_UV);
+	float dist_c = 1.0 / max(c, 1e-6);
+	float k = thickness * max(VIEWPORT_SIZE.y / 720.0, 1.0) * mix(1.0, 0.6, smoothstep(12.0, 70.0, dist_c));
+	vec2 px = k / VIEWPORT_SIZE;
+	// 3x3: крест + диагонали — линия ровной толщины под любым углом (на одном кресте наклонные
+	// края получались «лесенкой», а тонкие столбы — пунктиром)
+	float l = DEP(SCREEN_UV - vec2(px.x, 0.0));
+	float r = DEP(SCREEN_UV + vec2(px.x, 0.0));
+	float u = DEP(SCREEN_UV - vec2(0.0, px.y));
+	float d = DEP(SCREEN_UV + vec2(0.0, px.y));
+	vec2 pd = px * 0.7071;
+	float ul = DEP(SCREEN_UV + vec2(-pd.x, -pd.y));
+	float ur = DEP(SCREEN_UV + vec2(pd.x, -pd.y));
+	float dl = DEP(SCREEN_UV + vec2(-pd.x, pd.y));
+	float dr = DEP(SCREEN_UV + vec2(pd.x, pd.y));
+	float w = max(max(max(c, l), max(r, u)), max(max(d, ul), max(max(ur, dl), dr)));
+	// Знак «лапласиана» 1/z: > 0 — пиксель позади соседей (фон у силуэта или вогнутый угол),
+	// < 0 — пиксель ближе соседей (край самого предмета или выпуклое ребро).
+	float lap = (l + r + u + d - 4.0 * c + 0.5 * (ul + ur + dl + dr - 4.0 * c)) / max(w, 1e-6);
+	// Силуэт обводим СНАРУЖИ: на самом предмете у силуэта скачок огромный — там линию не рисуем,
+	// иначе мелкие и далёкие предметы (человек вдали, тонкий столб) заливались чёрным целиком.
+	// Рёбра внутри формы (скачок небольшой) обводим как раньше.
+	float outer = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap);
+	float inner = smoothstep(sensitivity * 0.6, sensitivity * 2.0, -lap) * (1.0 - smoothstep(0.12, 0.3, -lap));
+	// второе, ближнее кольцо (полшага): внешний край линии — полупрозрачный, линия «гаснет» мягко,
+	// а не обрывается пиксельной ступенькой
+	vec2 ph = px * 0.5;
+	float l2 = DEP(SCREEN_UV - vec2(ph.x, 0.0));
+	float r2 = DEP(SCREEN_UV + vec2(ph.x, 0.0));
+	float u2 = DEP(SCREEN_UV - vec2(0.0, ph.y));
+	float d2 = DEP(SCREEN_UV + vec2(0.0, ph.y));
+	float w2 = max(max(c, l2), max(r2, max(u2, d2)));
+	float lap2 = (l2 + r2 + u2 + d2 - 4.0 * c) / max(w2, 1e-6);
+	float outer2 = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap2);
+	float e = max(outer * mix(0.55, 1.0, outer2), inner);
 	float dist = 1.0 / max(w, 1e-6);
 	e *= 1.0 - smoothstep(fade_start, fade_end, dist);
 	vec2 q = SCREEN_UV - 0.5;

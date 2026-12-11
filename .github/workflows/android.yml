@@ -71,11 +71,11 @@ jobs:
         run: |
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$HOME/debug.keystore
           mkdir -p build
-          ~/godot-cache/godot --headless --export-debug "Android" build/MultiCityRP.apk
+          ~/godot-cache/godot --headless --export-debug "Android" build/ChibiRP.apk
           ls -la build
 
       - uses: actions/upload-artifact@v4
         with:
-          name: MultiCityRP-apk
-          path: build/MultiCityRP.apk
+          name: ChibiRP-apk
+          path: build/ChibiRP.apk
           if-no-files-found: error

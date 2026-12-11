@@ -1,6 +1,6 @@
 # Картинки площади у спавна:
 #   assets/textures/spawn_medallion.png — напольная роза из камня: кольца, 8-лучевая звезда, надпись по кругу;
-#   assets/textures/city_flag.png       — флаг Мульти Сити (развевается на флагштоках).
+#   assets/textures/city_flag.png       — флаг Chibi City (развевается на флагштоках).
 # Запуск из корня репозитория: python3 tools/make_spawn_art.py
 import math
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -24,7 +24,7 @@ def medallion():
     circle(d, R * 0.9, (178, 62, 52, 255), INK, lw)                 # красное кольцо с надписью
     # надпись по кругу
     font = ImageFont.truetype(FONT, int(S * 0.045))
-    text = "МУЛЬТИ СИТИ  •  РОЛЕВОЙ ПРОЕКТ  •  "
+    text = "CHIBI RP  •  РОЛЕВОЙ ПРОЕКТ  •  "
     rr = R * 0.83
     n = len(text)
     for i, ch in enumerate(text):
