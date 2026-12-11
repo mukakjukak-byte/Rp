@@ -5347,103 +5347,100 @@ transform = Transform3D(-1.91682, 0, -1.34217, 0, 2.34000, 0, 1.34217, 0, -1.916
 [node name="veg_tree_70" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(1.81852, 0, 1.47261, 0, 2.34000, 0, -1.47261, 0, 1.81852, 145.00, 0.00, 334.00)
 
-[node name="veg_tree2_70" parent="Trees" instance=ExtResource("173")]
-transform = Transform3D(1.50412, 0, -1.79254, 0, 2.34000, 0, 1.79254, 0, 1.50412, -10.00, 0.00, 160.00)
-
 [node name="veg_tree_71" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(1.50412, 0, 1.79254, 0, 2.34000, 0, -1.79254, 0, 1.50412, 160.00, 0.00, -10.00)
 
-[node name="veg_tree2_71" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_70" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-1.37542, 0, -1.89310, 0, 2.34000, 0, 1.89310, 0, -1.37542, 160.00, 0.00, 334.00)
 
 [node name="veg_tree_72" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.98893, 0, 2.12076, 0, 2.34000, 0, -2.12076, 0, -0.98893, -10.00, 0.00, 175.00)
 
-[node name="veg_tree2_72" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_71" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-0.98893, 0, -2.12076, 0, 2.34000, 0, 2.12076, 0, -0.98893, 175.00, 0.00, -10.00)
 
 [node name="veg_tree_73" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.83858, 0, 2.18458, 0, 2.34000, 0, -2.18458, 0, 0.83858, 175.00, 0.00, 334.00)
 
-[node name="veg_tree2_73" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_72" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(0.40634, 0, -2.30445, 0, 2.34000, 0, 2.30445, 0, 0.40634, -10.00, 0.00, 190.00)
 
 [node name="veg_tree_74" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.40634, 0, 2.30445, 0, 2.34000, 0, -2.30445, 0, 0.40634, 190.00, 0.00, -10.00)
 
-[node name="veg_tree2_74" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_73" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-0.24460, 0, -2.32718, 0, 2.34000, 0, 2.32718, 0, -0.24460, 190.00, 0.00, 334.00)
 
 [node name="veg_tree_75" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(0.20394, 0, 2.33110, 0, 2.34000, 0, -2.33110, 0, 0.20394, -10.00, 0.00, 205.00)
 
-[node name="veg_tree2_75" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_74" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(0.20394, 0, -2.33110, 0, 2.34000, 0, 2.33110, 0, 0.20394, 205.00, 0.00, -10.00)
 
 [node name="veg_tree_76" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.36606, 0, 2.31119, 0, 2.34000, 0, -2.31119, 0, -0.36606, 205.00, 0.00, 334.00)
 
-[node name="veg_tree2_76" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_75" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-0.80033, 0, -2.19888, 0, 2.34000, 0, 2.19888, 0, -0.80033, -10.00, 0.00, 220.00)
 
 [node name="veg_tree_77" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-0.80033, 0, 2.19888, 0, 2.34000, 0, -2.19888, 0, -0.80033, 220.00, 0.00, -10.00)
 
-[node name="veg_tree2_77" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_76" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(0.95176, 0, -2.13770, 0, 2.34000, 0, 2.13770, 0, 0.95176, 220.00, 0.00, 334.00)
 
 [node name="veg_tree_78" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(1.34217, 0, 1.91682, 0, 2.34000, 0, -1.91682, 0, 1.34217, -10.00, 0.00, 235.00)
 
-[node name="veg_tree2_78" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_77" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(1.34217, 0, -1.91682, 0, 2.34000, 0, 1.91682, 0, 1.34217, 235.00, 0.00, -10.00)
 
 [node name="veg_tree_79" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-1.47261, 0, 1.81852, 0, 2.34000, 0, -1.81852, 0, -1.47261, 235.00, 0.00, 334.00)
 
-[node name="veg_tree2_79" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_78" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-1.79254, 0, -1.50412, 0, 2.34000, 0, 1.50412, 0, -1.79254, -10.00, 0.00, 250.00)
 
 [node name="veg_tree_80" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-1.79254, 0, 1.50412, 0, 2.34000, 0, -1.50412, 0, -1.79254, 250.00, 0.00, -10.00)
 
-[node name="veg_tree2_80" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_79" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(1.89310, 0, -1.37542, 0, 2.34000, 0, 1.37542, 0, 1.89310, 250.00, 0.00, 334.00)
 
 [node name="veg_tree_81" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(2.12076, 0, 0.98893, 0, 2.34000, 0, -0.98893, 0, 2.12076, -10.00, 0.00, 265.00)
 
-[node name="veg_tree2_81" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_80" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(2.12076, 0, -0.98893, 0, 2.34000, 0, 0.98893, 0, 2.12076, 265.00, 0.00, -10.00)
 
 [node name="veg_tree_82" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-2.18458, 0, 0.83858, 0, 2.34000, 0, -0.83858, 0, -2.18458, 265.00, 0.00, 334.00)
 
-[node name="veg_tree2_82" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_81" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-2.30445, 0, -0.40634, 0, 2.34000, 0, 0.40634, 0, -2.30445, -10.00, 0.00, 280.00)
 
 [node name="veg_tree_83" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-2.30445, 0, 0.40634, 0, 2.34000, 0, -0.40634, 0, -2.30445, 280.00, 0.00, -10.00)
 
-[node name="veg_tree2_83" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_82" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(2.32718, 0, -0.24460, 0, 2.34000, 0, 0.24460, 0, 2.32718, 280.00, 0.00, 334.00)
 
 [node name="veg_tree_84" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(2.33110, 0, -0.20394, 0, 2.34000, 0, 0.20394, 0, 2.33110, -10.00, 0.00, 295.00)
 
-[node name="veg_tree2_84" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_83" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(2.33110, 0, 0.20394, 0, 2.34000, 0, -0.20394, 0, 2.33110, 295.00, 0.00, -10.00)
 
 [node name="veg_tree_85" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(-2.31119, 0, -0.36606, 0, 2.34000, 0, 0.36606, 0, -2.31119, 295.00, 0.00, 334.00)
 
-[node name="veg_tree2_85" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_84" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-2.19888, 0, 0.80033, 0, 2.34000, 0, -0.80033, 0, -2.19888, -10.00, 0.00, 310.00)
 
 [node name="veg_tree_86" parent="Trees" instance=ExtResource("172")]
 transform = Transform3D(1.91682, 0, -1.34217, 0, 2.34000, 0, 1.34217, 0, 1.91682, -10.00, 0.00, 325.00)
 
-[node name="veg_tree2_86" parent="Trees" instance=ExtResource("173")]
+[node name="veg_tree2_85" parent="Trees" instance=ExtResource("173")]
 transform = Transform3D(-1.50412, 0, 1.79254, 0, 2.34000, 0, -1.79254, 0, -1.50412, -10.00, 0.00, 340.00)
 
 [node name="hill_1" parent="Hills" instance=ExtResource("134")]

@@ -63,7 +63,7 @@ static func create(z: float) -> Node3D:
 	return v
 
 # ======================================================================= остров
-func island_r(a: float) -> float:
+static func island_r(a: float) -> float:
 	var rx := 176.0
 	var rz := 168.0
 	var e := 1.0 / sqrt(pow(cos(a) / rx, 2.0) + pow(sin(a) / rz, 2.0))
@@ -265,6 +265,8 @@ func _free(x: float, z: float, r: float) -> bool:
 	for t in _trees:
 		if Vector2(x - t[0], z - t[1]).length() < r + t[2]:
 			return false
+	if Highway.dist_to(Vector2(x, z)) < r + 12.0:
+		return false
 	return inside(x, z, 14.0)
 
 # ======================================================================= земля и дороги
@@ -313,6 +315,8 @@ func _ground() -> void:
 		var b: Vector2 = outer[(i + 1) % n]
 		var m := (a + b) * 0.5
 		if m.x < icx and absf(m.y - bz) < 9.0:
+			continue
+		if Highway.dist_to(m) < 14.0:   # въезд с трассы М-1
 			continue
 		var d := b - a
 		var nrm := Vector2(d.y, -d.x).normalized()
@@ -1469,7 +1473,7 @@ func _entry_signs() -> void:
 func _street_lamps() -> void:
 	var x := Bridge.X3 + 8.0
 	while x < x_end:
-		if absf(x - cross_x) > 6.0:
+		if absf(x - cross_x) > 6.0 and Highway.dist_to(Vector2(x, bz - 6.0)) > 9.0:
 			var p := Vector3(x, YI, bz - Bridge.WALK - 0.4)
 			_at(p)
 			_cyl(p, 0.14, 0.11, 7.0, C_BARK, Color(0.9, 0.85, 0.8), 6, 1.0, false)
@@ -1490,7 +1494,7 @@ func _meadows() -> void:
 		var x := icx + cos(a) * island_r(a) * r
 		var z := bz + sin(a) * island_r(a) * r
 		var rad := _rng.randf_range(3.0, 7.0)
-		var ok := inside(x, z, rad + 12.0) and absf(z - bz) > rad + 8.0
+		var ok := inside(x, z, rad + 12.0) and absf(z - bz) > rad + 8.0 and Highway.dist_to(Vector2(x, z)) > rad + 12.0
 		if ok:
 			for bx in _busy:
 				if (bx as Rect2).grow(rad).has_point(Vector2(x, z)):

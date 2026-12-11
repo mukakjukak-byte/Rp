@@ -69,6 +69,8 @@ func _free(p: Vector2, shore_x: float, hills: Array, margin: float) -> bool:
 		return false
 	if p.x > shore_x - 25.0:
 		return false
+	if Highway.dist_to(p) < 16.0 + margin:
+		return false
 	for h in hills:
 		if p.distance_to(Vector2(h[0], h[1])) < h[2] * 0.75 + margin:
 			return false

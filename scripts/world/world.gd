@@ -30,6 +30,20 @@ func _ready() -> void:
 	hill_mat.set_shader_parameter("hill", true)
 	for gi in city.get_node("Hills").find_children("*", "GeometryInstance3D", true, false):
 		(gi as GeometryInstance3D).material_override = hill_mat
+	# холмы отодвинуты от трассы М-1: крутой край холма у самой дороги смотрится стеной
+	for h in city.get_node("Hills").get_children():
+		var hn := h as Node3D
+		var c := Vector2(hn.position.x, hn.position.z)
+		var need := hn.scale.x + 60.0
+		var near := Vector2.ZERO
+		var bd := 1e9
+		for q in Highway.points():
+			if q.distance_to(c) < bd:
+				bd = q.distance_to(c)
+				near = q
+		if bd < need:
+			c = near + (c - near).normalized() * need
+			hn.position = Vector3(c.x, hn.position.y, c.y)
 	if city.has_node("HQ"):
 		Toon.convert_tree(city.get_node("HQ"))   # госздания (tools/hq) не склеены — свой мультяшный материал
 		# тот же «фасадный» вид, что у склеенных домов: тень у земли, светлый верх, блики на стёклах
@@ -43,6 +57,10 @@ func _ready() -> void:
 	bridge.name = "Bridge"
 	add_child(bridge)
 	bridge.setup(CityGround.BRIDGE_Z)
+	var highway := Highway.new()   # трасса М-1 по полю вокруг города и северный мост на остров
+	highway.name = "Highway"
+	add_child(highway)
+	highway.build()
 	var village := Village.create(CityGround.BRIDGE_Z)   # остров за мостом: деревня и ферма
 	add_child(village)
 	var clouds := SkyClouds.new()
@@ -92,6 +110,7 @@ func _ready() -> void:
 	rig.snap()
 	_spawn_cars(city)
 	_spawn_cars(village)
+	_spawn_cars(highway)
 	_gang_hq(village)
 	_ui()
 	_minimap(village)
@@ -115,7 +134,10 @@ func _minimap(village: Node3D) -> void:
 		[Vector3(160, 0, 165), "Мульти Сити", 190.0, Vector3(165, 0, -14)],
 		[Vector3(278, 0, 300), "Порт", 38.0],
 		[Vector3(338, 0, 150), "Пляж", 20.0],
-		[Vector3(484, 0, 240), "Мост", 150.0],
+		[Vector3(484, 0, 240), "Южный мост", 125.0],
+		[Vector3(470, 0, 72), "Северный мост", 115.0, Vector3(500, 0, 50)],
+		[Vector3(-82, 0, 70), "Трасса М-1", 80.0, Vector3(-82, 0, 40)],
+		[Vector3(120, 0, -88), "Трасса М-1", 95.0, Vector3(110, 0, -105)],
 		[Vector3(720, 0, 262), "Деревня", 75.0],
 		[Vector3(792, 0, 182), "Ферма", 45.0],
 		[Vector3(800, 0, 380), "Остров", 220.0, Vector3(800, 0, 405)],

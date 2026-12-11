@@ -867,9 +867,98 @@ def opg_cells():
     return [opg_window(), opg_window(True), mi.door_steel(), mi.emblem(), opg_sign()]
 
 
+# ------------------------------------------------------------------ трасса М-1 (scripts/world/highway.gd)
+HW_GREEN = (28, 128, 74)
+HW_BLUE = (36, 96, 196)
+
+
+def _fit(d, text, wmax, size, ref):
+    while True:
+        f = ImageFont.truetype(FONT, int(ref * size))
+        if d.textlength(text, font=f) <= wmax or size < 0.05:
+            return f
+        size *= 0.94
+
+
+def _arrow_up(d, cx, top, h, w, col):
+    """стрелка вверх: древко + наконечник"""
+    d.rectangle([cx - w * 0.16, top + h * 0.42, cx + w * 0.16, top + h], fill=col)
+    d.polygon([(cx, top), (cx + w * 0.5, top + h * 0.48), (cx - w * 0.5, top + h * 0.48)], fill=col)
+
+
+def hw_direction(title, sub):
+    """указатель 2:1: зелёный щит, белая кайма, щиток «М-1», стрелка вверх, название и подпись"""
+    W, H = S * 2, S
+    im = Image.new("RGB", (W, H), HW_GREEN)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([lw(10), lw(10), W - lw(10), H - lw(10)], radius=lw(26), outline=(250, 250, 250), width=lw(9))
+    d.rectangle([0, 0, W - 1, H - 1], outline=INK, width=lw(6))
+    # щиток трассы
+    bx, by, bw, bh = lw(44), lw(40), H * 0.42, H * 0.24
+    d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=lw(10), fill=(220, 50, 50), outline=(250, 250, 250), width=lw(4))
+    f = _fit(d, "М-1", bw * 0.8, 0.2, H)
+    tw = d.textlength("М-1", font=f)
+    d.text((bx + bw / 2 - tw / 2, by + bh * 0.12), "М-1", font=f, fill=(255, 255, 255))
+    # стрелка
+    _arrow_up(d, W * 0.86, H * 0.18, H * 0.64, H * 0.34, (250, 250, 250))
+    f = _fit(d, title, W * 0.66, 0.26, H)
+    tw = d.textlength(title, font=f)
+    d.text((W * 0.43 - tw / 2, H * 0.36), title, font=f, fill=(255, 255, 255), stroke_width=lw(2), stroke_fill=INK)
+    f2 = _fit(d, sub, W * 0.62, 0.13, H)
+    tw = d.textlength(sub, font=f2)
+    d.text((W * 0.43 - tw / 2, H * 0.68), sub, font=f2, fill=(230, 245, 232))
+    return im.resize((S, S), Image.LANCZOS)
+
+
+def hw_chevron():
+    """знак «поворот»: жёлто-чёрные стрелки вправо"""
+    im = canvas((250, 208, 40))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, S - 1, S - 1], outline=INK, width=lw(10))
+    for k in range(2):
+        x0 = S * (0.18 + k * 0.32)
+        d.polygon([(x0, S * 0.12), (x0 + S * 0.22, S * 0.12), (x0 + S * 0.48, S * 0.5),
+                   (x0 + S * 0.22, S * 0.88), (x0, S * 0.88), (x0 + S * 0.26, S * 0.5)], fill=(30, 26, 36))
+    return im
+
+
+def hw_route():
+    """синий знак трассы «М-1»"""
+    im = canvas(HW_BLUE)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([lw(10), lw(10), S - lw(10), S - lw(10)], radius=lw(30), outline=(250, 250, 250), width=lw(10))
+    d.rectangle([0, 0, S - 1, S - 1], outline=INK, width=lw(6))
+    f = _fit(d, "М-1", S * 0.8, 0.42, S)
+    tw = d.textlength("М-1", font=f)
+    d.text((S / 2 - tw / 2, S * 0.16), "М-1", font=f, fill=(255, 255, 255), stroke_width=lw(3), stroke_fill=INK)
+    f2 = _fit(d, "ТРАССА", S * 0.7, 0.16, S)
+    tw = d.textlength("ТРАССА", font=f2)
+    d.text((S / 2 - tw / 2, S * 0.66), "ТРАССА", font=f2, fill=(235, 240, 255))
+    return im
+
+
+def hw_dps():
+    """вывеска поста ДПС: белая с синей полосой"""
+    W, H = S * 2, S
+    im = Image.new("RGB", (W, H), (250, 250, 250))
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, H * 0.62, W, H * 0.8], fill=HW_BLUE)
+    d.rectangle([0, 0, W - 1, H - 1], outline=INK, width=lw(8))
+    f = _fit(d, "ДПС", W * 0.6, 0.5, H)
+    tw = d.textlength("ДПС", font=f)
+    d.text((W / 2 - tw / 2, H * 0.05), "ДПС", font=f, fill=HW_BLUE, stroke_width=lw(3), stroke_fill=INK)
+    return im.resize((S, S), Image.LANCZOS)
+
+
+def hw_cells():
+    """55..59 — трасса: указатели «Остров» и «Мульти Сити», шеврон, знак М-1, вывеска ДПС"""
+    return [hw_direction("ОСТРОВ", "д. Солнечная · база ОПГ"), hw_direction("МУЛЬТИ СИТИ", "центр · порт · пляж"),
+            hw_chevron(), hw_route(), hw_dps()]
+
+
 def main():
     atlas = Image.new("RGB", (N * CELL, N * CELL), (255, 0, 255))
-    for i, im in enumerate(CELLS + opg_cells()):
+    for i, im in enumerate(CELLS + opg_cells() + hw_cells()):
         im = im.resize((IN, IN), Image.LANCZOS)
         cx, cy = (i % N) * CELL, (i // N) * CELL
         # поля: растягиваем края, чтобы мипмапы не тянули соседей
@@ -883,7 +972,7 @@ def main():
         padded.paste(lef, (0, PAD)); padded.paste(rig, (PAD + IN, PAD))
         atlas.paste(padded, (cx, cy))
     atlas.save("assets/textures/village_atlas.png")
-    print("ячеек:", len(CELLS) + 5)
+    print("ячеек:", len(CELLS) + 10)
 
 
 if __name__ == "__main__":

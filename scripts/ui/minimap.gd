@@ -6,7 +6,7 @@ extends Control
 ## Картинка мира — assets/map/map.png (tools/bake_map.gd), границы — BOUNDS (те же, что в инструменте).
 
 const MAP := preload("res://assets/map/map.png")
-const BOUNDS := Rect2(-110.0, -60.0, 1120.0, 560.0)   # x0, z0, ширина, высота в метрах
+const BOUNDS := Rect2(-140.0, -130.0, 1150.0, 575.0)   # x0, z0, ширина, высота в метрах
 const RADAR_R := 92.0        # радиус радара на экране, px
 const RANGE_FOOT := 85.0     # сколько метров до края радара пешком
 const RANGE_CAR := 150.0     # и за рулём
