@@ -11,7 +11,7 @@ const SMALL_VIS := 105.0   # мелочь (машины, фонари, урны)
 const KEEP := ["Ground", "Spawn", "Hills"]
 const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и остановка — без окон
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
-const HQ := ["police_station", "hospital", "usb_hq", "villa_1", "villa_2", "villa_3", "station"]   # tools/hq: остаются отдельными сценами
+const HQ := ["police_station", "hospital", "usb_hq", "villa_1", "villa_2", "villa_3"]   # tools/hq: остаются отдельными сценами
 const SMALL_GROUPS := ["Props", "Vehicles", "Lamps", "Bushes"]
 ## Лёгкие предметы, которые не склеиваются: в игре они становятся физическими телами (scripts/world/physics_props.gd).
 const DYNAMIC := ["neon_Can", "carto_crate_03", "carto_Cube", "carto_Cylinder_002", "carto_Cylinder_005",
@@ -60,6 +60,9 @@ func _go() -> void:
 	hq_node.name = "HQ"
 	out.add_child(hq_node)
 	var holes: Array[Rect2] = []
+	var occ := Node3D.new()   # заслоны: дома закрывают то, что за ними, — телефон это не рисует
+	occ.name = "Occluders"
+	out.add_child(occ)
 	var drive := Node3D.new()   # точки машин, в которые можно сесть (их создаёт world.gd из assets/vehicles)
 	drive.name = "Drive"
 	out.add_child(drive)
@@ -79,6 +82,8 @@ func _go() -> void:
 				# большие госздания не склеиваются: своя текстура 2048 (в атласе было бы 512) и дыра в земле над спуском
 				var hq_inst: Node3D = inst.duplicate()
 				hq_node.add_child(hq_inst)
+				for hm in hq_inst.find_children("*", "MeshInstance3D", true, false):
+					(hm as MeshInstance3D).mesh = _mesh_lods((hm as MeshInstance3D).mesh)   # вилла — 14 тыс. треугольников: вдали проще
 				var hr: Rect2 = inst.get_meta("ground_hole", Rect2()) if inst.has_meta("ground_hole") else Rect2()
 				if hr.has_area():
 					var xf: Transform3D = (inst as Node3D).transform
@@ -117,6 +122,8 @@ func _go() -> void:
 				for mi in inst.find_children("*", "MeshInstance3D", true, false):
 					_add_mesh(mi as MeshInstance3D, groups, gmeta, String(g.name) in SMALL_GROUPS, tint,
 						g.name == "Buildings" or g.name == "Landmarks", g.name == "Trees" or g.name == "Bushes")
+			if g.name == "Buildings":
+				_occluder(inst, occ)
 			for cs in inst.find_children("*", "CollisionShape3D", true, false):
 				var c := cs as CollisionShape3D
 				var p: Vector3 = c.global_position
@@ -138,8 +145,8 @@ func _go() -> void:
 	for key in groups:
 		var st: SurfaceTool = groups[key]
 		var meta: Array = gmeta[key]
-		var am := st.commit()
-		am.surface_set_material(0, meta[0])
+		st.index()
+		var am := _with_lods(st.commit(), meta[0])
 		var m := MeshInstance3D.new()
 		m.name = "M%d" % n
 		n += 1
@@ -160,6 +167,8 @@ func _go() -> void:
 	ps.pack(out)
 	var err := ResourceSaver.save(ps, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("физических предметов: %d" % dyn.get_child_count())
+	print("заслонов: %d" % occ.get_child_count())
+	print("LOD: треугольников %d -> самый простой уровень %d" % [_lod_tris[0], _lod_tris[1]])
 	print("объектов: %d -> кусков сетки: %d (материалов в атласе: %d текстур, %d цветов; вне атласа %d), тел коллизии: %d, сохранено: %s" % [
 		n_inst, n, _tex_entries, _sw_entries, _non_atlas.size(), bodies.size(), error_string(err)])
 	quit()
@@ -255,6 +264,63 @@ func _add_mesh(mi: MeshInstance3D, groups: Dictionary, gmeta: Dictionary, small:
 			groups[key] = st
 			gmeta[key] = [mat, shadow, small, ck]
 		(groups[key] as SurfaceTool).append_from(amesh, asurf, xf)
+
+var _lod_tris := [0, 0]
+## Упрощённые копии (LOD) склеенного куска: вдали телефон рисует в разы меньше треугольников.
+func _with_lods(src: ArrayMesh, mat: Material) -> ArrayMesh:
+	var arr := src.surface_get_arrays(0)
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, mat)
+	im.generate_lods(25.0, 60.0, [])
+	var out := im.get_mesh()
+	out.surface_set_material(0, mat)
+	var n: int = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	_lod_tris[0] += n
+	if im.get_surface_lod_count(0) > 0:
+		_lod_tris[1] += im.get_surface_lod_indices(0, im.get_surface_lod_count(0) - 1).size() / 3
+	else:
+		_lod_tris[1] += n
+	return out
+
+## Заслон дома для отсечения закрытого (occlusion culling): коробка чуть меньше дома —
+## с запасом, чтобы через выступы, арки и уступы ничего не пропадало зря.
+func _occluder(inst: Node, occ: Node3D) -> void:
+	var box := AABB()
+	var first := true
+	for m in inst.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var a: AABB = mi.global_transform * mi.get_aabb()
+		box = a if first else box.merge(a)
+		first = false
+	if first or box.size.y < 4.0 or box.size.x < 4.0 or box.size.z < 4.0:
+		return
+	var sx := box.size.x * 0.78 - 0.6
+	var sz := box.size.z * 0.78 - 0.6
+	var sy := box.size.y * 0.72
+	if sx < 2.5 or sz < 2.5:
+		return
+	var b := BoxOccluder3D.new()
+	b.size = Vector3(sx, sy, sz)
+	var oi := OccluderInstance3D.new()
+	oi.name = "O%d" % occ.get_child_count()
+	oi.occluder = b
+	oi.position = Vector3(box.get_center().x, box.position.y + sy * 0.5, box.get_center().z)
+	occ.add_child(oi)
+
+## Упрощённые копии (LOD) для готовой модели со всеми её поверхностями.
+func _mesh_lods(src: Mesh) -> Mesh:
+	if not (src is ArrayMesh):
+		return src
+	var im := ImporterMesh.new()
+	for s in src.get_surface_count():
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, src.surface_get_arrays(s), [], {}, src.surface_get_material(s))
+	im.generate_lods(25.0, 60.0, [])
+	var out := im.get_mesh()
+	for s in src.get_surface_count():
+		out.surface_set_material(s, src.surface_get_material(s))
+	return out
 
 var _litm := {}
 func _lit(b: BaseMaterial3D) -> BaseMaterial3D:

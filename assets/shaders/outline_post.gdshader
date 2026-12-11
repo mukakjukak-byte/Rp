@@ -12,6 +12,8 @@ uniform float fade_start = 90.0;
 uniform float fade_end = 210.0;
 // лёгкая виньетка в том же проходе (бесплатно): края кадра чуть темнее — взгляд к центру
 uniform float vignette = 0.22;
+// слабый телефон: только крест из 4 соседей (5 чтений глубины вместо 13)
+uniform bool cheap = false;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);
@@ -42,31 +44,41 @@ void fragment() {
 	float r = DEP(SCREEN_UV + vec2(px.x, 0.0));
 	float u = DEP(SCREEN_UV - vec2(0.0, px.y));
 	float d = DEP(SCREEN_UV + vec2(0.0, px.y));
-	vec2 pd = px * 0.7071;
-	float ul = DEP(SCREEN_UV + vec2(-pd.x, -pd.y));
-	float ur = DEP(SCREEN_UV + vec2(pd.x, -pd.y));
-	float dl = DEP(SCREEN_UV + vec2(-pd.x, pd.y));
-	float dr = DEP(SCREEN_UV + vec2(pd.x, pd.y));
-	float w = max(max(max(c, l), max(r, u)), max(max(d, ul), max(max(ur, dl), dr)));
-	// Знак «лапласиана» 1/z: > 0 — пиксель позади соседей (фон у силуэта или вогнутый угол),
-	// < 0 — пиксель ближе соседей (край самого предмета или выпуклое ребро).
-	float lap = (l + r + u + d - 4.0 * c + 0.5 * (ul + ur + dl + dr - 4.0 * c)) / max(w, 1e-6);
-	// Силуэт обводим СНАРУЖИ: на самом предмете у силуэта скачок огромный — там линию не рисуем,
-	// иначе мелкие и далёкие предметы (человек вдали, тонкий столб) заливались чёрным целиком.
-	// Рёбра внутри формы (скачок небольшой) обводим как раньше.
-	float outer = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap);
-	float inner = smoothstep(sensitivity * 0.6, sensitivity * 2.0, -lap) * (1.0 - smoothstep(0.12, 0.3, -lap));
-	// второе, ближнее кольцо (полшага): внешний край линии — полупрозрачный, линия «гаснет» мягко,
-	// а не обрывается пиксельной ступенькой
-	vec2 ph = px * 0.5;
-	float l2 = DEP(SCREEN_UV - vec2(ph.x, 0.0));
-	float r2 = DEP(SCREEN_UV + vec2(ph.x, 0.0));
-	float u2 = DEP(SCREEN_UV - vec2(0.0, ph.y));
-	float d2 = DEP(SCREEN_UV + vec2(0.0, ph.y));
-	float w2 = max(max(c, l2), max(r2, max(u2, d2)));
-	float lap2 = (l2 + r2 + u2 + d2 - 4.0 * c) / max(w2, 1e-6);
-	float outer2 = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap2);
-	float e = max(outer * mix(0.55, 1.0, outer2), inner);
+	float w;
+	float e;
+	if (cheap) {
+		w = max(max(c, l), max(r, max(u, d)));
+		float lap = (l + r + u + d - 4.0 * c) / max(w, 1e-6);
+		float outer = smoothstep(sensitivity * 0.5, sensitivity * 1.6, lap);
+		float inner = smoothstep(sensitivity * 0.5, sensitivity * 1.6, -lap) * (1.0 - smoothstep(0.1, 0.25, -lap));
+		e = max(outer, inner);
+	} else {
+		vec2 pd = px * 0.7071;
+		float ul = DEP(SCREEN_UV + vec2(-pd.x, -pd.y));
+		float ur = DEP(SCREEN_UV + vec2(pd.x, -pd.y));
+		float dl = DEP(SCREEN_UV + vec2(-pd.x, pd.y));
+		float dr = DEP(SCREEN_UV + vec2(pd.x, pd.y));
+		w = max(max(max(c, l), max(r, u)), max(max(d, ul), max(max(ur, dl), dr)));
+		// Знак «лапласиана» 1/z: > 0 — пиксель позади соседей (фон у силуэта или вогнутый угол),
+		// < 0 — пиксель ближе соседей (край самого предмета или выпуклое ребро).
+		float lap = (l + r + u + d - 4.0 * c + 0.5 * (ul + ur + dl + dr - 4.0 * c)) / max(w, 1e-6);
+		// Силуэт обводим СНАРУЖИ: на самом предмете у силуэта скачок огромный — там линию не рисуем,
+		// иначе мелкие и далёкие предметы (человек вдали, тонкий столб) заливались чёрным целиком.
+		// Рёбра внутри формы (скачок небольшой) обводим как раньше.
+		float outer = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap);
+		float inner = smoothstep(sensitivity * 0.6, sensitivity * 2.0, -lap) * (1.0 - smoothstep(0.12, 0.3, -lap));
+		// второе, ближнее кольцо (полшага): внешний край линии — полупрозрачный, линия «гаснет» мягко,
+		// а не обрывается пиксельной ступенькой
+		vec2 ph = px * 0.5;
+		float l2 = DEP(SCREEN_UV - vec2(ph.x, 0.0));
+		float r2 = DEP(SCREEN_UV + vec2(ph.x, 0.0));
+		float u2 = DEP(SCREEN_UV - vec2(0.0, ph.y));
+		float d2 = DEP(SCREEN_UV + vec2(0.0, ph.y));
+		float w2 = max(max(c, l2), max(r2, max(u2, d2)));
+		float lap2 = (l2 + r2 + u2 + d2 - 4.0 * c) / max(w2, 1e-6);
+		float outer2 = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap2);
+		e = max(outer * mix(0.55, 1.0, outer2), inner);
+	}
 	float dist = 1.0 / max(w, 1e-6);
 	e *= 1.0 - smoothstep(fade_start, fade_end, dist);
 	vec2 q = SCREEN_UV - 0.5;

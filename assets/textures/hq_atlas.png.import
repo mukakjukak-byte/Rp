@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl7haexvsqwn1"
-path.s3tc="res://.godot/imported/station.png-91c9c50c33adee80e9a58f459e76a7d1.s3tc.ctex"
-path.etc2="res://.godot/imported/station.png-91c9c50c33adee80e9a58f459e76a7d1.etc2.ctex"
+uid="uid://bn21w48ipobhw"
+path.s3tc="res://.godot/imported/hq_atlas.png-65a0b3ddfc8aae957bdb84129da41573.s3tc.ctex"
+path.etc2="res://.godot/imported/hq_atlas.png-65a0b3ddfc8aae957bdb84129da41573.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/models/city/station.png"
-dest_files=["res://.godot/imported/station.png-91c9c50c33adee80e9a58f459e76a7d1.s3tc.ctex", "res://.godot/imported/station.png-91c9c50c33adee80e9a58f459e76a7d1.etc2.ctex"]
+source_file="res://assets/textures/hq_atlas.png"
+dest_files=["res://.godot/imported/hq_atlas.png-65a0b3ddfc8aae957bdb84129da41573.s3tc.ctex", "res://.godot/imported/hq_atlas.png-65a0b3ddfc8aae957bdb84129da41573.etc2.ctex"]
 
 [params]
 
@@ -33,4 +33,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

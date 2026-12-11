@@ -502,10 +502,8 @@ PARKING(r[0] + 1, r[1] + 3, r[2] - 1, r[3] - 3, rows=2, fill=(1,))
 SP("billboard_3", (r[0] + r[2]) / 2, (r[1] + r[3]) / 2, 0, 1.0, "Props")
 # (1,4) торговая улица: магазины, кафе, рынок во дворе
 YARD(BLK(1, 4, P(GR_SHOP, 0, 3), P(GR_SHOP, 3, 3), ["icity_pizzeria", "012"], P(GR_SHOP, 6, 2)), "market")
-# (2,4) вокзал
-WHOLE_BLOCK("station", 2, 4, "N")   # Central Station (tools/station): зал, башня с часами, платформа с поездом
-for i in range(4):
-    pass   # стоянка у вокзала была на проезжей части — убрана
+# (2,4) жилой квартал с садом во дворе (вокзал убран)
+YARD(BLK(2, 4, P(MAPT, 14, 3), P(TOWN, 5, 3), P(MSHOP, 4, 2), P(MAPT, 18, 2)), "garden")
 YARD(BLK(3, 4, P(TOWN, 10, 3), P(MAPT, 5, 4), P(MSHOP, 10, 2), P(TOWN, 13, 2)), "court")
 # (4,4) супермаркет с парковкой
 YARD(BLK(4, 4, ["018", "027"], ["001", "002", "005", "030"], ["029"], ["028"]), "parking")

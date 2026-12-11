@@ -28,10 +28,12 @@ func setup(shore_x: float, hills: Array) -> void:
 			continue
 		groves += 1
 		var n := rng.randi_range(6, 22)
+		var keep: float = [0.6, 0.8, 1.0][Perf.tier()]   # слабый телефон: лес реже (рощи те же, деревьев в них меньше)
 		var spread := rng.randf_range(14.0, 34.0)
 		for i in n:
 			var p := g + Vector2.from_angle(rng.randf() * TAU) * spread * sqrt(rng.randf())
-			if not _free(p, shore_x, hills, 0.0):
+			var skip := rng.randf() > keep
+			if not _free(p, shore_x, hills, 0.0) or skip:
 				continue
 			var s := rng.randf_range(1.0, 1.75)
 			var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), Vector3(p.x, Hills.height_at(p, hills) - 0.25, p.y))
@@ -120,7 +122,7 @@ func _tree_mesh() -> ArrayMesh:
 	trunk.top_radius = 0.22
 	trunk.bottom_radius = 0.34
 	trunk.height = 3.0
-	trunk.radial_segments = 6
+	trunk.radial_segments = 5 if Perf.tier() == 0 else 6
 	trunk.rings = 0
 	trunk.cap_top = false
 	trunk.cap_bottom = false
@@ -128,14 +130,15 @@ func _tree_mesh() -> ArrayMesh:
 	var crown := SphereMesh.new()
 	crown.radius = 2.2
 	crown.height = 3.6
-	crown.radial_segments = 8
-	crown.rings = 4
+	var lo := Perf.tier() == 0   # слабый телефон: кроны проще (вдали разницы не видно)
+	crown.radial_segments = 6 if lo else 8
+	crown.rings = 3 if lo else 4
 	_append(st, crown, Transform3D(Basis.IDENTITY, Vector3(0, 4.3, 0)), Color(0.9, 0.9, 0.9, 1))
 	var top := SphereMesh.new()
 	top.radius = 1.4
 	top.height = 2.3
-	top.radial_segments = 7
-	top.rings = 3
+	top.radial_segments = 5 if lo else 7
+	top.rings = 2 if lo else 3
 	_append(st, top, Transform3D(Basis.IDENTITY, Vector3(0.5, 5.9, 0.3)), Color(1.0, 1.0, 0.92, 1))
 	return st.commit()
 

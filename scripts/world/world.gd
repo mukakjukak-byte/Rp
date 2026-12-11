@@ -16,6 +16,10 @@ var _q_level := 0
 var _q_time := 0.0
 var _q_frames := 0
 var _q_warmup := 4.0
+var _q_good := 0          # подряд замеров с запасом FPS (для шага вверх)
+var _q_cap := 99          # выше этой ступени не поднимаемся (после неудачного шага вверх)
+var _outline_mat: ShaderMaterial
+var _vis_ranged: Array[GeometryInstance3D] = []   # мелочь с дальностью видимости (масштабируется по классу)
 
 func _ready() -> void:
 	GameInput.setup_actions()
@@ -115,6 +119,7 @@ func _ready() -> void:
 	_gang_hq(village)
 	_ui()
 	_minimap(village)
+	_setup_quality()
 
 ## Радар и карта: метки мест и подписи районов.
 func _minimap(village: Node3D) -> void:
@@ -247,12 +252,6 @@ func _environment() -> void:
 	sun.directional_shadow_blend_splits = true
 	sun.directional_shadow_max_distance = 110.0
 	sun.directional_shadow_fade_start = 0.85
-	if OS.has_feature("mobile"):
-		# на телефоне тени ближе: проход теней — почти половина треугольников кадра
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		sun.directional_shadow_blend_splits = false
-		sun.directional_shadow_max_distance = 60.0
-		sun.directional_shadow_split_1 = 0.22
 	add_child(sun)
 	_sun = sun
 
@@ -303,11 +302,11 @@ func _ui() -> void:
 	_fps_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_fps_label.add_theme_constant_override("outline_size", 4)
 	layer.add_child(_fps_label)
-	if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
+	if DisplayServer.is_touchscreen_available() or Perf.mobile():
 		layer.add_child(TouchControls.new())
 	_speedo = Speedometer.new()
 	layer.add_child(_speedo)
-	if not (DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")):
+	if not (DisplayServer.is_touchscreen_available() or Perf.mobile()):
 		var hint := Label.new()
 		hint.text = "WASD — ходьба, Shift — бег, Пробел — прыжок, G — привет, H — танец, F — сесть/выйти, Q — сигнал, Пробел в машине — ручник, клик — мышь-камера"
 		hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -336,10 +335,17 @@ func _process(_d: float) -> void:
 	if _speedo and player:
 		_speedo.car = player.car
 	if _fps_label:
-		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "")
+		_fps_label.text = "FPS: %d" % Engine.get_frames_per_second() + ("  Q-%d" % _q_level if _q_level > 0 else "") \
+			+ ("  [%s]" % ["слабый", "средний"][Perf.tier()] if Perf.tier() < 2 else "")
 	_auto_quality(_d)
 
-## Каждые 3 с: если средний FPS < 40 — ступень ниже (дальность теней, тени, затем сглаживание 4x -> 2x).
+## Пороги FPS по классу устройства: ниже down — ступень проще, выше up (дважды подряд) — ступень лучше.
+## Слабый телефон держим 20-60 (цель ~30), средний 25-120 (цель ~40).
+const Q_DOWN := [27.0, 36.0, 40.0]
+const Q_UP := [50.0, 57.0, 200.0]
+const Q_MAX := 5
+
+## Каждые 3 с: средний FPS -> ступень качества (_apply_quality).
 func _auto_quality(d: float) -> void:
 	if _q_warmup > 0.0:
 		_q_warmup -= d
@@ -351,21 +357,88 @@ func _auto_quality(d: float) -> void:
 	var fps := _q_frames / _q_time
 	_q_time = 0.0
 	_q_frames = 0
-	if fps >= 40.0 or _q_level >= 3:
-		return
-	_q_level += 1
+	var t := Perf.tier()
+	if fps < Q_DOWN[t] and _q_level < Q_MAX:
+		if _q_good < 0:
+			_q_cap = _q_level   # только что поднялись — и не вытянули: выше не идём
+		_q_level += 1
+		_q_good = 0
+		_apply_quality()
+	elif fps > Q_UP[t] and _q_level > 0 and _q_level - 1 < _q_cap:
+		_q_good += 1
+		if _q_good >= 2:
+			_q_level -= 1
+			_q_good = -1   # метка «только что поднялись»
+			_apply_quality()
+	elif _q_good < 0:
+		_q_good = 0
+
+## Настройки графики = класс устройства (Perf.tier) + ступень автокачества _q_level.
+## Ступени: 1 — тени ближе; 2 — сглаживание 2x, упрощённые модели раньше, мелочь ближе;
+## 3 — без теней; 4 — без сглаживания, простая обводка; 5 — 3D на 20 % меньше разрешения (крайний случай).
+func _apply_quality() -> void:
+	var t := Perf.tier()
+	var L := _q_level
 	var vp := get_viewport()
-	match _q_level:
-		# картинку не «мылим» и не делаем «пиксельной»: сначала тени, сглаживание (4x -> 2x) — в самом конце,
-		# разрешение 3D не снижаем вовсе (от этого на телефоне всё было в «пикселях»)
-		1:
-			if _sun:
-				_sun.directional_shadow_max_distance = 40.0
-		2:
-			if _sun:
-				_sun.shadow_enabled = false
-		3:
-			vp.msaa_3d = Viewport.MSAA_2X
+	var msaa: int = [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_4X][t]
+	var sh_dist: float = [38.0, 58.0, 110.0][t]
+	var sh_on := true
+	var lod_th: float = [4.0, 3.0, 1.0][t]
+	var vis_k: float = [0.7, 0.85, 1.0][t]
+	var cheap := t == 0
+	var scale := 1.0
+	if t == 0:
+		# слабый телефон с экраном 1080p+: 3D считается примерно в 900 строк (меньше пикселей —
+		# в разы меньше работы видеочипу), интерфейс остаётся чётким
+		var short := float(mini(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y))
+		if short > 0.0:
+			scale = clampf(900.0 / short, 0.72, 1.0)
+	if L >= 1:
+		sh_dist *= 0.65
+	if L >= 2:
+		msaa = mini(msaa, Viewport.MSAA_2X)
+		lod_th *= 1.6
+		vis_k *= 0.8
+	if L >= 3:
+		sh_on = false
+	if L >= 4:
+		cheap = true
+		msaa = Viewport.MSAA_DISABLED
+	if L >= 5:
+		scale *= 0.8
+	vp.msaa_3d = msaa as Viewport.MSAA
+	vp.mesh_lod_threshold = lod_th
+	vp.scaling_3d_scale = scale
+	if _sun:
+		_sun.shadow_enabled = sh_on
+		_sun.directional_shadow_max_distance = sh_dist
+		match t:
+			0:   # одна карта теней вместо каскадов: тени рисуются один раз
+				_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+			1:   # на телефоне 2 каскада: проход теней — почти половина треугольников кадра
+				_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+				_sun.directional_shadow_blend_splits = false
+				_sun.directional_shadow_split_1 = 0.22
+	if _outline_mat:
+		_outline_mat.set_shader_parameter("cheap", cheap)
+	for g in _vis_ranged:
+		if is_instance_valid(g):
+			g.visibility_range_end = float(g.get_meta("vis0")) * vis_k
+	if rig and rig.camera:
+		rig.camera.far = [520.0, 700.0, 900.0][t]
+
+## Один раз после сборки мира: класс устройства, частота кадров, список мелочи с дальностью видимости.
+func _setup_quality() -> void:
+	var t := Perf.tier()
+	Engine.max_fps = [60, 120, 0][t]   # слабый телефон не греем выше 60 кадров
+	if t == 0:
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+	for n in find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if g.visibility_range_end > 0.0 and g.visibility_range_end < 200.0:
+			g.set_meta("vis0", g.visibility_range_end)
+			_vis_ranged.append(g)
+	_apply_quality()
 
 
 ## Мультяшные контуры поверх всего (полноэкранный проход, работает с любой камерой).
@@ -380,4 +453,5 @@ func _add_outlines() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://assets/shaders/outline_post.gdshader")
 	q.material_override = m
+	_outline_mat = m
 	add_child(q)
