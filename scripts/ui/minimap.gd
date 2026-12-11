@@ -11,6 +11,7 @@ const RADAR_R := 92.0        # радиус радара на экране, px
 const RANGE_FOOT := 85.0     # сколько метров до края радара пешком
 const RANGE_CAR := 150.0     # и за рулём
 const WATER := Color(0.06, 0.6, 0.86)
+const GRASS := Color(0.51, 0.73, 0.36)   # поле за краем картинки карты
 const INK := Color(0.08, 0.06, 0.12)
 
 static var radar_rect := Rect2()   # чтобы касание радара не крутило камеру и не включало джойстик
@@ -51,6 +52,8 @@ uniform vec2 center_uv;
 uniform vec2 span;         // половина окна радара в долях карты (x, z)
 uniform float yaw;
 uniform vec4 water : source_color;
+uniform vec4 grass : source_color;
+uniform float shore_u;     // берег материка (доля карты по x): за краем карты — поле или море
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float r = length(p);
@@ -58,13 +61,18 @@ void fragment() {
 	vec2 d = vec2(p.x * cs + p.y * sn, -p.x * sn + p.y * cs);   // экран -> мир (верх экрана = взгляд камеры)
 	vec2 uv = center_uv + d * span;
 	vec3 c = texture(TEXTURE, uv).rgb;
-	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) c = water.rgb;
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) {
+		float n = fract(sin(dot(floor(uv * 300.0), vec2(12.9898, 78.233))) * 43758.5453);
+		c = uv.x < shore_u ? grass.rgb * (0.94 + 0.08 * n) : water.rgb;
+	}
 	c = mix(c, c * 0.72, smoothstep(0.55, 1.0, r));             // к краю темнее — объём «линзы»
 	COLOR = vec4(c, 1.0 - smoothstep(0.985, 1.0, r));
 }
 """
 	_mat.shader = sh
 	_mat.set_shader_parameter("water", WATER)
+	_mat.set_shader_parameter("grass", GRASS)
+	_mat.set_shader_parameter("shore_u", (336.0 - BOUNDS.position.x) / BOUNDS.size.x)
 	_radar.material = _mat
 	add_child(_radar)
 	get_viewport().size_changed.connect(_layout)

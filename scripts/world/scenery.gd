@@ -9,7 +9,7 @@ const REACH := 520.0         # насколько далеко от центра
 const SECTOR := 160.0        # размер сектора MultiMesh
 const SEED := 20261204
 
-## hills: [[x, z, радиус], ...] — на холмы деревья не ставим (они сами по себе пейзаж)
+## hills: [[x, z, радиус, высота], ...] — на вершины деревья не ставим, на склонах — по высоте склона
 func setup(shore_x: float, hills: Array) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = SEED
@@ -34,7 +34,7 @@ func setup(shore_x: float, hills: Array) -> void:
 			if not _free(p, shore_x, hills, 0.0):
 				continue
 			var s := rng.randf_range(1.0, 1.75)
-			var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), Vector3(p.x, -0.05, p.y))
+			var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.85, 1.25), s)), Vector3(p.x, Hills.height_at(p, hills) - 0.25, p.y))
 			var key := Vector2i(floori(p.x / SECTOR), floori(p.y / SECTOR))
 			if not sectors.has(key):
 				sectors[key] = []
@@ -43,8 +43,27 @@ func setup(shore_x: float, hills: Array) -> void:
 			var col := Color(0.30, 0.62, 0.22).lerp(Color(0.56, 0.78, 0.25), hue)
 			if rng.randf() < 0.07:
 				col = Color(0.93, 0.70, 0.22)
-			sectors[key].append([xf, col])
+			sectors[key].append([xf, col, _shadow_xf(p, s, hills)])
 	var total := 0
+	var sh_mesh := QuadMesh.new()
+	sh_mesh.orientation = PlaneMesh.FACE_Y
+	sh_mesh.size = Vector2(1, 1)
+	var sh_mat := ShaderMaterial.new()
+	sh_mat.shader = load("res://assets/shaders/tree_shadow.gdshader")
+	for key in sectors:
+		var list0: Array = sectors[key]
+		var smm := MultiMesh.new()
+		smm.transform_format = MultiMesh.TRANSFORM_3D
+		smm.mesh = sh_mesh
+		smm.instance_count = list0.size()
+		for i in list0.size():
+			smm.set_instance_transform(i, list0[i][2])
+		var smi := MultiMeshInstance3D.new()
+		smi.name = "ForestShadow_%d_%d" % [key.x, key.y]
+		smi.multimesh = smm
+		smi.material_override = sh_mat
+		smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(smi)
 	for key in sectors:
 		var list: Array = sectors[key]
 		var mm := MultiMesh.new()
@@ -64,6 +83,22 @@ func setup(shore_x: float, hills: Array) -> void:
 		total += list.size()
 	print("окрестности: деревьев %d в %d секторах" % [total, sectors.size()])
 
+## Пятно тени дерева: лежит по склону, сдвинуто и вытянуто от солнца (солнце — как в world.gd).
+func _shadow_xf(p: Vector2, s: float, hills: Array) -> Transform3D:
+	var sun := Basis.from_euler(Vector3(deg_to_rad(-46.0), deg_to_rad(-140.0), 0.0)) * Vector3(0, 0, -1)
+	var dir := Vector2(sun.x, sun.z).normalized()
+	var reach := 2.6 * s / tan(deg_to_rad(46.0))     # насколько тень кроны уходит от ствола
+	var c := p + dir * reach * 0.55
+	var e := 1.5
+	var gy := Hills.height_at(c, hills)
+	var n := Vector3(Hills.height_at(c - Vector2(e, 0), hills) - Hills.height_at(c + Vector2(e, 0), hills), 2.0 * e,
+		Hills.height_at(c - Vector2(0, e), hills) - Hills.height_at(c + Vector2(0, e), hills)).normalized()
+	var fwd := Vector3(dir.x, 0, dir.y)
+	fwd = (fwd - n * fwd.dot(n)).normalized()
+	var side := n.cross(fwd).normalized()
+	var b := Basis(side * 3.4 * s, n, fwd * (3.4 * s + reach * 0.7))
+	return Transform3D(b, Vector3(c.x, gy + 0.06, c.y) + n * 0.04)
+
 func _free(p: Vector2, shore_x: float, hills: Array, margin: float) -> bool:
 	if p.x > CITY_MIN.x - margin and p.x < CITY_MAX.x + margin and p.y > CITY_MIN.y - margin and p.y < CITY_MAX.y + margin:
 		return false
@@ -72,7 +107,7 @@ func _free(p: Vector2, shore_x: float, hills: Array, margin: float) -> bool:
 	if Highway.dist_to(p) < 16.0 + margin:
 		return false
 	for h in hills:
-		if p.distance_to(Vector2(h[0], h[1])) < h[2] * 0.75 + margin:
+		if p.distance_to(Vector2(h[0], h[1])) < h[2] * 0.55 + margin:
 			return false
 	return true
 

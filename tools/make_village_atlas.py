@@ -635,13 +635,32 @@ def concrete():
     base = (226, 224, 218)
     im = canvas(base)
     d = ImageDraw.Draw(im)
+    lr = random.Random(433)   # своя случайность: остальные ячейки атласа не меняются
+    # мягкие пятна заливки (крупные, едва заметные — без «пузырей»)
+    blot = Image.new("L", (S, S), 0)
+    bd = ImageDraw.Draw(blot)
     for _ in range(40):
         x, y = rnd.uniform(0, S), rnd.uniform(0, S)
         r = rnd.uniform(20, 60)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=shade(base, rnd.uniform(0.95, 1.03)))
-    for _ in range(5):   # подтёки
+        k = rnd.uniform(0.95, 1.03)
+        bd.ellipse([x - r * 1.6, y - r, x + r * 1.6, y + r], fill=int(lr.uniform(10, 40)))
+    blot = blot.filter(ImageFilter.GaussianBlur(S * 0.04))
+    im = Image.composite(Image.new("RGB", (S, S), shade(base, 0.94)), im, blot)
+    d = ImageDraw.Draw(im)
+    # поры и мелкие раковины
+    for _ in range(int(S * S / 900)):
+        x, y = lr.uniform(0, S), lr.uniform(0, S)
+        r = lr.uniform(0.8, 2.2) * S / 512
+        d.ellipse([x - r, y - r, x + r, y + r], fill=shade(base, lr.uniform(0.78, 0.9)))
+    # подтёки: от верхнего шва вниз, к концу бледнеют
+    for _ in range(5):
         x = rnd.uniform(0, S)
-        d.rectangle([x, 0, x + rnd.uniform(6, 14), rnd.uniform(40, 120)], fill=shade(base, 0.93))
+        w = rnd.uniform(6, 14)
+        L = rnd.uniform(40, 120)
+        for t in range(int(L)):
+            k = 0.93 + 0.07 * (t / L)
+            ww = w * (1.0 - 0.6 * t / L)
+            d.line([x + (w - ww) / 2, t, x + (w + ww) / 2, t], fill=shade(base, k))
     d.line([0, 0, S, 0], fill=shade(base, 0.72), width=lw(3))
     d.line([0, 0, 0, S], fill=shade(base, 0.72), width=lw(3))
     d.line([S / 2, 0, S / 2, S], fill=shade(base, 0.82), width=lw(2))

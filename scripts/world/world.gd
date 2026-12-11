@@ -78,10 +78,7 @@ func _ready() -> void:
 	add_child(life)
 	life.setup(city)
 	# леса и рощи вокруг города
-	var hills := []
-	for h in city.get_node("Hills").get_children():
-		var hn := h as Node3D
-		hills.append([hn.global_position.x, hn.global_position.z, hn.scale.x])
+	var hills := Hills.setup(city.get_node("Hills"), self)   # плавные холмы с коллизией
 	var shore := 336.0
 	var g := city.find_children("*", "CityGround", true, false)
 	if not g.is_empty():
