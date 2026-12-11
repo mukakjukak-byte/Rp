@@ -56,7 +56,7 @@ void fragment() {
 	float wear = gfx_lite ? 0.5 : smoothstep(0.35, 0.75, vnoise(wpos.xz * 0.045 + 3.1));
 	col = mix(col, col * vec3(1.07, 1.06, 1.03) + 0.012, wear * asph * macro);
 	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
-	EMISSION = vec3(0.42, 0.52, 0.68) * fres * 0.22 * asph;
+	EMISSION = vec3(0.42, 0.52, 0.68) * fres * 0.08 * asph;
 	col *= mix(1.0, ground_ao_at(wpos.xz), 0.5);   // контактная тень у домов
 	if (hill) {
 		col *= mix(0.85, 1.12, smoothstep(0.0, 1.0, wy_local));

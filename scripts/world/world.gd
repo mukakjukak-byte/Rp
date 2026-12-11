@@ -203,14 +203,15 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.64
+	env.ambient_light_energy = 0.6
 	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_color = Color(0.66, 0.76, 1.0)   # тени прохладно-голубые: на контрасте с тёплым солнцем
+	env.ambient_light_color = Color(0.7, 0.78, 0.98)   # тени прохладно-голубые: на контрасте с тёплым солнцем
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
-	# мягкое «плечо» тонмаппинга: белые стены и тротуары не выгорают в чистый белый
+	# мягкое «плечо» тонмаппинга: белые стены и тротуары не выгорают в чистый белый.
+	# Экспозиция и насыщенность ниже, чем было (1.15 / 1.2): на планшете картинка «слепила».
 	env.tonemap_mode = Environment.TONE_MAPPER_REINHARDT
-	env.tonemap_exposure = 1.15
-	env.tonemap_white = 2.6
+	env.tonemap_exposure = 0.97
+	env.tonemap_white = 3.2
 	env.glow_enabled = true
 	env.glow_intensity = 0.1
 	env.glow_strength = 1.0
@@ -218,8 +219,8 @@ func _environment() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.2
-	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 1.07
+	env.adjustment_contrast = 1.04
 	env.adjustment_brightness = 1.0
 	# воздушная перспектива — дальние дома голубеют
 	env.fog_enabled = true
@@ -238,8 +239,8 @@ func _environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-46, -140, 0)
-	sun.light_energy = 1.12
-	sun.light_color = Color(1.0, 0.925, 0.79)   # тёплое солнце, но не оранжевое
+	sun.light_energy = 1.04
+	sun.light_color = Color(1.0, 0.91, 0.77)   # тёплое солнце, но не оранжевое
 	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04

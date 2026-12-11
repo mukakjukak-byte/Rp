@@ -13,6 +13,9 @@ const BALL := Vector2(-0.052, 0.135)   # (dy, dz) подушечки (место
 
 var A: CharAnims
 var _leg_len := 0.85
+var _l1 := 0.43     # бедро
+var _l2 := 0.42     # голень
+const ROLL_MAX := 16.0   # отвод бедра вбок от исходного, °: без предела решатель находил «колено в сторону»
 
 func _init(anims: CharAnims) -> void:
 	A = anims
@@ -21,7 +24,9 @@ func _init(anims: CharAnims) -> void:
 	var th := (t * sk.get_bone_global_rest(A.bone_idx["l_thigh"])).origin
 	var ca := (t * sk.get_bone_global_rest(A.bone_idx["l_calf"])).origin
 	var fo := (t * sk.get_bone_global_rest(A.bone_idx["l_foot"])).origin
-	_leg_len = th.distance_to(ca) + ca.distance_to(fo)
+	_l1 = th.distance_to(ca)
+	_l2 = ca.distance_to(fo)
+	_leg_len = _l1 + _l2
 
 func leg_length() -> float:
 	return _leg_len
@@ -84,7 +89,12 @@ func solve_leg(pose: Dictionary, side: String, target: Vector3, toe_dir: Vector3
 	var d := target - root
 	if d.length() > _leg_len * 0.995:
 		target = root + d.normalized() * _leg_len * 0.995
-	var x := [th.x, th.z, maxf(cf.x, 2.0)]
+	# начальный сгиб колена — из длины ноги до цели (закон косинусов): решатель стартует рядом
+	# с правильным решением и не уходит в «колено вбок»
+	var dd := clampf(root.distance_to(target), absf(_l1 - _l2) + 0.01, _l1 + _l2)
+	var knee0 := 180.0 - rad_to_deg(acos(clampf((_l1 * _l1 + _l2 * _l2 - dd * dd) / (2.0 * _l1 * _l2), -1.0, 1.0)))
+	var x := [th.x, th.z, maxf(knee0, 2.0)]
+	var roll0: float = th.z
 	var eval := func(v: Array) -> Vector3:
 		qs[thigh_i] = A._local_q(thigh_i, Vector3(v[0], th.y, v[1]))
 		qs[calf_i] = A._local_q(calf_i, Vector3(v[2], cf.y, cf.z))
@@ -112,6 +122,7 @@ func solve_leg(pose: Dictionary, side: String, target: Vector3, toe_dir: Vector3
 		for j in 3:
 			x[j] += clampf(dx[j], -25.0, 25.0)
 		x[2] = clampf(x[2], 0.5, 150.0)    # колено не гнётся назад
+		x[1] = clampf(x[1], roll0 - ROLL_MAX, roll0 + ROLL_MAX)
 	pose[kt] = Vector3(x[0], th.y, x[1])
 	pose[kc] = Vector3(x[2], cf.y, cf.z)
 	qs[thigh_i] = A._local_q(thigh_i, pose[kt])
