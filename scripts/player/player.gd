@@ -4,8 +4,13 @@ extends CharacterBody3D
 
 const WALK_SPEED := 2.3
 const RUN_SPEED := 6.2
-const ACCEL := 14.0
-const AIR_ACCEL := 4.0
+const ACCEL := 26.0          # разгон, м/с²
+const DECEL := 34.0          # остановка, м/с²
+const TURN_RATE := 11.0      # как быстро направление бега догоняет джойстик (скорость при этом не теряется)
+const AIR_ACCEL := 6.0
+const STEP_H := 0.42         # ступенька / бордюр, на которые шагаем сами
+const COYOTE := 0.12         # ещё можно прыгнуть, только что сойдя с края
+const JUMP_BUFFER := 0.15    # прыжок, нажатый чуть раньше приземления, не теряется
 const JUMP_VELOCITY := 5.6
 const GRAVITY := 18.0
 const TURN_SPEED := 12.0
@@ -40,6 +45,11 @@ var car: Car = null               # машина, в которой сидим
 var _near: Car = null
 var _near_t := 0.0
 var _layers := Vector2i(1, 1)
+var _coyote := 0.0
+var _jump_buf := 0.0
+var _jumped := false
+var _step_vis := 0.0              # сглаживание ступеньки: модель догоняет капсулу плавно
+var _exit_pending := false        # просили выйти на ходу — сначала тормозим
 const ENTER_DIST := 3.2
 
 func _ready() -> void:
@@ -92,12 +102,27 @@ func _physics_process(delta: float) -> void:
 		var right := Vector3(cos(yaw), 0, -sin(yaw))
 		dir = (fwd * input.y + right * input.x).normalized()
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	var accel := ACCEL if is_on_floor() else AIR_ACCEL
-	hv = hv.move_toward(dir * target_speed, accel * target_speed * delta + accel * delta)
+	var on_floor := is_on_floor()
+	# в гору — медленнее (на крутом — заметно), с горы — как обычно
+	if on_floor and dir != Vector3.ZERO:
+		var fn := get_floor_normal()
+		var up_k := clampf(-fn.dot(dir) / 0.7, 0.0, 1.0)     # 0 — ровно, 1 — ~45° в гору
+		target_speed *= 1.0 - 0.35 * up_k
+	hv = _steer_velocity(hv, dir, target_speed, delta, on_floor)
 	velocity.x = hv.x
 	velocity.z = hv.z
 
-	if is_on_floor():
+	# прыжок: «койот» (можно сразу после края) и буфер (нажали чуть раньше касания)
+	if Input.is_action_just_pressed("jump") or GameInput.jump_requested:
+		_jump_buf = JUMP_BUFFER
+	GameInput.jump_requested = false
+	_jump_buf -= delta
+	if on_floor:
+		_coyote = COYOTE
+		_jumped = false
+	else:
+		_coyote -= delta
+	if on_floor:
 		if _air_time > 0.3:
 			# мягкое или жёсткое приземление — по скорости падения
 			if _fall_speed > 10.5:
@@ -108,12 +133,15 @@ func _physics_process(delta: float) -> void:
 				_land_timer = 0.22
 			model.land(_fall_speed)
 		_air_time = 0.0
-		if Input.is_action_just_pressed("jump") or GameInput.jump_requested:
-			velocity.y = JUMP_VELOCITY
 	else:
 		_air_time += delta
 		velocity.y -= GRAVITY * delta
-	GameInput.jump_requested = false
+	if _jump_buf > 0.0 and _coyote > 0.0 and not _jumped and _land_timer < 0.3:
+		velocity.y = JUMP_VELOCITY
+		_jump_buf = 0.0
+		_coyote = 0.0
+		_jumped = true
+		_air_time = 0.01
 	if Input.is_action_just_pressed("wave") or GameInput.wave_requested:
 		_wave_timer = 2.4
 	GameInput.wave_requested = false
@@ -124,8 +152,14 @@ func _physics_process(delta: float) -> void:
 	var pre_velocity := velocity
 	if not is_on_floor():
 		_fall_speed = maxf(0.0, -velocity.y)
+	var pre_pos := global_position
 	move_and_slide()
 	_push_bodies(pre_velocity)
+	# упёрлись в ступеньку/бордюр — шагаем наверх
+	if (on_floor or _coyote > 0.0) and velocity.y <= 0.5:
+		_try_step(Vector3(pre_velocity.x, 0, pre_velocity.z), pre_pos, delta)
+	_step_vis = move_toward(_step_vis, 0.0, delta * 3.2)
+	model.position.y = _step_vis
 
 	# поворот модели по направлению движения
 	if hv.length() > 0.3:
@@ -148,6 +182,64 @@ func _physics_process(delta: float) -> void:
 	_update_anim(delta, spd)
 	_update_look(delta)
 	_update_blob()
+
+## Скорость по земле: разгон/торможение и плавный поворот — бегущий человек вписывается в поворот,
+## не теряя скорость, а разворот назад — через короткое торможение (раньше скорость менялась мгновенно).
+func _steer_velocity(hv: Vector3, dir: Vector3, target_speed: float, delta: float, on_floor: bool) -> Vector3:
+	var cur := hv.length()
+	if not on_floor:
+		return hv.move_toward(dir * maxf(target_speed, cur * 0.95) if dir != Vector3.ZERO else hv, AIR_ACCEL * delta)
+	if dir == Vector3.ZERO or target_speed < 0.01:
+		return hv.move_toward(Vector3.ZERO, DECEL * delta)
+	if cur < 0.6:
+		return hv.move_toward(dir * target_speed, ACCEL * delta)
+	var hd := hv / cur
+	if hd.dot(dir) < -0.35:
+		# разворот почти назад: сначала тормозим
+		return hv.move_toward(dir * target_speed, DECEL * 1.3 * delta)
+	var nd := hd.slerp(dir, minf(1.0, TURN_RATE * delta))
+	var sp := move_toward(cur, target_speed, (ACCEL if target_speed > cur else DECEL) * delta)
+	return nd * sp
+
+## Шаг на ступеньку: поднимаем капсулу на высоту ступени, двигаем вперёд и опускаем на верх.
+## Только на неподвижное (дома, бордюры, лестницы) и только если наверху можно стоять.
+func _try_step(hv: Vector3, pre_pos: Vector3, delta: float) -> void:
+	if hv.length() < 0.4 or get_slide_collision_count() == 0:
+		return
+	var blocked := false
+	for i in get_slide_collision_count():
+		var c := get_slide_collision(i)
+		if c.get_normal().y < 0.75 and c.get_collider() is StaticBody3D and c.get_normal().dot(hv) < 0.0:
+			blocked = true
+	if not blocked:
+		return
+	var moved := (global_position - pre_pos)
+	moved.y = 0.0
+	var want := hv * delta
+	if moved.length() > want.length() * 0.7:
+		return                                    # почти не мешало — это не ступенька
+	var fwd := hv.normalized() * maxf(want.length(), 0.15)
+	var xf := global_transform
+	var col := KinematicCollision3D.new()
+	var up := Vector3(0, STEP_H, 0)
+	if test_move(xf, up, col):
+		return                                    # над головой потолок
+	xf.origin += up
+	if test_move(xf, fwd, col):
+		return                                    # и на высоте ступени стена — это стена
+	xf.origin += fwd
+	if not test_move(xf, Vector3(0, -STEP_H - 0.05, 0), col):
+		return                                    # наверху пусто (край) — не шагаем
+	if col.get_normal().y < cos(floor_max_angle) or not (col.get_collider() is StaticBody3D):
+		return
+	xf.origin += col.get_travel()
+	var dy := xf.origin.y - global_position.y
+	if dy < 0.04 or dy > STEP_H + 0.01:
+		return
+	global_position = xf.origin
+	_step_vis -= dy                                # модель поднимется за капсулой плавно
+	_step_vis = maxf(_step_vis, -STEP_H)
+	velocity.y = 0.0
 
 ## Пятно тени ложится на землю под игроком; чем выше прыжок — тем оно меньше и бледнее.
 func _update_blob() -> void:
@@ -340,6 +432,7 @@ func _find_car(delta: float) -> void:
 
 func enter_car(c: Car) -> void:
 	car = c
+	_exit_pending = false
 	_near = null
 	GameInput.near_car = false
 	GameInput.in_car = true
@@ -400,6 +493,13 @@ func _drive(_delta: float) -> void:
 		thr = 1.0
 	if GameInput.brake_pedal:
 		thr = -1.0
+	if _exit_pending:
+		# попросили выйти на ходу: машина сама тормозит, выходим, когда почти встала
+		thr = -1.0 if car.linear_velocity.dot(car.global_transform.basis.z) > 0.0 else 1.0
+		if car.speed_kmh < 7.0:
+			_exit_pending = false
+			exit_car()
+			return
 	car.throttle = thr
 	car.steer_in = -input.x
 	car.handbrake = Input.is_action_pressed("jump") or GameInput.handbrake
@@ -410,4 +510,7 @@ func _drive(_delta: float) -> void:
 	global_position = car.global_position          # игрок «едет» в машине (для мира и сети)
 	if Input.is_action_just_pressed("interact") or GameInput.interact_requested:
 		GameInput.interact_requested = false
-		exit_car()
+		if car.speed_kmh > 12.0:
+			_exit_pending = not _exit_pending     # повторное нажатие — передумали
+		else:
+			exit_car()

@@ -6,6 +6,10 @@ render_mode cull_back;
 #include "res://assets/shaders/toon_light.gdshaderinc"
 instance uniform float belt_y = 99.0;
 instance uniform float roof_y = 100.0;
+// стоп-сигналы и задний ход (car.gd): задние красные фонари горят при торможении, белые — назад
+instance uniform float rear_z = -99.0;
+instance uniform float brake_on = 0.0;
+instance uniform float reverse_on = 0.0;
 varying vec3 wnrm;
 varying vec3 lpos;
 void vertex() {
@@ -40,6 +44,11 @@ void fragment() {
 		}
 	} else if (mx > 0.97 && sat < 0.05) {
 		EMISSION = vec3(0.35, 0.33, 0.28);   // фары чуть светятся
+		if (lpos.z < rear_z + 0.45) EMISSION += vec3(1.6, 1.55, 1.45) * reverse_on;
+	}
+	// задний красный фонарь: яркий красный у самой кормы
+	if (lpos.z < rear_z + 0.45 && col.r > 0.45 && col.g < col.r * 0.45 && col.b < col.r * 0.45 && lpos.y > 0.35) {
+		EMISSION += vec3(2.4, 0.18, 0.12) * brake_on + vec3(0.35, 0.02, 0.02);
 	}
 	ALBEDO = col;
 	ROUGHNESS = rough;

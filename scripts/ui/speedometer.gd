@@ -1,11 +1,11 @@
 class_name Speedometer
 extends Control
 ## Мультяшный спидометр (в стиле игры: толстая чёрная обводка, яркие цвета).
-## Шкала 0-160 км/ч, стрелка с пружинкой, дуга оборотов (зелёная -> жёлтая -> красная),
+## Шкала 0-220 км/ч, стрелка с пружинкой, дуга оборотов (зелёная -> жёлтая -> красная),
 ## крупная цифра скорости и передача. Появляется, когда садимся в машину.
 
 const R := 88.0
-const MAX_KMH := 160.0
+const MAX_KMH := 220.0
 const A0 := deg_to_rad(140.0)      # начало шкалы (слева внизу)
 const SWEEP := deg_to_rad(260.0)
 const INK := Color(0.05, 0.05, 0.07)
@@ -62,13 +62,15 @@ func _draw() -> void:
 		if t0 > 0.8: col = Color(1.0, 0.3, 0.25)
 		draw_arc(c, R - 14, _ang(t0), _ang(t1), 6, col, 9.0, true)
 	# красная зона скорости
-	draw_arc(c, R - 3, _ang(130.0 / MAX_KMH), _ang(1.0), 24, Color(0.95, 0.25, 0.22), 6.0, true)
+	# красная зона — от максимальной скорости этой машины
+	var red_from := (car.vmax * 3.6 * 0.92 if car else 180.0) / MAX_KMH
+	draw_arc(c, R - 3, _ang(minf(red_from, 0.98)), _ang(1.0), 24, Color(0.95, 0.25, 0.22), 6.0, true)
 	# риски и цифры
-	for k in range(0, 161, 10):
+	for k in range(0, 221, 10):
 		var t := k / MAX_KMH
 		var a := _ang(t)
 		var dir := Vector2(cos(a), sin(a))
-		var major := k % 20 == 0
+		var major := k % 40 == 0
 		draw_line(c + dir * (R - (24.0 if major else 30.0)) , c + dir * (R - 34.0 if not major else R - 40.0), Color(1, 1, 1, 0.9 if major else 0.5), 3.0 if major else 2.0, true)
 		if major:
 			var txt := str(k)
