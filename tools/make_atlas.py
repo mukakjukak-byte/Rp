@@ -15,7 +15,7 @@ import numpy as np
 _rng = np.random.default_rng(7)
 
 # Палитра земли — в одной гамме с городом (мультяшные, чуть приглушённые цвета)
-ASPH = (74, 80, 102)
+ASPH = (76, 81, 96)      # асфальт: нейтрально-графитовый, чуть холодный
 WALK = (196, 190, 182)
 WALK_JOINT = (160, 154, 148)
 CURB = (226, 222, 214)
@@ -159,29 +159,67 @@ def drain(d, x, y, horiz):
             yy = y - h // 2 + h * i // n
             d.line([(x - w // 2 + K, yy), (x + w // 2 - K, yy)], fill=(36, 38, 48, 255), width=K * 2)
 
+def asphalt():
+    """Асфальт: мелкое зерно щебня в два тона + очень мягкие крупные пятна (без полос и «квадратов»)."""
+    img = base(ASPH, 2)
+    a = np.asarray(img).astype(np.int16)
+    r = _rng.random(a.shape[:2])
+    a[r < 0.018] += 11                       # светлые камешки
+    a[(r >= 0.018) & (r < 0.030)] -= 9       # тёмные
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+    blotches(img, 8, 40, 90, [(0, 0, 0, 14), (255, 255, 255, 9)], 30)
+    return img
+
+def patch(img, d):
+    """Заплатка: свежий асфальт темнее, по краю — шов битума и светлая кромка (мультяшно, как нарисовано)."""
+    w, h = random.randint(m(1.2), m(2.6)), random.randint(m(0.9), m(1.8))
+    x, y = random.randint(m(2.6), T - m(2.6) - w), random.randint(m(2.6), T - m(2.6) - h)
+    r = m(0.25)
+    d.rounded_rectangle([x - K * 2, y - K * 2, x + w + K * 2, y + h + K * 2], r + K * 2, fill=(40, 42, 54, 150))
+    fresh = asphalt().crop((x, y, x + w, y + h))
+    fresh = Image.blend(fresh, Image.new("RGB", fresh.size, (58, 62, 77)), 0.45)
+    mk = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mk).rounded_rectangle([0, 0, w - 1, h - 1], r, fill=255)
+    img.paste(fresh, (x, y), mk)
+    d.rounded_rectangle([x, y, x + w, y + h], r, outline=(92, 98, 116, 110), width=K)
+
+def crack(d):
+    """Трещина, залитая битумом: тёмная блестящая линия с тонким светлым бликом."""
+    x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(5))
+    pts = [(x, y)]
+    for _ in range(random.randint(3, 5)):
+        x += random.randint(-12, 12) * K; y += random.randint(8, 18) * K
+        pts.append((x, y))
+    d.line(pts, fill=(34, 36, 46, 235), width=3 * K, joint="curve")
+    d.line([(px + K, py - K) for px, py in pts], fill=(120, 126, 146, 90), width=K)
+
+def worn_paint(img, box, color):
+    """Разметка: чистая краска, местами мягко стёрта (крупные плавные пятна, без пиксельного шума)."""
+    x0, y0, x1, y1 = [int(v) for v in box]
+    if x1 <= x0 or y1 <= y0:
+        return
+    w, h = x1 - x0, y1 - y0
+    layer = Image.new("RGBA", (w, h), color + (255,))
+    sw, sh = max(2, w // (12 * K)), max(2, h // (12 * K))
+    lo = Image.fromarray((_rng.random((sh, sw)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)
+    a = np.asarray(lo).astype(np.float32) / 255.0
+    al = np.clip(255 - np.clip((a - 0.62) / 0.25, 0, 1) * 130, 0, 255).astype(np.uint8)
+    layer.putalpha(Image.fromarray(al))
+    img.paste(layer, (x0, y0), layer)
+
 def road_tile(mask, cross=0):
     # mask: N=1 (верх, -Z), E=2, S=4, W=8. cross: стороны с зеброй
-    img = aggregate(base(ASPH, 3))
-    blotches(img, 10, 20, 60, [(0, 0, 0, 26), (255, 255, 255, 14)], 14)
+    img = asphalt()
     d = ImageDraw.Draw(img, "RGBA")
-    wheel_wear(d, mask)
-    # масляные капли посреди полос
-    for _ in range(3):
-        x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(3))
-        r = random.randint(5, 11) * K
-        d.ellipse([x - r, y - r * 0.7, x + r, y + r * 0.7], fill=(28, 30, 42, 40))
-        d.ellipse([x - r * 0.5, y - r * 0.35, x + r * 0.5, y + r * 0.35], fill=(28, 30, 42, 40))
-    # пара мультяшных трещин и заплатка
+    # масляные пятна посреди полос — мягкие, едва заметные
     for _ in range(2):
-        x, y = random.randint(m(3), T - m(3)), random.randint(m(3), T - m(3))
-        pts = [(x, y)]
-        for _ in range(4):
-            x += random.randint(-14, 14) * K; y += random.randint(6, 16) * K
-            pts.append((x, y))
-        d.line(pts, fill=(52, 56, 74, 200), width=2 * K)
-    if random.random() < 0.5:
-        x, y = random.randint(m(3), T - m(5)), random.randint(m(3), T - m(5))
-        d.rectangle([x, y, x + m(1.6), y + m(1.0)], fill=(64, 70, 90, 255))
+        x, y = random.randint(m(3.5), T - m(3.5)), random.randint(m(3.5), T - m(3.5))
+        rr = random.randint(6, 12) * K
+        d.ellipse([x - rr, y - rr * 0.6, x + rr, y + rr * 0.6], fill=(24, 26, 36, 30))
+    for _ in range(random.randint(1, 2)):
+        crack(d)
+    if random.random() < 0.45:
+        patch(img, d)
     W = m(2.0)
     c = m(0.25)
     N, E, S, Wd = mask & 1, mask & 2, mask & 4, mask & 8
@@ -193,17 +231,30 @@ def road_tile(mask, cross=0):
     # угловые квадраты (углы кварталов)
     for (x0, y0) in [(0, 0), (T - W, 0), (0, T - W), (T - W, T - W)]:
         sidewalk_strip(d, (x0, y0, x0 + W, y0 + W))
-    # бордюр + тень на асфальте
+    # бордюр: светлый верх с бликом, тёмная боковая грань к дороге, мягкая тень на асфальте
+    gut = m(0.38)   # бетонный лоток вдоль бордюра
     def curb_h(y, down):
         d.rectangle([0, y - c // 2, T, y + c // 2], fill=CURB)
-        d.line([(0, y + c // 2), (T, y + c // 2)], fill=(120, 118, 124), width=2 * K)
-        sy = y + c // 2 if down else y - c // 2 - m(0.4)
-        d.rectangle([0, sy, T, sy + m(0.4)], fill=(0, 0, 0, 40))
+        d.line([(0, y - c // 2 + K), (T, y - c // 2 + K)], fill=(246, 244, 238), width=K)
+        f = y + c // 2 if down else y - c // 2 - m(0.09)
+        d.rectangle([0, f, T, f + m(0.09)], fill=(132, 132, 142))
+        g = f + m(0.09) if down else f - gut
+        d.rectangle([0, g, T, g + gut], fill=(150, 152, 162))
+        for jx in range(0, T, m(1.0)):
+            d.line([(jx, g), (jx, g + gut)], fill=(124, 126, 138), width=K)
+        sy = g + gut if down else g - m(0.35)
+        d.rectangle([0, sy, T, sy + m(0.35)], fill=(0, 0, 0, 26))
     def curb_v(x, right):
         d.rectangle([x - c // 2, 0, x + c // 2, T], fill=CURB)
-        d.line([(x + c // 2, 0), (x + c // 2, T)], fill=(120, 118, 124), width=2 * K)
-        sx = x + c // 2 if right else x - c // 2 - m(0.4)
-        d.rectangle([sx, 0, sx + m(0.4), T], fill=(0, 0, 0, 40))
+        d.line([(x - c // 2 + K, 0), (x - c // 2 + K, T)], fill=(246, 244, 238), width=K)
+        f = x + c // 2 if right else x - c // 2 - m(0.09)
+        d.rectangle([f, 0, f + m(0.09), T], fill=(132, 132, 142))
+        g = f + m(0.09) if right else f - gut
+        d.rectangle([g, 0, g + gut, T], fill=(150, 152, 162))
+        for jy in range(0, T, m(1.0)):
+            d.line([(g, jy), (g + gut, jy)], fill=(124, 126, 138), width=K)
+        sx = g + gut if right else g - m(0.35)
+        d.rectangle([sx, 0, sx + m(0.35), T], fill=(0, 0, 0, 26))
     if not N: curb_h(W, True)
     if not S: curb_h(T - W, False)
     if not Wd: curb_v(W, True)
@@ -215,12 +266,7 @@ def road_tile(mask, cross=0):
     if N and E: d.rectangle([T - W, W - c // 2, T, W + c // 2], fill=CURB); d.rectangle([T - W - c // 2, 0, T - W + c // 2, W], fill=CURB)
     if S and Wd: d.rectangle([0, T - W - c // 2, W, T - W + c // 2], fill=CURB); d.rectangle([W - c // 2, T - W, W + c // 2, T], fill=CURB)
     if S and E: d.rectangle([T - W, T - W - c // 2, T, T - W + c // 2], fill=CURB); d.rectangle([T - W - c // 2, T - W, T - W + c // 2, T], fill=CURB)
-    # водосток вдоль бордюра (тёмная полоса) и ливнёвки
-    gut = m(0.35)
-    if not N: d.rectangle([0, W + c // 2, T, W + c // 2 + gut], fill=(40, 44, 58, 30))
-    if not S: d.rectangle([0, T - W - c // 2 - gut, T, T - W - c // 2], fill=(40, 44, 58, 30))
-    if not Wd: d.rectangle([W + c // 2, 0, W + c // 2 + gut, T], fill=(40, 44, 58, 30))
-    if not E: d.rectangle([T - W - c // 2 - gut, 0, T - W - c // 2, T], fill=(40, 44, 58, 30))
+    # ливнёвки в лотке у бордюра
     if not cross:
         if not N: drain(d, m(random.choice([3.5, 8.5])), W + c // 2 + m(0.25), True)
         if not S: drain(d, m(random.choice([3.5, 8.5])), T - W - c // 2 - m(0.25), True)
@@ -234,22 +280,22 @@ def road_tile(mask, cross=0):
         for y0 in (m(1.5), m(7.5)):
             if cross & 1 and y0 < m(4.5): continue
             if cross & 4 and y0 > m(6): continue
-            d.rectangle([T // 2 - lw // 2, y0, T // 2 + lw // 2, y0 + m(3)], fill=PAINT)
+            worn_paint(img, [T // 2 - lw // 2, y0, T // 2 + lw // 2, y0 + m(3)], PAINT)
     if mask == 10:  # запад-восток
         for x0 in (m(1.5), m(7.5)):
             if cross & 8 and x0 < m(4.5): continue
             if cross & 2 and x0 > m(6): continue
-            d.rectangle([x0, T // 2 - lw // 2, x0 + m(3), T // 2 + lw // 2], fill=PAINT)
+            worn_paint(img, [x0, T // 2 - lw // 2, x0 + m(3), T // 2 + lw // 2], PAINT)
     # зебры
     def zebra_h(y0):
         x = W + m(0.4)
         while x + m(0.5) <= T - W - m(0.2):
-            d.rectangle([x, y0, x + m(0.5), y0 + m(2.6)], fill=PAINT)
+            worn_paint(img, [x, y0, x + m(0.5), y0 + m(2.6)], PAINT)
             x += m(1.0)
     def zebra_v(x0):
         y = W + m(0.4)
         while y + m(0.5) <= T - W - m(0.2):
-            d.rectangle([x0, y, x0 + m(2.6), y + m(0.5)], fill=PAINT)
+            worn_paint(img, [x0, y, x0 + m(2.6), y + m(0.5)], PAINT)
             y += m(1.0)
     if cross & 1: zebra_h(m(0.6))
     if cross & 4: zebra_h(T - m(3.2))
@@ -381,13 +427,11 @@ def dirt_tile():
     return img
 
 def parking_tile():
-    img = aggregate(base(ASPH, 3))
-    blotches(img, 8, 20, 60, [(0, 0, 0, 22), (255, 255, 255, 12)], 14)
-    d = ImageDraw.Draw(img)
+    img = asphalt()
     for i in range(5):
         x = m(0.2 + i * 2.8)
-        d.rectangle([x, 0, x + m(0.15), m(5)], fill=PAINT)
-        d.rectangle([x, T - m(5), x + m(0.15), T], fill=PAINT)
+        worn_paint(img, [x, 0, x + m(0.15), m(5)], PAINT)
+        worn_paint(img, [x, T - m(5), x + m(0.15), T], PAINT)
     return img
 
 def seabed_tile():

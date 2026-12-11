@@ -49,6 +49,15 @@ void fragment() {
 	col = mix(col, grass_var, green * macro);
 	// остальное: лёгкая неравномерность
 	col *= mix(1.0, 0.95 + 0.1 * n, (1.0 - green) * macro);
+	// асфальт (тёмный и почти серый): крупные пятна старого/свежего покрытия по миру — улицы не «под копирку»,
+	// и отражение неба под острым углом — дорога вдали светлеет и голубеет, у улицы появляется глубина
+	float mx = max(col.r, max(col.g, col.b));
+	float asph = (1.0 - green) * (1.0 - smoothstep(0.30, 0.40, mx)) * (1.0 - smoothstep(0.05, 0.10, mx - min(col.r, min(col.g, col.b))));
+	float wear = gfx_lite ? 0.5 : smoothstep(0.35, 0.75, vnoise(wpos.xz * 0.045 + 3.1));
+	col = mix(col, col * vec3(1.07, 1.06, 1.03) + 0.012, wear * asph * macro);
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	EMISSION = vec3(0.42, 0.52, 0.68) * fres * 0.22 * asph;
+	col *= mix(1.0, ground_ao_at(wpos.xz), 0.5);   // контактная тень у домов
 	if (hill) {
 		col *= mix(0.85, 1.12, smoothstep(0.0, 1.0, wy_local));
 	}

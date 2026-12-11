@@ -70,9 +70,14 @@ void fragment() {
 	if (facade) {
 		col *= mix(0.8, 1.0, smoothstep(0.0, 1.8, wpos.y));        // грязь/тень у земли
 		col *= 1.0 + 0.07 * smoothstep(3.0, 30.0, wpos.y);           // верх светлее
-		float n = facade_noise(vec2(wpos.x + wpos.z, wpos.y) * 1.7) * 0.6 + facade_noise(vec2(wpos.x - wpos.z, wpos.y) * 7.0) * 0.4;
-		col *= 0.975 + 0.05 * n;                                        // штукатурка
+		if (!gfx_lite) {
+			float n = facade_noise(vec2(wpos.x + wpos.z, wpos.y) * 1.7) * 0.6 + facade_noise(vec2(wpos.x - wpos.z, wpos.y) * 7.0) * 0.4;
+			col *= 0.975 + 0.05 * n;                                    // штукатурка
+		}
 		col = cartoon_facade(col, wpos, wnrm);
+	}
+	if (!facade && !wind && wnrm.y > 0.6 && wpos.y < 0.8) {
+		col *= mix(1.0, ground_ao_at(wpos.xz), 0.5 * smoothstep(0.8, 0.35, wpos.y));   // тротуар у стены дома
 	}
 	ALBEDO = col;
 	ROUGHNESS = 1.0;

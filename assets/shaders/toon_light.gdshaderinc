@@ -5,7 +5,14 @@ uniform float toon_rim = 0.22;    // сила светлой кромки
 // тени облаков плывут по городу (общие для всех материалов; 0 — выключены)
 global uniform sampler2D cloud_shadow_tex : filter_linear, repeat_enable;
 global uniform float cloud_shadows;
-varying float cloud_k;   // 1 — солнце, меньше — под облаком; пишется в fragment() через cloud_at()
+varying float cloud_k;
+// мягкие контактные тени у стен домов (tools/city_layout.py -> ground_ao.png): 0.5 м/пиксель, от (-16, -16), 512 м
+// слабый телефон (world.gd, _apply_quality): декоративные мелочи шейдеров выключены
+global uniform bool gfx_lite;
+global uniform sampler2D ground_ao : filter_linear, repeat_disable;
+float ground_ao_at(vec2 xz) {
+	return texture(ground_ao, (xz + 16.0) / 512.0).r;
+}   // 1 — солнце, меньше — под облаком; пишется в fragment() через cloud_at()
 
 float cloud_at(vec3 view_pos, mat4 inv_view, float time) {
 	if (cloud_shadows <= 0.0) return 1.0;

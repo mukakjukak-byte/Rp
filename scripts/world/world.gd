@@ -19,6 +19,7 @@ var _q_warmup := 4.0
 var _q_good := 0          # подряд замеров с запасом FPS (для шага вверх)
 var _q_cap := 99          # выше этой ступени не поднимаемся (после неудачного шага вверх)
 var _outline_mat: ShaderMaterial
+var _env: Environment
 var _vis_ranged: Array[GeometryInstance3D] = []   # мелочь с дальностью видимости (масштабируется по классу)
 
 func _ready() -> void:
@@ -202,9 +203,9 @@ func _environment() -> void:
 	env.sky = sky
 	# рассеянный свет от неба + яркое солнце, кривая ACES, лёгкое свечение
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_energy = 0.68
+	env.ambient_light_energy = 0.64
 	env.ambient_light_sky_contribution = 1.0
-	env.ambient_light_color = Color(0.70, 0.78, 1.0)   # тени голубоватые, но не чёрно-синие
+	env.ambient_light_color = Color(0.66, 0.76, 1.0)   # тени прохладно-голубые: на контрасте с тёплым солнцем
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED   # отражения неба на телефоне слишком дорогие
 	# мягкое «плечо» тонмаппинга: белые стены и тротуары не выгорают в чистый белый
 	env.tonemap_mode = Environment.TONE_MAPPER_REINHARDT
@@ -229,6 +230,7 @@ func _environment() -> void:
 	env.fog_depth_end = 1150.0
 	env.fog_depth_curve = 1.3
 	env.fog_sky_affect = 0.0
+	_env = env
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -236,8 +238,8 @@ func _environment() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-46, -140, 0)
-	sun.light_energy = 1.05
-	sun.light_color = Color(1.0, 0.94, 0.83)   # свежее утреннее солнце, без оранжевого
+	sun.light_energy = 1.12
+	sun.light_color = Color(1.0, 0.925, 0.79)   # тёплое солнце, но не оранжевое
 	sun.light_angular_distance = 0.6
 	sun.shadow_enabled = true
 	sun.shadow_bias = 0.04
@@ -421,6 +423,11 @@ func _apply_quality() -> void:
 				_sun.directional_shadow_split_1 = 0.22
 	if _outline_mat:
 		_outline_mat.set_shader_parameter("cheap", cheap)
+	# слабый телефон: без свечения (лишние полноэкранные проходы) и без декоративных мелочей в шейдерах
+	var lite := t == 0 or L >= 4
+	RenderingServer.global_shader_parameter_set("gfx_lite", lite)
+	if _env:
+		_env.glow_enabled = not (lite or L >= 3)
 	for g in _vis_ranged:
 		if is_instance_valid(g):
 			g.visibility_range_end = float(g.get_meta("vis0")) * vis_k

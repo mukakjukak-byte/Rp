@@ -48,6 +48,14 @@ city_atlas={
 "type": "sampler2D",
 "value": "res://assets/textures/city_atlas.png"
 }
+gfx_lite={
+"type": "bool",
+"value": false
+}
+ground_ao={
+"type": "sampler2D",
+"value": "res://assets/textures/ground_ao.png"
+}
 cloud_shadow_tex={
 "type": "sampler2D",
 "value": "res://assets/textures/cloud_shadow.png"

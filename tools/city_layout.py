@@ -722,3 +722,25 @@ for it in items:
     out += [f'[node name="{nm}_{count[nm]}" parent="{it["group"]}" instance=ExtResource("{ext[it["key"]]}")]',
             f"transform = Transform3D({c * sx:.5f}, 0, {sn * sz:.5f}, 0, {sy:.5f}, 0, {-sn * sx:.5f}, 0, {c * sz:.5f}, {it['x']:.2f}, {y:.2f}, {it['z']:.2f})", ""]
 open("scenes/city/city.tscn", "w").write("\n".join(out))
+
+# ======================================================================
+# Карта мягких контактных теней у стен домов (assets/textures/ground_ao.png):
+# 0.5 м на пиксель, начало (-16, -16), 1024 x 1024 = 512 м. Шейдеры земли и тротуаров
+# темнеют рядом с домами — здания «стоят» на земле, а не висят над асфальтом.
+from PIL import Image as _Img, ImageDraw as _Draw, ImageFilter as _Flt
+AO_O, AO_PX, AO_N = -16.0, 0.5, 1024
+_mask = _Img.new("L", (AO_N, AO_N), 0)
+_md = _Draw.Draw(_mask)
+for it in items:
+    if it["kind"] != "building" or it["key"].startswith("villa_") or it["group"] == "Landmarks":
+        continue
+    f = footprint(it)
+    if (f[2] - f[0]) * (f[3] - f[1]) > 900:   # участок на весь квартал (госздания) — по нему двор, не стена
+        continue
+    _md.rectangle([(f[0] - AO_O) / AO_PX, (f[1] - AO_O) / AO_PX, (f[2] - AO_O) / AO_PX - 1, (f[3] - AO_O) / AO_PX - 1], fill=255)
+near = _mask.filter(_Flt.GaussianBlur(2.2))     # плотная тень у самой стены (~1 м)
+wide = _mask.filter(_Flt.GaussianBlur(7.0))     # широкий мягкий ореол (~3-4 м)
+import numpy as _np
+a = _np.maximum(_np.asarray(near, _np.float32) / 255.0 * 0.85, _np.asarray(wide, _np.float32) / 255.0 * 0.55)
+_Img.fromarray((255 - _np.clip(a, 0, 1) * 255).astype(_np.uint8)).save("assets/textures/ground_ao.png")
+print("ground_ao.png сохранена")

@@ -11,7 +11,7 @@ float cf_noise(vec2 p) {
 
 vec3 cartoon_facade(vec3 col, vec3 wp, vec3 wn) {
 	float wall_side = 1.0 - smoothstep(0.35, 0.6, abs(wn.y));        // вертикальные стены
-	if (wall_side < 0.01) return col;
+	if (wall_side < 0.01 || gfx_lite) return col;
 	vec2 pl = vec2(abs(wn.x) > abs(wn.z) ? wp.z : wp.x, wp.y);       // координаты на плоскости стены
 	float far = smoothstep(0.05, 0.16, length(fwidth(pl)));         // вдали детали гаснут (без ряби)
 	float mx = max(col.r, max(col.g, col.b));
