@@ -324,8 +324,8 @@ def garage_block(b):
             BG("garages", gx, z, f, 24, 6, n=8, cols=GARAGE_COLS, seed=R.randrange(9999))
     # бетонный забор кооператива с воротами с юга
     m = 0.8
-    FENCE([(x0 + m, z1 - m), (x0 + m, z0 + m), (x1 - m, z0 + m), (x1 - m, z1 - m)], "concrete")
-    FENCE([(x0 + m, z1 - m), (x1 - m, z1 - m)], "concrete", gate=(cx - x0 - m))
+    FENCE([(x0 + m, z1 - m), (x0 + m, z0 + m), (x1 - m, z0 + m), (x1 - m, z1 - m)], "concrete", (0.62, 0.8, 1.0))
+    FENCE([(x0 + m, z1 - m), (x1 - m, z1 - m)], "concrete", (0.62, 0.8, 1.0), gate=(cx - x0 - m))
     for z in (z0 + 13.5, z0 + 37.5):
         CAR(cx - 20, z, "E"); CAR(cx + 6, z, "W")
 
@@ -335,8 +335,8 @@ def industry_block(b):
     BG("warehouse", cx - 8, z0 + 13, "S", 30, 18, n=10, nd=6, col=pick([(0.45, 0.65, 1.0), (0.5, 0.9, 0.55), (1.0, 0.7, 0.35)]), gates=3)
     BG("store", x1 - 11, z1 - 12, "W", 18, 15, n=6, nd=5, floors=1, col=pick([(1.0, 0.5, 0.4), (0.4, 0.85, 0.85), (0.7, 0.55, 1.0)]), txt=R.choice(["СКЛАД", "СТО", "ШИНОМОНТАЖ"]), seed=R.randrange(9999))
     m = 0.8
-    FENCE([(x0 + m, z0 + m), (x1 - m, z0 + m), (x1 - m, z1 - m)], "concrete")
-    FENCE([(x1 - m, z1 - m), (x0 + m, z1 - m), (x0 + m, z0 + m)], "concrete", gate=(cx - x0 - m) * 0.6)
+    FENCE([(x0 + m, z0 + m), (x1 - m, z0 + m), (x1 - m, z1 - m)], "concrete", (1.0, 0.86, 0.5))
+    FENCE([(x1 - m, z1 - m), (x0 + m, z1 - m), (x0 + m, z0 + m)], "concrete", (1.0, 0.86, 0.5), gate=(cx - x0 - m) * 0.6)
     for k in range(4):
         CAR(x0 + 6 + k * 3, z1 - 8, "N")
     SP("cone", cx, z1 - 3); SP("cone", cx + 2, z1 - 3)
@@ -344,7 +344,7 @@ def industry_block(b):
 def market_block(b):
     x0, z0, x1, z1 = b["x0"], b["z0"], b["x1"], b["z1"]
     cx = (x0 + x1) / 2
-    BG("store", cx, z0 + SIDE + 12, "S", 36, 24, n=12, nd=8, floors=1, col=[1.0, 0.62, 0.25], txt="РЫНОК", seed=1)
+    BG("store", cx, z0 + SIDE + 12, "N", 36, 24, n=12, nd=8, floors=1, col=[1.0, 0.62, 0.25], txt="РЫНОК", seed=1)
     for k in range(5):
         SP("kiosk", x0 + 8 + k * 11, z1 - 6, 0)
         SP("umbrella", x0 + 8 + k * 11, z1 - 11, k * 40)
@@ -483,7 +483,7 @@ def school_block(b):
 def sport_block(b):
     x0, z0, x1, z1 = b["x0"], b["z0"], b["x1"], b["z1"]
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-    BG("store", cx, z0 + SIDE + 9, "S", 30, 18, n=10, nd=6, floors=2, col=[0.35, 0.55, 1.0], txt="СПОРТЗАЛ", seed=12)
+    BG("store", cx, z0 + SIDE + 9, "N", 30, 18, n=10, nd=6, floors=2, col=[0.35, 0.55, 1.0], txt="СПОРТЗАЛ", seed=12)
     PAD(x0 + 6, z0 + 26, x1 - 6, z1 - 6, "rubber")
     FENCE([(x0 + 4, z0 + 24), (x1 - 4, z0 + 24), (x1 - 4, z1 - 4), (x0 + 4, z1 - 4), (x0 + 4, z0 + 24)], "prof", (0.4, 0.7, 0.45))
     SP("ball", cx, cz + 10)

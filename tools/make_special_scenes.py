@@ -127,11 +127,11 @@ def simple(name, build, path):
 
 # ---------------- светофор (на углу, смотрит в +Z)
 def traffic(sc):
-    pole = mat(sc, col(0.22, 0.24, 0.28), 0.6)
-    box_m = mat(sc, col(0.15, 0.16, 0.18), 0.6)
+    pole = mat(sc, col(0.12, 0.55, 0.32), 0.6)
+    box_m = mat(sc, col(0.98, 0.78, 0.16), 0.6)
     red = mat(sc, col(0.9, 0.1, 0.1), 0.4, emis=col(1.0, 0.15, 0.1))
-    amber = mat(sc, col(0.35, 0.28, 0.08), 0.4)
-    green = mat(sc, col(0.08, 0.35, 0.15), 0.4)
+    amber = mat(sc, col(0.75, 0.55, 0.1), 0.4)
+    green = mat(sc, col(0.15, 0.6, 0.3), 0.4)
     cyl(sc, "Pole", 0.12, 5.2, (0, 2.6, 0), pole, segs=10)
     box(sc, "Arm", (0.14, 0.14, 4.2), (0, 5.0, 2.0), pole)
     box(sc, "Head", (0.55, 1.6, 0.45), (0, 4.4, 3.9), box_m)

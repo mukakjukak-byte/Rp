@@ -5,11 +5,11 @@ shader_type spatial;
 render_mode unshaded, depth_draw_never, depth_test_disabled, cull_disabled, fog_disabled, shadows_disabled;
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
-uniform vec4 line_color : source_color = vec4(0.02, 0.02, 0.025, 1.0);
-uniform float thickness = 2.6;
-uniform float sensitivity = 0.022;
-uniform float fade_start = 90.0;
-uniform float fade_end = 210.0;
+uniform vec4 line_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
+uniform float thickness = 3.3;
+uniform float sensitivity = 0.018;
+uniform float fade_start = 130.0;
+uniform float fade_end = 320.0;
 // лёгкая виньетка в том же проходе (бесплатно): края кадра чуть темнее — взгляд к центру
 uniform float vignette = 0.22;
 // слабый телефон: только крест из 4 соседей (5 чтений глубины вместо 13)
@@ -36,7 +36,7 @@ void fragment() {
 	// Сначала глубина в центре: вблизи линия толще, вдали тоньше (дальние дома не «рябят» обводкой).
 	float c = DEP(SCREEN_UV);
 	float dist_c = 1.0 / max(c, 1e-6);
-	float k = thickness * max(VIEWPORT_SIZE.y / 720.0, 1.0) * mix(1.0, 0.6, smoothstep(12.0, 70.0, dist_c));
+	float k = thickness * max(VIEWPORT_SIZE.y / 720.0, 1.0) * mix(1.0, 0.72, smoothstep(14.0, 90.0, dist_c));
 	vec2 px = k / VIEWPORT_SIZE;
 	// 3x3: крест + диагонали — линия ровной толщины под любым углом (на одном кресте наклонные
 	// края получались «лесенкой», а тонкие столбы — пунктиром)
@@ -49,8 +49,8 @@ void fragment() {
 	if (cheap) {
 		w = max(max(c, l), max(r, max(u, d)));
 		float lap = (l + r + u + d - 4.0 * c) / max(w, 1e-6);
-		float outer = smoothstep(sensitivity * 0.5, sensitivity * 1.6, lap);
-		float inner = smoothstep(sensitivity * 0.5, sensitivity * 1.6, -lap) * (1.0 - smoothstep(0.1, 0.25, -lap));
+		float outer = smoothstep(sensitivity * 0.6, sensitivity * 1.3, lap);
+		float inner = smoothstep(sensitivity * 0.6, sensitivity * 1.3, -lap) * (1.0 - smoothstep(0.1, 0.25, -lap));
 		e = max(outer, inner);
 	} else {
 		vec2 pd = px * 0.7071;
@@ -65,8 +65,8 @@ void fragment() {
 		// Силуэт обводим СНАРУЖИ: на самом предмете у силуэта скачок огромный — там линию не рисуем,
 		// иначе мелкие и далёкие предметы (человек вдали, тонкий столб) заливались чёрным целиком.
 		// Рёбра внутри формы (скачок небольшой) обводим как раньше.
-		float outer = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap);
-		float inner = smoothstep(sensitivity * 0.6, sensitivity * 2.0, -lap) * (1.0 - smoothstep(0.12, 0.3, -lap));
+		float outer = smoothstep(sensitivity * 0.7, sensitivity * 1.5, lap);
+		float inner = smoothstep(sensitivity * 0.7, sensitivity * 1.5, -lap) * (1.0 - smoothstep(0.12, 0.3, -lap));
 		// второе, ближнее кольцо (полшага): внешний край линии — полупрозрачный, линия «гаснет» мягко,
 		// а не обрывается пиксельной ступенькой
 		vec2 ph = px * 0.5;
@@ -77,7 +77,7 @@ void fragment() {
 		float w2 = max(max(c, l2), max(r2, max(u2, d2)));
 		float lap2 = (l2 + r2 + u2 + d2 - 4.0 * c) / max(w2, 1e-6);
 		float outer2 = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap2);
-		e = max(outer * mix(0.55, 1.0, outer2), inner);
+		e = max(outer * mix(0.8, 1.0, outer2), inner);
 	}
 	float dist = 1.0 / max(w, 1e-6);
 	e *= 1.0 - smoothstep(fade_start, fade_end, dist);

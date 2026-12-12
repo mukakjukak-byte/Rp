@@ -226,7 +226,7 @@ func _environment() -> void:
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.07
+	env.adjustment_saturation = 1.13
 	env.adjustment_contrast = 1.04
 	env.adjustment_brightness = 1.0
 	# воздушная перспектива — дальние дома голубеют
@@ -452,11 +452,11 @@ func _apply_quality() -> void:
 		if is_instance_valid(g):
 			g.visibility_range_end = float(g.get_meta("vis0")) * vis_k
 	if rig and rig.camera:
-		rig.camera.far = [430.0, 620.0, 900.0][t]
+		rig.camera.far = [430.0, 700.0, 900.0][t]
 	# большой город: на телефоне дальние кварталы не рисуются, граница прячется в дымке
 	if _env:
-		_env.fog_depth_begin = [130.0, 170.0, 190.0][t]
-		_env.fog_depth_end = [440.0, 660.0, 1150.0][t]
+		_env.fog_depth_begin = [130.0, 200.0, 190.0][t]
+		_env.fog_depth_end = [440.0, 780.0, 1150.0][t]
 
 ## Один раз после сборки мира: класс устройства, частота кадров, список мелочи с дальностью видимости.
 func _setup_quality() -> void:

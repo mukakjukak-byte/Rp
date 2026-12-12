@@ -1,11 +1,11 @@
 [gd_scene load_steps=14 format=3]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0"]
-albedo_color = Color(0.22, 0.24, 0.28, 1)
+albedo_color = Color(0.12, 0.55, 0.32, 1)
 roughness = 0.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
-albedo_color = Color(0.15, 0.16, 0.18, 1)
+albedo_color = Color(0.98, 0.78, 0.16, 1)
 roughness = 0.6
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
@@ -16,11 +16,11 @@ emission = Color(1.0, 0.15, 0.1, 1)
 emission_energy_multiplier = 0.4
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
-albedo_color = Color(0.35, 0.28, 0.08, 1)
+albedo_color = Color(0.75, 0.55, 0.1, 1)
 roughness = 0.4
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
-albedo_color = Color(0.08, 0.35, 0.15, 1)
+albedo_color = Color(0.15, 0.6, 0.3, 1)
 roughness = 0.4
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_5"]
