@@ -194,7 +194,7 @@ def MROW(face, line, a, b, pool, start=0, gap=1.0, maxd=99.0):
 def MG(name): return next(k for k in S if re.fullmatch(r"mega_%s_\d+" % name, k))
 DH = [MG("dh%03d" % i) for i in range(1, 22)]
 MAPT = [MG("a%03d" % i) for i in range(1, 21)] + [MG("a019_type%d" % i) for i in (2, 3, 4)]
-MSHOP = [MG("c%03d" % i) for i in (2, 7, 12, 13, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31)]
+MSHOP = [MG("c%03d" % i) for i in (2, 7, 12, 13, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31)]   # c028 — пустая тёмная вывеска
 MTOWER = [MG("c%03d" % i) for i in (1, 3, 5, 6, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19, 20, 32, 33, 35, 36, 37, 38, 39, 40, 41)]
 C_HOUSES = ["001", "005", "029", "002", "030", "027", "028", "003"]
 C_APTS = ["007", "009", "006", "008", "026", "004", "023", "025"]
@@ -704,3 +704,7 @@ wide = _mask.filter(_Flt.GaussianBlur(4.7))
 a = _np.maximum(_np.asarray(near, _np.float32) / 255.0 * 0.85, _np.asarray(wide, _np.float32) / 255.0 * 0.55)
 _Img.fromarray((255 - _np.clip(a, 0, 1) * 255).astype(_np.uint8)).save("assets/textures/ground_ao.png")
 print("ground_ao.png сохранена; спавн", SPAWN)
+
+# список зданий для проверочных снимков (tools/city2/shots.gd)
+json.dump([dict(key=it["key"], x=it["x"], z=it["z"], yaw=it["yaw"], fp=fp(it)) for it in items if it["kind"] == "building" and it["group"] in ("Buildings", "BGen")],
+          open("tools/city2/buildings.json", "w"))

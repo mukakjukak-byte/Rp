@@ -301,9 +301,11 @@ func _occluder(inst: Node, occ: Node3D) -> void:
 		first = false
 	if first or box.size.y < 4.0 or box.size.x < 4.0 or box.size.z < 4.0:
 		return
-	var sx := box.size.x * 0.78 - 0.6
-	var sz := box.size.z * 0.78 - 0.6
-	var sy := box.size.y * 0.72
+	# заслон только внутри дома: дома бывают круглые, с уступами и «буквой Г» — коробка больше стен
+	# прятала то, что за ними видно (мигание и пропадание зданий/машин). Низ дома — сплошной почти всегда.
+	var sx := box.size.x * 0.6 - 0.6
+	var sz := box.size.z * 0.6 - 0.6
+	var sy := minf(box.size.y * 0.5, 9.0)
 	if sx < 2.5 or sz < 2.5:
 		return
 	var b := BoxOccluder3D.new()

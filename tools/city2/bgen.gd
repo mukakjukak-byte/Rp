@@ -124,8 +124,16 @@ func _sign_uv(txt: String) -> Array:
 	return [Vector2(int(s[0]) % 8, int(s[0]) / 8), Vector2(0.0, k / 3.0 + 0.004), Vector2(1.0, (k + 1) / 3.0 - 0.004)]
 
 ## Вывеска (короб 0.25 м) на фасаде: центр c, ширина w, высота h, нормаль +Z (по basis).
-func signboard(txt: String, c: Vector3, w: float, h: float, basis := Basis.IDENTITY) -> void:
+func signboard(txt: String, c: Vector3, w: float, h: float, basis := Basis.IDENTITY, on_bottom := false) -> void:
 	var s: Array = _sign_uv(txt)
+	# щит в пропорциях надписи (tools/city2/paint.py): буквы не растягиваются
+	var asp := float((signs[txt] as Array)[2]) if (signs[txt] as Array).size() > 2 else 3.0
+	if w / h > asp:
+		w = h * asp
+	else:
+		h = w / asp
+	if on_bottom:      # c — середина нижнего края щита (вывеска стоит на крыше)
+		c += basis * Vector3(0, h / 2, 0)
 	box(c - basis * Vector3(0, 0, 0.12), Vector3(w, h, 0.22), "metal", "metal", Color.WHITE, "", basis)
 	var p := c + basis * Vector3(0, 0, 0.005)
 	var a: Vector3 = p + basis * Vector3(-w / 2, -h / 2, 0)
@@ -332,7 +340,7 @@ func store(n: int, nd: int, floors: int, col: Color, txt: String, seed: int) -> 
 	flat_roof(w, d, H, col, 1.2)
 	# широкий козырёк над входом и вывеска на парапете
 	box(Vector3(0, 2.95, d / 2 + 1.2), Vector3(w * 0.6, 0.25, 2.4), "composite", "composite", col, "white")
-	signboard(txt, Vector3(0, H + 0.2, d / 2 + 0.2), minf(w * 0.7, 18.0), 2.2)
+	signboard(txt, Vector3(0, H + 0.25, d / 2 + 0.2), minf(w * 0.75, 18.0), 2.4, Basis.IDENTITY, true)
 	collide(Vector3(0, H / 2, 0), Vector3(w, H, d))
 
 # ============================================================== автосалон: двухсветный стеклянный зал
@@ -533,9 +541,9 @@ func civic(n: int, floors: int, col: Color, txt: String, seed: int, portico := t
 			collide(Vector3(x, ph / 2, d / 2 + 4.0), Vector3(0.6, ph, 0.6))
 		box(Vector3(0, 0.15, d / 2 + 2.4), Vector3(pw + 1.0, 0.3, 4.8), "concrete", "concrete", Color(0.9, 0.9, 0.9))
 		collide(Vector3(0, 0.15, d / 2 + 2.4), Vector3(pw + 1.0, 0.3, 4.8))
-		signboard(txt, Vector3(0, ph + 0.25, d / 2 + 4.52), pw * 0.8, 0.5 * 0.9 * 2.0)
+		signboard(txt, Vector3(0, ph + 0.5, d / 2 + 4.4), pw * 0.9, 2.0, Basis.IDENTITY, true)   # крупно, над портиком
 	else:
-		signboard(txt, Vector3(0, 3.6, d / 2 + 0.25), 9.0, 1.0)
+		signboard(txt, Vector3(0, 3.7, d / 2 + 0.25), 12.0, 1.3)
 	# флагшток
 	box(Vector3(w / 2 - 2.0, H + 0.6 + 3.0, d / 2 - 1.0), Vector3(0.12, 6.0, 0.12), "white", "", Color(0.9, 0.9, 0.9))
 

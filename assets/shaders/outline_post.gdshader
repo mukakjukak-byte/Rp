@@ -77,7 +77,8 @@ void fragment() {
 		float w2 = max(max(c, l2), max(r2, max(u2, d2)));
 		float lap2 = (l2 + r2 + u2 + d2 - 4.0 * c) / max(w2, 1e-6);
 		float outer2 = smoothstep(sensitivity * 0.6, sensitivity * 2.0, lap2);
-		e = max(outer * mix(0.8, 1.0, outer2), inner);
+		// внутренние рёбра (окна, карнизы) вдали гаснут: высотки не «рябят» сеткой линий; силуэты остаются
+		e = max(outer * mix(0.8, 1.0, outer2), inner * (1.0 - smoothstep(35.0, 110.0, dist_c)));
 	}
 	float dist = 1.0 / max(w, 1e-6);
 	e *= 1.0 - smoothstep(fade_start, fade_end, dist);
