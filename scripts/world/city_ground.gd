@@ -6,8 +6,10 @@ extends Node3D
 ## '~' берег (песок с пеной), 'w' море. Работает и в редакторе.
 
 const CELL := 12.0
+## Левый верхний угол карты в мире (tools/city2/make_map.py): город вырос на запад и север.
+const ORIGIN := Vector2(-288.0, -216.0)
 const BRIDGE_Z := 258.0   # ось моста на остров (ряд улицы у южного пляжа)
-const HIGHWAY_ROW := 13   # ряд улицы, из которой на запад выходит трасса М-1
+const HIGHWAY_ROW := 31   # ряд улицы, из которой на запад выходит трасса М-1 (z = 162)
 ## Середина пирса по Z: в береговой стене здесь проход шириной 10 м.
 @export var pier_center := 186.0
 const MAP_PATH := "res://assets/maps/city_map.txt"
@@ -43,6 +45,10 @@ func _ready() -> void:
 
 func size() -> Vector2:
 	return Vector2(rows[0].length() * CELL, rows.size() * CELL)
+
+## Прямоугольник карты в мире.
+func world_rect() -> Rect2:
+	return Rect2(ORIGIN, size())
 
 func at(x: int, z: int) -> String:
 	if z < 0 or z >= rows.size() or x < 0 or x >= rows[z].length():
@@ -99,7 +105,7 @@ func _build_tiles() -> void:
 			if ch == "w":
 				continue
 			var r := _uv_rect(_tile_index(x, z))
-			var p := Vector3(x * CELL, 0.0, z * CELL)
+			var p := Vector3(ORIGIN.x + x * CELL, 0.0, ORIGIN.y + z * CELL)
 			_quad(st, p, p + Vector3(CELL, 0, 0), p + Vector3(CELL, 0, CELL), p + Vector3(0, 0, CELL), r)
 			if ch == "~" and at(x + 1, z) == "w":
 				# обрыв берега к воде
@@ -146,13 +152,13 @@ static func ground_material(tex: Texture2D) -> ShaderMaterial:
 
 func _shore_x() -> float:
 	# первая клетка воды в верхнем ряду
-	return float(rows[0].find("w")) * CELL
+	return ORIGIN.x + float(rows[0].find("w")) * CELL
 
 func _build_outer() -> void:
 	var s := size()
 	var shore := _shore_x()
 	var far := 1500.0
-	_tiled_plane("OuterGrass", Rect2(-far, -far, far + shore - CELL * 2.0, s.y + far * 2.0), -0.03, "res://assets/textures/grass.png", 12.0)
+	_tiled_plane("OuterGrass", Rect2(-far, -far, far + shore - CELL * 2.0, far * 2.0 + s.y), -0.03, "res://assets/textures/grass.png", 12.0)
 	_tiled_plane("OuterSand", Rect2(shore - CELL * 2.0, -far, CELL * 2.0, s.y + far * 2.0), -0.02, "res://assets/textures/sand.png", 12.0)
 
 func _build_water() -> void:
@@ -164,7 +170,7 @@ func _build_water() -> void:
 	pm.subdivide_width = 90
 	pm.subdivide_depth = 160
 	mi.mesh = pm
-	mi.position = Vector3(shore + 900.0, -0.45, size().y * 0.5)
+	mi.position = Vector3(shore + 900.0, -0.45, ORIGIN.y + size().y * 0.5)
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://assets/shaders/water.gdshader")
 	var nt := NoiseTexture2D.new()
@@ -187,9 +193,9 @@ func _build_collision() -> void:
 	body.name = "GroundBody"
 	add_child(body)
 	# земля: город и поле вокруг (по полю идёт трасса М-1, scripts/world/highway.gd)
-	var x0 := -450.0
-	var z0 := -400.0
-	var z1 := s.y + 400.0
+	var x0 := ORIGIN.x - 450.0
+	var z0 := ORIGIN.y - 400.0
+	var z1 := ORIGIN.y + s.y + 400.0
 	_ground_boxes(body, Rect2(x0, z0, shore + 200.0 - x0, z1 - z0))
 	# невидимые границы карты: далеко в поле
 	var h := 30.0

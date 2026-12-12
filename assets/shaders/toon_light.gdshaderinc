@@ -11,7 +11,7 @@ varying float cloud_k;
 global uniform bool gfx_lite;
 global uniform sampler2D ground_ao : filter_linear, repeat_disable;
 float ground_ao_at(vec2 xz) {
-	return texture(ground_ao, (xz + 16.0) / 512.0).r;
+	return texture(ground_ao, (xz - vec2(-300.0, -228.0)) / 768.0).r;
 }   // 1 — солнце, меньше — под облаком; пишется в fragment() через cloud_at()
 
 float cloud_at(vec3 view_pos, mat4 inv_view, float time) {

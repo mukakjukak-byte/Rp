@@ -3,9 +3,9 @@ extends Node3D
 ## Окрестности города: леса и рощи на пустых полях вокруг (раньше город стоял посреди голой травы).
 ## Мультяшные деревья из MultiMesh, разбиты на сектора — камера отсекает невидимые, теней нет (дёшево).
 
-const CITY_MIN := Vector2(-28, -28)
+const CITY_MIN := Vector2(-316, -244)
 const CITY_MAX := Vector2(348, 352)
-const REACH := 520.0         # насколько далеко от центра города растут леса
+const REACH := 680.0         # насколько далеко от центра города растут леса
 const SECTOR := 160.0        # размер сектора MultiMesh
 const SEED := 20261204
 
@@ -23,7 +23,7 @@ func setup(shore_x: float, hills: Array) -> void:
 	var tries := 0
 	while groves < 150 and tries < 3000:
 		tries += 1
-		var g := center + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(230.0, REACH)
+		var g := center + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(360.0, REACH)
 		if not _free(g, shore_x, hills, 6.0):
 			continue
 		groves += 1

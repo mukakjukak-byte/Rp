@@ -1,10 +1,10 @@
 extends SceneTree
 ## Карта для радара и полноэкранной карты: мир сверху ортокамерой → assets/map/map.png.
 ## Запуск: xvfb-run godot --rendering-driver opengl3 --resolution 2048x1024 -s tools/bake_map.gd [-- x0 z0 x1 z1 out.png]
-var X0 := -140.0
-var Z0 := -130.0
-var X1 := 1010.0
-var Z1 := 445.0
+var X0 := -460.0
+var Z0 := -325.0
+var X1 := 1040.0
+var Z1 := 425.0
 var OUT := "res://assets/map/map.png"
 
 func _init() -> void:

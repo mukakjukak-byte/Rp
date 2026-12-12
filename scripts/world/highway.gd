@@ -11,7 +11,8 @@ const SHADER := preload("res://assets/shaders/village.gdshader")
 const ATLAS := preload("res://assets/textures/village_atlas.png")
 
 # опорная ломаная (x, z) и радиусы закруглений в вершинах
-const CTRL := [Vector2(0, 162), Vector2(-78, 162), Vector2(-86, -70), Vector2(240, -92), Vector2(648, 196), Vector2(646, 253.4)]
+# город вырос на запад и север (tools/city2/make_map.py): трасса начинается у западного края карты и обходит его дальше
+const CTRL := [Vector2(-288, 162), Vector2(-380, 162), Vector2(-392, -300), Vector2(330, -320), Vector2(648, 196), Vector2(646, 253.4)]
 const RADII := [0.0, 45.0, 60.0, 120.0, 50.0, 0.0]
 const STEP := 3.0
 const ROAD := 7.6         # полуширина проезжей части: по две полосы в каждую сторону

@@ -13,6 +13,7 @@ const NO_WINDOWS := ["carto_Cube_021", "carto_Cube_022"]   # заправка и
 const BUILDING_SHADER := preload("res://assets/shaders/building.gdshader")
 const HQ := ["police_station", "hospital", "usb_hq", "villa_1", "villa_2", "villa_3"]   # tools/hq: остаются отдельными сценами
 const SMALL_GROUPS := ["Props", "Vehicles", "Lamps", "Bushes"]
+const BGEN := preload("res://tools/city2/bgen.gd")   # свои здания нового города (группа BGen, описание в metadata/bgen)
 ## Лёгкие предметы, которые не склеиваются: в игре они становятся физическими телами (scripts/world/physics_props.gd).
 const DYNAMIC := ["neon_Can", "carto_crate_03", "carto_Cube", "carto_Cylinder_002", "carto_Cylinder_005",
 	"mega_trashcontainer01_242", "mega_trashcontainer02_245", "cone", "ball", "beachball"]   # мелочь: без теней и не видна издалека
@@ -91,6 +92,9 @@ func _go() -> void:
 					var b := xf * Vector3(hr.end.x, 0, hr.end.y)
 					holes.append(Rect2(minf(a.x, b.x), minf(a.z, b.z), absf(b.x - a.x), absf(b.z - a.z)))
 				continue
+			if g.name == "BGen":
+				_add_bgen(inst as Node3D, groups, gmeta, bodies, occ)
+				continue
 			if inst.scene_file_path.get_file().get_basename() in DYNAMIC:
 				dyn.add_child(inst.duplicate())
 				continue
@@ -168,6 +172,7 @@ func _go() -> void:
 	var err := ResourceSaver.save(ps, OUT, ResourceSaver.FLAG_COMPRESS)
 	print("физических предметов: %d" % dyn.get_child_count())
 	print("заслонов: %d" % occ.get_child_count())
+	print("своих зданий/заборов: %d, треугольников %d" % [_bgen_n, _bgen_tris])
 	print("LOD: треугольников %d -> самый простой уровень %d" % [_lod_tris[0], _lod_tris[1]])
 	print("объектов: %d -> кусков сетки: %d (материалов в атласе: %d текстур, %d цветов; вне атласа %d), тел коллизии: %d, сохранено: %s" % [
 		n_inst, n, _tex_entries, _sw_entries, _non_atlas.size(), bodies.size(), error_string(err)])
@@ -308,6 +313,83 @@ func _occluder(inst: Node, occ: Node3D) -> void:
 	oi.occluder = b
 	oi.position = Vector3(box.get_center().x, box.position.y + sy * 0.5, box.get_center().z)
 	occ.add_child(oi)
+
+var _bgen_tris := 0
+var _bgen_n := 0
+## Здание/забор/покрытие генератора tools/city2/bgen.gd по описанию из tools/city2/layout.py.
+func _add_bgen(inst: Node3D, groups: Dictionary, gmeta: Dictionary, bodies: Dictionary, occ: Node3D) -> void:
+	var m: Dictionary = JSON.parse_string(String(inst.get_meta("bgen")))
+	var b = BGEN.new()
+	b.begin()
+	var C := func(a) -> Color: return Color(a[0], a[1], a[2])
+	var typ: String = m.type
+	var ints := func(a: Array) -> Array: return a.map(func(v): return int(v))
+	match typ:
+		"panel": b.panel(int(m.n), int(m.floors), C.call(m.col), ints.call(m.entr), int(m.seed))
+		"khrush": b.khrush(int(m.n), C.call(m.col), ints.call(m.entr), int(m.seed))
+		"townhouse":
+			var shops := {}
+			for k in m.shops:
+				shops[int(k)] = m.shops[k]
+			b.townhouse(int(m.n), int(m.floors), m.style, C.call(m.col), shops, int(m.seed))
+		"office": b.office(int(m.n), int(m.nd), int(m.floors), C.call(m.col), int(m.seed), bool(m.curtain))
+		"store": b.store(int(m.n), int(m.nd), int(m.floors), C.call(m.col), m.txt, int(m.seed))
+		"autosalon": b.autosalon(int(m.n), int(m.nd), C.call(m.col))
+		"garages": b.garages(int(m.n), m.cols.map(func(a): return Color(a[0], a[1], a[2])), int(m.seed))
+		"warehouse": b.warehouse(int(m.n), int(m.nd), C.call(m.col), int(m.gates))
+		"house": b.house(int(m.n), int(m.nd), int(m.floors), C.call(m.col), C.call(m.roof), int(m.seed), bool(m.tiles))
+		"civic": b.civic(int(m.n), int(m.floors), C.call(m.col), m.txt, int(m.seed), bool(m.portico))
+		"fence":
+			var pts: Array = m.pts
+			for i in pts.size() - 1:
+				var gate := float(m.gate) if i == 0 else -1.0
+				b.fence(Vector3(pts[i][0], 0, pts[i][1]), Vector3(pts[i + 1][0], 0, pts[i + 1][1]), m.kind, C.call(m.col), gate)
+		"pad":
+			var w: float = m.w
+			var d: float = m.d
+			b.quad(Vector3(-w / 2, 0.04, d / 2), Vector3(w / 2, 0.04, d / 2), Vector3(w / 2, 0.04, -d / 2), Vector3(-w / 2, 0.04, -d / 2), m.cell, Vector2.ZERO, Vector2(w / 3.0, d / 3.0), C.call(m.col))
+		_:
+			push_error("bgen: неизвестный тип " + typ)
+			return
+	var mesh: ArrayMesh = b.commit()
+	_bgen_tris += b.tris
+	_bgen_n += 1
+	var xf := inst.transform
+	var ck := Vector2i(floori(xf.origin.x / CHUNK), floori(xf.origin.z / CHUNK))
+	var mat: Material = BGEN.material()
+	var shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if typ == "pad" else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var key := "%d_%d_%d_%d_%d" % [ck.x, ck.y, mat.get_instance_id(), shadow, 0]
+	if not groups.has(key):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		groups[key] = st
+		gmeta[key] = [mat, shadow, false, ck]
+	(groups[key] as SurfaceTool).append_from(mesh, 0, xf)
+	for c in b.cols:
+		var t: Transform3D = xf * (c[0] as Transform3D)
+		var cc := Vector2i(floori(t.origin.x / CHUNK), floori(t.origin.z / CHUNK))
+		if not bodies.has(cc):
+			var body := StaticBody3D.new()
+			body.name = "Col_%d_%d" % [cc.x + 10, cc.y + 10]
+			bodies[cc] = body
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = c[1]
+		cs.shape = bs
+		cs.transform = t
+		bodies[cc].add_child(cs)
+	# заслон: основной объём дома (первая коробка коллизии), чуть меньше — края не мерцают
+	if typ in ["panel", "khrush", "townhouse", "office", "store", "warehouse", "civic", "garages"] and not b.cols.is_empty():
+		var sz: Vector3 = b.cols[0][1]
+		if sz.y >= 2.5 and sz.x > 4.0 and sz.z > 4.0:
+			var bo := BoxOccluder3D.new()
+			bo.size = Vector3(sz.x * 0.9 - 0.4, sz.y * 0.92, sz.z * 0.9 - 0.4)
+			var oi := OccluderInstance3D.new()
+			oi.name = "O%d" % occ.get_child_count()
+			oi.occluder = bo
+			oi.transform = xf * (b.cols[0][0] as Transform3D)
+			oi.position.y = bo.size.y * 0.5
+			occ.add_child(oi)
 
 ## Упрощённые копии (LOD) для готовой модели со всеми её поверхностями.
 func _mesh_lods(src: Mesh) -> Mesh:
